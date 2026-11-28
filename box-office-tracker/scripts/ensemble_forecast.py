@@ -218,6 +218,26 @@ STAGE_ALIAS = {
 }
 
 
+def weight_stage(pred, frame):
+    """The stage whose weight a row gets. A stage name does not say which day
+    the film opened, with one case the log does identify: a 5-day market on
+    Thanksgiving weekend is a Wednesday opener, and with Thursday reported it
+    has two full days in. That exact case is the opener lane's best
+    (scripts/midweek_opening_backtest.py: 2.0% miss, closer than the old
+    model on 10 of 10), so it takes the next stage's weight."""
+    stage = (pred.get("forecast_stage") or "").strip()
+    if stage == "midweek-after-thursday" and _frame_days(frame) == 5:
+        try:
+            friday = datetime.strptime(str(pred.get("weekend_of")), "%Y-%m-%d").date()
+            november = [friday.replace(month=11, day=d) for d in range(1, 31)]
+            thanksgiving = [d for d in november if d.weekday() == 3][3]
+            if thanksgiving == friday - timedelta(days=1):
+                return "midweek-after-friday"
+        except (TypeError, ValueError, IndexError):
+            pass
+    return stage
+
+
 def combine(model_mid, market_mid, trade, stage, seats=None):
     """Return (ensemble_mid, source, w_model). `seats`: the other chains'
     pre-sales estimate ($M); mixed before release only, and only while its
@@ -295,7 +315,7 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
     seats = presale_seats(pred, presales) if compatible != "0" else None
     if presale_headline and headline:
         seats = seats or {"mid_m": headline, "chains": "headline", "cutoff": ""}
-    mid, source, w = combine(model_mid, market_mid, trade, pred.get("forecast_stage"),
+    mid, source, w = combine(model_mid, market_mid, trade, weight_stage(pred, frame),
                              seats=seats["mid_m"] if seats else None)
     return {
         "logged_at": pred.get("logged_at"), "weekend_of": pred.get("weekend_of"),

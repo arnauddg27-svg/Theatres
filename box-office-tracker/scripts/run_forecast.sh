@@ -26,6 +26,7 @@ forecast() {
   (
     cd "$T" || exit 1
     python3 holdover.py --refresh || echo "::warning::holdover market refresh crashed — registry unchanged"
+    python3 scripts/refresh_polymarket_markets.py || echo "::warning::polymarket market list refresh crashed — the forecast uses the list on file"
     python3 scripts/fetch_daily_actuals.py || echo "::warning::daily actuals fetch failed — forecasting on the grosses on file"
     python3 scripts/fill_movie_metadata.py --tracked --write || echo "::warning::movie metadata fill failed — predictions run on defaults for unfilled films"
     python3 scripts/refresh_theatre_counts.py || echo "::warning::theatre-count refresh failed — sync uses the last fetched chart"

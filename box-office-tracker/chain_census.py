@@ -25,6 +25,7 @@ room) are reported but never pooled. Archive-aware like every canonical
 reader (data/<lane>-archive, data/seat-archive).
 """
 import csv
+import json
 import gzip
 import os
 import re
@@ -350,6 +351,9 @@ def mark_complete(by_date):
     return by_date
 
 
+TOKEN_THURSDAY_SHARE = 0.03
+
+
 def reported_daily(weekends=None):
     """{(weekend_of, movie_key): {day: gross_m}} from daily-actual-overrides
     (latest as_of per day), folding nothing: The Numbers splits previews."""
@@ -373,6 +377,33 @@ def reported_daily(weekends=None):
                 latest[k] = (r.get("as_of_date", ""), g)
     for (w, mk, d), (_, g) in latest.items():
         out[(w, mk)][d] = g
+    # The overrides hold what was reported that weekend (Sunday is an estimate
+    # until Monday, and the others move a little); calibration re-reads the
+    # final dailies for six weeks. Where a graded entry exists its figures
+    # stand: 20 of 25 openings since 2026-09-25 differed by $0.1-0.7M, and the
+    # chain shares and pace multiples were being fitted on the early numbers.
+    try:
+        with open(os.path.join(DATA_DIR, "calibration.json")) as f:
+            history = json.load(f).get("history") or []
+    except (OSError, ValueError):
+        history = []
+    for e in history:
+        key = (e.get("weekend_of"), movie_key(e.get("movie")))
+        if (weekends and key[0] not in weekends) or key not in out:
+            continue
+        for day, gross in (e.get("daily_actuals") or {}).items():
+            try:
+                gross = float(gross)
+            except (TypeError, ValueError):
+                continue
+            if day in DAYS and gross > 0:
+                out[key][day] = gross
+    # A token Thursday (a handful of early shows ranked on the chart: I Play
+    # Rocky, $0.02M before a $3.8M Friday) is not a previews figure to build
+    # ratios on; the film's previews, if any, are inside its Friday.
+    for days in out.values():
+        if days.get("Friday") and days.get("Thursday") and days["Thursday"] < TOKEN_THURSDAY_SHARE * days["Friday"]:
+            del days["Thursday"]
     return out
 
 

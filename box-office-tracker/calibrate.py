@@ -462,8 +462,9 @@ def fetch_opening_weekend_daily(movie_title, friday_date):
             daily[day_name] = best_gross
 
     if daily:
-        from actuals_quality import ReportedDailyGrosses
-        return ReportedDailyGrosses(daily, non_preview_thursday=bool(daily.get("Thursday")))
+        from actuals_quality import ReportedDailyGrosses, token_thursday
+        return ReportedDailyGrosses(daily, non_preview_thursday=bool(daily.get("Thursday"))
+                                    and not token_thursday(daily.get("Thursday"), daily.get("Friday")))
     return None
 
 
@@ -603,10 +604,11 @@ def fetch_movie_daily_history(movie_title, friday_date):
         ):
             daily["Friday"] = max(0.0, daily["Friday"] - daily["Thursday"])
         if daily:
-            from actuals_quality import ReportedDailyGrosses
+            from actuals_quality import ReportedDailyGrosses, token_thursday
             return ReportedDailyGrosses(daily, source_url=url,
                                        non_preview_thursday=bool(daily.get("Thursday"))
-                                       and str(thursday_rank).strip().upper() != "P")
+                                       and str(thursday_rank).strip().upper() != "P"
+                                       and not token_thursday(daily.get("Thursday"), daily.get("Friday")))
 
     return None
 

@@ -15,6 +15,7 @@ OUTPUT_FILES = [
     "box-office-tracker/data/seat-counts.csv",
     "box-office-tracker/data/pre-reservation-snapshots.csv",
     "box-office-tracker/data/polymarket-markets.csv",
+    "box-office-tracker/data/theatre-counts.json",
     "box-office-tracker/data/calibration.json",
     "box-office-tracker/data/seat-counts.xlsx",
     "box-office-tracker/data/reviews.csv",
@@ -46,6 +47,13 @@ OUTPUT_FILES = [
 # commit: the files its own steps write. Never the scrape's canonical CSVs,
 # calibration.json or showtime-links.json -- those have other single writers.
 FORECAST_OUTPUT_FILES = [
+    # Append-only, one row per bracket per day (scripts/refresh_polymarket_markets.py).
+    "box-office-tracker/data/polymarket-markets.csv",
+    # The weekend chart's theatre counts (scripts/refresh_theatre_counts.py,
+    # Sat 18Z-Sun). Refreshed in every finalize and forecast run but never
+    # committed by either, so the file on main was whatever collect-links last
+    # wrote on Thursday.
+    "box-office-tracker/data/theatre-counts.json",
     "box-office-tracker/data/daily-actual-overrides.csv",
     "box-office-tracker/data/midweek-opening-dailies.csv",
     "box-office-tracker/data/movie-metadata.csv",

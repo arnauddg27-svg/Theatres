@@ -14,6 +14,26 @@ REGULAR_THURSDAY_NOTE = "regular Thursday"
 ESTIMATED_STATUSES = {"estimated", "imputed", "model-derived", "seat-derived"}
 
 
+# A film that really opened on Thursday does a real day's business there
+# (Ramayana 1.45x its Friday, Ghost Soldier 0.51x). A ranked Thursday far under
+# that is a token early showing: I Play Rocky, $0.02M before a $3.8M Friday,
+# was filed as a pre-Friday opener, left calibration and had nine paper bets
+# voided.
+MIN_REGULAR_THURSDAY_SHARE = 0.25
+
+
+REGULAR_THURSDAY_EXCLUSION = "Regular Thursday for a non-Friday opener; not preview revenue."
+
+
+def token_thursday(thursday_m, friday_m):
+    """True when a ranked Thursday is too small beside the Friday to be an
+    opening day. Unknown Friday: not token (nothing to judge by yet)."""
+    try:
+        return bool(friday_m) and float(thursday_m or 0) < MIN_REGULAR_THURSDAY_SHARE * float(friday_m)
+    except (TypeError, ValueError):
+        return False
+
+
 class ReportedDailyGrosses(dict):
     """A dict-compatible source result carrying the Thursday reporting convention."""
     def __init__(self, values, *, source_url="", non_preview_thursday=False):
@@ -83,6 +103,7 @@ def revise_reported_daily_actuals(entry, daily, source, as_of_date):
     thu_sun = round(sum(clean.values()), 6)
     if (entry.get("daily_actuals") == clean and entry.get("daily_actuals_source") == source
             and entry.get("actual_total") == total
+            and bool(entry.get("non_preview_thursday")) == non_preview
             and bool(entry.get("previews_folded_into_friday")) == (clean.get("Thursday", 0) <= 0)
             and (not non_preview or (entry.get("non_preview_thursday")
                                      and entry.get("exclude_from_calibration")
@@ -99,8 +120,15 @@ def revise_reported_daily_actuals(entry, daily, source, as_of_date):
     if non_preview:
         entry["non_preview_thursday"] = True
         entry["exclude_from_calibration"] = True
-        entry["calibration_exclusion_reason"] = "Regular Thursday for a non-Friday opener; not preview revenue."
+        entry["calibration_exclusion_reason"] = REGULAR_THURSDAY_EXCLUSION
         entry["actual_thu_sun_total"] = thu_sun
+    elif entry.pop("non_preview_thursday", None):
+        # The re-read no longer calls Thursday an opening day (a token
+        # Thursday, actuals_quality.token_thursday): undo exactly what the
+        # flag had set, and nothing an unrelated exclusion put there.
+        if entry.get("calibration_exclusion_reason") == REGULAR_THURSDAY_EXCLUSION:
+            entry.pop("exclude_from_calibration", None)
+            entry.pop("calibration_exclusion_reason", None)
     if clean.get("Thursday", 0) > 0:
         entry.pop("previews_folded_into_friday", None)
     else:

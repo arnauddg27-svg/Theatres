@@ -319,7 +319,8 @@ class ConsumersTest(unittest.TestCase):
         self.assertEqual((33.07, 33.92, 33.0), (row["model_mid_m"], row["market_mid_m"], row["trade_mid_m"]))
         # 2026-11-28: an opener stage carries the weight of the regular stage
         # with as many reported days (it used to have none: market alone).
-        stage = E.STAGE_ALIAS[self.pred_row()["forecast_stage"]]
+        # A Thanksgiving-Wednesday opener with Thursday in takes the next stage's weight.
+        stage = E.STAGE_ALIAS[E.weight_stage(self.pred_row(), row["frame"])]
         w = E.W_MODEL_WITH_MARKET[stage]
         self.assertEqual("Wednesday-Sunday (5 days)", row["frame"])
         self.assertEqual("market+model" if 0 < w < 1 else ("model" if w >= 1 else "market"), row["ensemble_source"])

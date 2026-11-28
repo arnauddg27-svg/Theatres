@@ -385,8 +385,14 @@ def for_movie(movie, weekend_of, reported, chain_data=None, through_date=None, l
     cells = cells_for_movie(movie, weekend_of, chain_data, through_date)
     shares = CC.shares_for(weekend_of, exclude_movie=movie) if cells else {}
     pool = POOL + (("REGL",) if cells and CC.regal_pool_ok(weekend_of) else ())
-    return weekend_forecast(reported, cells, shares, ratios, pool=pool,
-                            pace_friday=pace_for_movie(movie, weekend_of, reported))
+    forecast = weekend_forecast(reported, cells, shares, ratios, pool=pool,
+                                pace_friday=pace_for_movie(movie, weekend_of, reported))
+    if forecast:
+        # Each chain's own national read per counted day, for chain-census-log.csv.
+        usable = complete_cells(cells)
+        forecast["chain_reads"] = {day: CC.estimates(usable[day], day, shares, pooled=pool)
+                                   for day in DAYS if usable.get(day)}
+    return forecast
 
 
 _PACE_CACHE = {}

@@ -190,7 +190,10 @@ def main(argv):
         print(__doc__); return 1
     for movie, weekend_of in targets:
         existing = next((r for r in rows if r["movie"].strip().lower() == movie.strip().lower()), None)
-        if existing and all((existing.get(k) or "").strip() for k in ("genre", "audience_type", "rating", "national_theatre_count")):
+        # The rating is no longer part of "complete": Box Office Mojo stopped
+        # listing it (blank on every film since 2026-11-06), so every tracked
+        # film was looked up again - three pages - on every run.
+        if existing and all((existing.get(k) or "").strip() for k in ("genre", "audience_type", "national_theatre_count")):
             continue
         try:
             info = bom_lookup(movie, (weekend_of or "")[:4] or None)

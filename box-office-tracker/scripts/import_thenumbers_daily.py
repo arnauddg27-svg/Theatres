@@ -131,22 +131,15 @@ def opening_days(daily, weekend_of):
     return od
 
 
-MIN_REGULAR_THURSDAY_SHARE = 0.25
-
-
 def thursday_is_regular(daily, weekend_of):
     """True when the Thursday before `weekend_of` is a ranked full day (the
     film had already opened), not a preview row ranked 'P'."""
     thu = datetime.strptime(weekend_of, "%Y-%m-%d").date() - timedelta(days=1)
     if not (daily and thu in daily) or str(daily[thu][0]).strip().upper() == "P":
         return False
-    # A token Thursday is not an opening day: I Play Rocky (2026-11-20) has a
-    # ranked $0.02M Thursday before a $3.8M Friday, was filed as a pre-Friday
-    # opener, left calibration and had nine paper bets voided. A film that
-    # really opened on Thursday does at least a quarter of its Friday there
-    # (Ramayana 1.45x, Ghost Soldier 0.51x).
+    # A token Thursday is not an opening day (actuals_quality.token_thursday).
     friday = (daily.get(thu + timedelta(days=1)) or (None, None))[1]
-    if friday and (daily[thu][1] or 0) < MIN_REGULAR_THURSDAY_SHARE * friday:
+    if AQ.token_thursday(daily[thu][1], friday):
         return False
     # An opener of THIS weekend (first day at most a week back), not a holdover
     # whose every Thursday is a regular day.

@@ -11683,10 +11683,25 @@ CHAIN_CENSUS_LOG_FIELDS = ["logged_at", "weekend_of", "movie", "day", "chain", "
                            "factor", "forecast_stage"]
 
 
+def chain_forecast_census_view(pred):
+    """pred["chain_forecast"] in the shape append_chain_census_log writes: the
+    AMC-free headline logged no per-chain rows, so the log stopped on
+    2026-11-16 just as those reads became the forecast."""
+    fc = pred.get("chain_forecast") or {}
+    days = {}
+    for day, est in (fc.get("chain_reads") or {}).items():
+        value = ((fc.get("days") or {}).get(day) or {}).get("value_m")
+        if not est.get("chains"):
+            continue
+        days[day] = dict(est, pooled_m=est.get("pooled_m") or 0.0, pooled_share=est.get("pooled_share") or 0.0,
+                         model_m=value or 0.0, factor=1.0)
+    return {"days": days} if days else None
+
+
 def append_chain_census_log(pred, path=None, weekend_of=None):
     """One row per chain per played day: the chain's own national read beside
     the pooled one and the model's (best effort, live runs only)."""
-    cc = pred.get("chain_census")
+    cc = pred.get("chain_census") or chain_forecast_census_view(pred)
     if not cc or (path is None and not prediction_log_append_enabled()):
         return False
     path = path or CHAIN_CENSUS_LOG_CSV
@@ -12233,6 +12248,7 @@ def main():
                 print_chain_only_prediction(fallback)
                 if not through_date:
                     append_prediction_log(fallback, weekend_of=replay_weekend)
+                    append_chain_census_log(fallback, weekend_of=replay_weekend)
                 continue
             print(f"\n  {movie.upper()}: no forecast — insufficient usable seat or reservation evidence.")
 

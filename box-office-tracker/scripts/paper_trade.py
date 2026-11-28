@@ -108,22 +108,6 @@ def parsed_brackets(snapshot_rows):
     return out
 
 
-def quoted_market(snapshot_rows):
-    """True when the brackets' YES prices sum to about 1 (a live book).
-    2026-11-28 audit: on an empty book the logged prices are placeholders
-    summing 1.5-2.1; 9 bets placed against them after the weekend had ended
-    made +$17.66 of the paper record's +$24.95."""
-    prices = [_f(r.get("yes_price")) for r in snapshot_rows]
-    prices = [p for p in prices if p is not None]
-    if not prices:
-        return False
-    low, high = PRICE_SUM_RANGE
-    return low <= sum(prices) <= high
-
-
-PRICE_SUM_RANGE = (0.75, 1.25)
-
-
 def candidate_bets(pred_row, snapshot_rows, fit):
     """Qualifying (side, bracket row, our_prob, market_price, cost, basis, edge)."""
     mid = _f(pred_row.get("headline_mid_m"), 0) or 0
@@ -137,9 +121,14 @@ def candidate_bets(pred_row, snapshot_rows, fit):
         if p is None or price is None:
             continue
         ask, bid = _f(r.get("best_ask")), _f(r.get("best_bid"))
-        yes_cost, yes_basis = (ask, "ask") if ask else (price, "mid")
-        no_cost, no_basis = ((1 - bid), "bid") if bid else ((1 - price), "mid")
+        # A bet needs a real quote to be filled at: the ask to buy YES, the bid
+        # to buy NO. Without one the logged price is a placeholder (the 19 bets
+        # entered at "mid" up to 2026-11-28 are void: void_unquoted).
+        yes_cost, yes_basis = (ask, "ask") if ask else (None, None)
+        no_cost, no_basis = ((1 - bid), "bid") if bid else (None, None)
         for side, our_p, cost, basis in (("YES", p, yes_cost, yes_basis), ("NO", 1 - p, no_cost, no_basis)):
+            if cost is None:
+                continue
             edge = our_p - cost
             if edge >= EDGE and MIN_COST <= cost <= MAX_COST:
                 out.append((side, label, r, our_p, price, cost, basis, edge))
@@ -187,8 +176,6 @@ def place_bets(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG, trades=None, ratios
         stage = r.get("forecast_stage") or ""
         if not snapshot or stage not in STAGES:
             continue
-        if not quoted_market(snapshot):
-            continue          # nobody is quoting: placeholder prices are not a bet (see quoted_market)
         fk = (stage, (r.get("source") or "") if use_rows else "", r["weekend_of"], key[1])
         if fk not in fits:
             fits[fk] = (B.fit_headline(stage, r.get("source"), r["weekend_of"], r["movie"], rows=row_ratios)
@@ -318,6 +305,33 @@ def void_off_window(trades, off_window, now=None):
         t.update({"status": "void", "actual_m": "", "outcome_bracket": "", "pnl": "0.0000",
                   "settled_at": now})
         changed += 1
+    return changed
+
+
+def void_unquoted(trades, now=None):
+    """Void every bet entered at "mid": no ask (for YES) or bid (for NO) was
+    on the book, so nobody would have filled it. Returns the count."""
+    now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    changed = 0
+    for t in trades.values():
+        if t.get("status") != "void" and (t.get("entry_basis") or "") == "mid":
+            t.update({"status": "void", "actual_m": "", "outcome_bracket": "", "pnl": "0.0000",
+                      "settled_at": now})
+            changed += 1
+    return changed
+
+
+def reopen_wrongly_voided(trades, off_window):
+    """Reopen a void bet that neither rule voids any more: entered at a real
+    quote, on a film that is no longer off-window. I Play Rocky's nine bets
+    were voided when a $0.02M Thursday was read as its opening day; once
+    calibration drops that flag they settle like any other. Returns the count."""
+    changed = 0
+    for t in trades.values():
+        if (t.get("status") == "void" and (t.get("entry_basis") or "") in ("ask", "bid")
+                and (t["weekend_of"], B.movie_key(t["movie"])) not in off_window):
+            t.update({"status": "open", "actual_m": "", "outcome_bracket": "", "pnl": "", "settled_at": ""})
+            changed += 1
     return changed
 
 
@@ -480,6 +494,8 @@ def main(argv=None):
         if not args.report:
             off_window = off_window_films()
             void_off_window(trades, off_window)
+            void_unquoted(trades)
+            reopen_wrongly_voided(trades, off_window)
             trades, new, prob_rows = place_bets(trades=trades, off_window=off_window)
             settle(trades)
             save_trades(trades)

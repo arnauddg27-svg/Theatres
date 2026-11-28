@@ -87,6 +87,43 @@ def load_shape(path=SHAPE_JSON):
         return json.load(f)["weekends"]
 
 
+def load_holiday(path=SHAPE_JSON):
+    """{'thanksgiving': {'target': {...}, 'base': {...}}} or {} (scripts/holdover_backtest.py)."""
+    try:
+        with open(path) as f:
+            return json.load(f).get("holiday") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _thanksgiving_friday(year):
+    november = [datetime(year, 11, d).date() for d in range(1, 31)]
+    return [d for d in november if d.weekday() == 3][3] + timedelta(days=1)
+
+
+def holiday_shape(shape, base_weekend, weekend, holiday):
+    """`shape` with the Thanksgiving multipliers when this weekend or the base
+    weekend is Thanksgiving's, plus a label; (shape, "") otherwise. The
+    ordinary shape assumes both weekends share a weekday pattern: leave-one-
+    film-out on 2021-25, with Friday known, it missed a Thanksgiving weekend
+    by 43% (7% with the multipliers) and the weekend after by 28% (10%)."""
+    try:
+        target = datetime.strptime(weekend, "%Y-%m-%d").date()
+        base = datetime.strptime(base_weekend, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return shape, ""
+    role = ("target" if target == _thanksgiving_friday(target.year)
+            else "base" if base == _thanksgiving_friday(base.year) else None)
+    fitted = ((holiday or {}).get("thanksgiving") or {}).get(role) if role else None
+    if not fitted:
+        return shape, ""
+    adjusted = dict(shape)
+    for key in ("u_saturday", "u_sunday", "v_sunday", "drop"):
+        if key in adjusted and fitted.get(key):
+            adjusted[key] = adjusted[key] * fitted[key]
+    return adjusted, f"thanksgiving-{role}"
+
+
 def reported_days(weekend_of, movie, path=DAILY_CSV):
     """{day: gross_m} for one film-weekend, latest as_of per day."""
     latest = {}
@@ -148,6 +185,13 @@ def census_by_theatre(weekend_of, movie):
              for d in DAYS}
     key = holdover.title_key(movie)
     out = defaultdict(lambda: defaultdict(float))
+    # A day still playing holds only the showings that have ended; read as a
+    # whole day it wrote a $9.7M weekend for The Hunger Games on Friday
+    # 2026-11-27 at 20:03Z (next rows: $55.6M, $75.9M). Same rule as the
+    # opening forecast: a date counts from 10:00 UTC the next morning.
+    import chain_forecast
+    complete = chain_forecast.last_complete_date()
+    dates = {date: day for date, day in dates.items() if date <= complete}
     seat = P.movie_mapping_get(P.load_seat_data(weekend_of=weekend_of) or {}, movie, None) or {}
     for date, rows in seat.items():
         if date not in dates:
@@ -283,6 +327,9 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
     # The census is read against the BASE weekend (the one whose days it
     # scales): a weekend-3 film with a weekend-2 base needs a weekend-2 census.
     base_weekend = opening if base_label == "opening" else prev
+    shape, holiday_label = holiday_shape(shape, base_weekend, weekend, load_holiday())
+    if holiday_label:
+        base_label = f"{base_label} ({holiday_label} day shape)"
     ratios = {}
     void = census_void_reason(movie, base_weekend) if census else None
     if void:

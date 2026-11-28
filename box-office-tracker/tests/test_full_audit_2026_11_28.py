@@ -109,10 +109,23 @@ class EmptyOrderBookTest(unittest.TestCase):
         self.assertNotIn("poly_implied_mid_m", summary)
         self.assertIn("poly_favorite", summary)
 
-    def test_no_paper_bet_against_placeholder_prices(self):
-        self.assertTrue(PT.quoted_market([{"yes_price": str(p)} for _b, p in self.QUOTED]))
-        self.assertFalse(PT.quoted_market([{"yes_price": str(p)} for _b, p in self.EMPTY]))
-        self.assertFalse(PT.quoted_market([{"yes_price": ""}]))
+    def test_a_paper_bet_needs_a_real_quote(self):
+        fit = (0.0, 0.2, 30)
+        pred = {"headline_mid_m": "15"}
+        quoted = [{"bracket": "<10m", "yes_price": "0.6", "best_ask": "0.62", "best_bid": "0.58"},
+                  {"bracket": "10m-20m", "yes_price": "0.2", "best_ask": "0.22", "best_bid": "0.18"},
+                  {"bracket": "20m+", "yes_price": "0.2", "best_ask": "0.22", "best_bid": "0.18"}]
+        bare = [dict(r, best_ask="", best_bid="") for r in quoted]
+        self.assertTrue(PT.candidate_bets(pred, quoted, fit))
+        self.assertEqual(PT.candidate_bets(pred, bare, fit), [])
+        self.assertTrue(all(b[6] in ("ask", "bid") for b in PT.candidate_bets(pred, quoted, fit)))
+
+    def test_bets_entered_without_a_quote_are_void(self):
+        trades = {"a": {"status": "settled", "entry_basis": "mid", "pnl": "-1.0000"},
+                  "b": {"status": "settled", "entry_basis": "ask", "pnl": "2.0000"},
+                  "c": {"status": "void", "entry_basis": "mid", "pnl": "0.0000"}}
+        self.assertEqual(PT.void_unquoted(trades), 1)
+        self.assertEqual((trades["a"]["status"], trades["a"]["pnl"], trades["b"]["status"]), ("void", "0.0000", "settled"))
 
 
 class HolidayOpenerHygieneTest(unittest.TestCase):
@@ -305,6 +318,172 @@ class CodeReviewFixesTest(unittest.TestCase):
         self.assertEqual(feats[("filma", "CNMK", "thu")]["reserved"], 40)
         key = (CP.movie_key("Ramayana: Rise of A Legend"), "CNMK", "thu")
         self.assertEqual((feats[key]["reserved"], feats[key]["movie"]), (40, "Ramayana: Rise of A Legend"))
+
+
+class SecondPassTest(unittest.TestCase):
+    """Items the first pass listed as known and left."""
+
+    def test_reported_days_prefer_calibrations_finals_and_drop_a_token_thursday(self):
+        import csv
+        import json
+        import tempfile
+        import chain_census as CC
+        with tempfile.TemporaryDirectory() as td:
+            with open(os.path.join(td, "daily-actual-overrides.csv"), "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=["weekend_of", "movie_title", "day_of_week", "gross_m", "status", "as_of_date"])
+                w.writeheader()
+                for movie, day, gross in (("Film A", "Thursday", 2.0), ("Film A", "Friday", 5.0), ("Film A", "Sunday", 4.59),
+                                          ("Rocky", "Friday", 3.8), ("Not Graded", "Friday", 1.0)):
+                    w.writerow({"weekend_of": "2026-11-20", "movie_title": movie, "day_of_week": day, "gross_m": gross,
+                                "status": "reported", "as_of_date": "2026-11-22"})
+            with open(os.path.join(td, "calibration.json"), "w") as fh:
+                json.dump({"history": [
+                    {"weekend_of": "2026-11-20", "movie": "Film A", "daily_actuals": {"Thursday": 2.0, "Friday": 5.1, "Sunday": 4.22}},
+                    {"weekend_of": "2026-11-20", "movie": "Rocky", "daily_actuals": {"Thursday": 0.02, "Friday": 3.8}}]}, fh)
+            with mock.patch.object(CC, "DATA_DIR", td):
+                out = CC.reported_daily()
+        self.assertEqual(out[("2026-11-20", "filma")], {"Thursday": 2.0, "Friday": 5.1, "Sunday": 4.22})   # finals stand
+        self.assertEqual(out[("2026-11-20", "rocky")], {"Friday": 3.8})                                      # token Thursday dropped
+        self.assertEqual(out[("2026-11-20", "notgraded")], {"Friday": 1.0})
+
+    def test_holdover_seat_counts_skip_a_day_in_progress(self):
+        import inspect
+        import holdover_forecast as H
+        source = inspect.getsource(H.census_by_theatre)
+        self.assertIn("last_complete_date()", source)
+        self.assertLess(source.index("last_complete_date()"), source.index("load_seat_data"))
+
+    def test_the_chain_headline_logs_each_chains_read(self):
+        pred = {"chain_forecast": {
+            "days": {"Friday": {"value_m": 5.5}, "Saturday": {"value_m": 6.0}},
+            "chain_reads": {"Friday": {"chains": {"CNMK": {"dollars_m": 0.7, "seats": 50000, "share": 0.14,
+                                                           "national_m": 5.0, "present": True}},
+                                       "pooled_m": 5.0, "pooled_share": 0.14, "pooled_chains": ["CNMK"]}}}}
+        view = P.chain_forecast_census_view(pred)
+        self.assertEqual(list(view["days"]), ["Friday"])
+        self.assertEqual((view["days"]["Friday"]["model_m"], view["days"]["Friday"]["pooled_m"]), (5.5, 5.0))
+        import csv
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "log.csv")
+            self.assertTrue(P.append_chain_census_log(dict(pred, movie="Film A", forecast_stage="after-friday"),
+                                                      path=path, weekend_of="2026-12-04"))
+            rows = list(csv.DictReader(open(path)))
+        self.assertEqual((rows[0]["chain"], rows[0]["national_m"], rows[0]["model_day_m"]), ("CNMK", "5.0", "5.5"))
+        self.assertIsNone(P.chain_forecast_census_view({"chain_forecast": {"days": {}, "chain_reads": {}}}))
+
+    def test_forecast_job_refreshes_the_market_list_on_the_lanes_weekend(self):
+        import refresh_polymarket_markets as R
+        import scraper
+        self.assertEqual(R.collection_weekend(scraper, datetime(2026, 12, 1, 13, 20, tzinfo=timezone.utc)), "2026-12-04")
+        self.assertEqual(R.collection_weekend(scraper, datetime(2026, 11, 30, 2, 0, tzinfo=timezone.utc)), "2026-11-27")
+        self.assertEqual(R.collection_weekend(scraper, datetime(2026, 12, 5, 16, 20, tzinfo=timezone.utc)), "2026-12-04")
+        saved = []
+        with mock.patch.object(scraper, "fetch_polymarket_box_office", return_value=[]), \
+                mock.patch.object(scraper, "select_collection_markets",
+                                  return_value=[{"movie_title": "A", "bracket_markets": [{"market_id": "1"}]},
+                                                {"movie_title": "Calendar only", "bracket_markets": []}]), \
+                mock.patch.object(scraper, "save_polymarket_data", side_effect=lambda m, weekend_of=None: saved.append((m, weekend_of))):
+            self.assertEqual(R.main(datetime(2026, 12, 1, 13, 20, tzinfo=timezone.utc)), 0)
+        self.assertEqual((len(saved[0][0]), saved[0][1]), (1, "2026-12-04"))
+        with mock.patch.object(scraper, "fetch_polymarket_box_office", side_effect=OSError("down")):
+            self.assertEqual(R.main(datetime(2026, 12, 1, 13, 20, tzinfo=timezone.utc)), 0)       # advisory
+
+    def test_files_the_forecast_job_refreshes_are_committed(self):
+        import stage_finalize_outputs as SFO
+        for name in ("theatre-counts.json", "polymarket-markets.csv"):
+            path = "box-office-tracker/data/" + name
+            self.assertIn(path, SFO.FORECAST_OUTPUT_FILES)
+            self.assertIn(path, SFO.OUTPUT_FILES)
+        runner = open(os.path.join(ROOT, "scripts", "run_forecast.sh")).read()
+        self.assertLess(runner.index("refresh_polymarket_markets.py"), runner.index("python3 predict.py"))
+
+    def test_a_thanksgiving_wednesday_opener_with_thursday_in_gets_the_next_stages_weight(self):
+        row = {"forecast_stage": "midweek-after-thursday", "weekend_of": "2026-11-27"}
+        self.assertEqual(E.weight_stage(row, "Wednesday-Sunday (5 days)"), "midweek-after-friday")
+        self.assertEqual(E.weight_stage(row, "Thursday-Sunday (4 days)"), "midweek-after-thursday")
+        self.assertEqual(E.weight_stage(dict(row, weekend_of="2026-07-03"), "Wednesday-Sunday (5 days)"), "midweek-after-thursday")
+        self.assertEqual(E.weight_stage({"forecast_stage": "after-friday", "weekend_of": "2026-11-27"}, ""), "after-friday")
+
+    def test_metadata_is_complete_without_a_rating(self):
+        source = open(os.path.join(ROOT, "scripts", "fill_movie_metadata.py")).read()
+        self.assertIn('for k in ("genre", "audience_type", "national_theatre_count")', source)
+
+
+class HoldoverHolidayShapeTest(unittest.TestCase):
+    SHAPE = {"u_saturday": 1.2, "u_sunday": 1.15, "v_sunday": 0.95, "drop": 0.45}
+    HOLIDAY = {"thanksgiving": {"target": {"u_saturday": 0.6, "u_sunday": 0.5, "v_sunday": 0.85, "drop": 1.0},
+                                "base": {"u_saturday": 1.5, "u_sunday": 1.8, "v_sunday": 1.1, "drop": 0.77}}}
+
+    def test_thanksgiving_weekend_and_the_weekend_after_get_their_multipliers(self):
+        import holdover_forecast as H
+        target, label = H.holiday_shape(self.SHAPE, "2026-11-20", "2026-11-27", self.HOLIDAY)
+        self.assertEqual(label, "thanksgiving-target")
+        self.assertAlmostEqual(target["u_saturday"], 1.2 * 0.6)
+        self.assertAlmostEqual(target["drop"], 0.45)
+        after, label = H.holiday_shape(self.SHAPE, "2026-11-27", "2026-12-04", self.HOLIDAY)
+        self.assertEqual(label, "thanksgiving-base")
+        self.assertAlmostEqual(after["u_sunday"], 1.15 * 1.8)
+        self.assertEqual(H.holiday_shape(self.SHAPE, "2026-11-06", "2026-11-13", self.HOLIDAY), (self.SHAPE, ""))
+        self.assertEqual(H.holiday_shape(self.SHAPE, "2026-11-20", "2026-11-27", {}), (self.SHAPE, ""))
+        self.assertEqual(self.SHAPE["u_saturday"], 1.2)                 # the fitted shape is not mutated
+
+    def test_the_shape_file_carries_multipliers_that_beat_the_ordinary_shape(self):
+        import holdover_forecast as H
+        fitted = H.load_holiday()["thanksgiving"]
+        for role in ("target", "base"):
+            bt = fitted[role]["backtest_mean_abs_pct"]
+            self.assertLess(bt["holiday"]["fri_known"], bt["ordinary"]["fri_known"] / 2)
+            self.assertGreaterEqual(fitted[role]["n_films"], 5)
+        self.assertLess(fitted["target"]["u_saturday"], 1.0)             # Black Friday: Saturday holds less of it
+        self.assertGreater(fitted["base"]["u_saturday"], 1.0)
+
+    def test_holiday_role_and_fit_on_synthetic_films(self):
+        import holdover_backtest as HB
+        from datetime import date
+        self.assertEqual(HB.thanksgiving_friday(2026), date(2026, 11, 27))
+        self.assertEqual(HB.holiday_role(date(2026, 11, 20), date(2026, 11, 27)), "target")
+        self.assertEqual(HB.holiday_role(date(2026, 11, 27), date(2026, 12, 4)), "base")
+        self.assertIsNone(HB.holiday_role(date(2026, 11, 6), date(2026, 11, 13)))
+        def film(name, opening, sat_factor):
+            w1 = {"Friday": 10.0, "Saturday": 10.0, "Sunday": 8.0, "previews": 0.0}
+            w2 = {"Friday": 5.0, "Saturday": 5.0 * sat_factor, "Sunday": 4.0 * sat_factor}
+            return {"movie": name, "w": {1: w1, 2: w2}, "opening_friday": opening}
+        films = ([film(f"ordinary {i}", date(2025, 3, 7), 1.2) for i in range(12)]
+                 + [film(f"holiday {i}", date(2024 - i % 3, 11, {0: 22, 1: 17, 2: 18}[i % 3]), 0.7) for i in range(6)])
+        fitted = HB.holiday_fit(films)["target"]
+        self.assertAlmostEqual(fitted["u_saturday"], 0.7 / 1.2, places=3)
+        self.assertLess(fitted["backtest_mean_abs_pct"]["holiday"]["fri_known"],
+                        fitted["backtest_mean_abs_pct"]["ordinary"]["fri_known"])
+
+
+class PaperRecordTest(unittest.TestCase):
+    def test_a_bet_voided_for_a_flag_that_was_wrong_is_reopened(self):
+        trades = {"rocky": {"status": "void", "entry_basis": "ask", "weekend_of": "2026-11-20", "movie": "I Play Rocky", "pnl": "0.0000"},
+                  "midweek": {"status": "void", "entry_basis": "bid", "weekend_of": "2026-11-06", "movie": "Ramayana", "pnl": "0.0000"},
+                  "unquoted": {"status": "void", "entry_basis": "mid", "weekend_of": "2026-11-20", "movie": "I Play Rocky", "pnl": "0.0000"}}
+        off_window = {("2026-11-06", PT.B.movie_key("Ramayana"))}
+        self.assertEqual(PT.reopen_wrongly_voided(trades, off_window), 1)
+        self.assertEqual((trades["rocky"]["status"], trades["rocky"]["pnl"]), ("open", ""))
+        self.assertEqual((trades["midweek"]["status"], trades["unquoted"]["status"]), ("void", "void"))
+
+    def test_a_revision_clears_the_opening_day_flag_and_only_its_own_exclusion(self):
+        import actuals_quality as AQ
+        daily = AQ.ReportedDailyGrosses({"Thursday": 0.02, "Friday": 3.8, "Saturday": 3.27, "Sunday": 2.26},
+                                        non_preview_thursday=False)
+        entry = {"movie": "I Play Rocky", "weekend_of": "2026-11-20", "non_preview_thursday": True,
+                 "exclude_from_calibration": True, "calibration_exclusion_reason": AQ.REGULAR_THURSDAY_EXCLUSION,
+                 "actual_total": 9.35, "daily_actuals": {"Friday": 3.8, "Saturday": 3.27, "Sunday": 2.26}}
+        self.assertTrue(AQ.revise_reported_daily_actuals(entry, daily, "The Numbers", "2026-12-02"))
+        self.assertNotIn("non_preview_thursday", entry)
+        self.assertNotIn("exclude_from_calibration", entry)
+        other = dict(entry, non_preview_thursday=True, exclude_from_calibration=True,
+                     calibration_exclusion_reason="No AMC seat-count rows", actual_total=1.0)
+        AQ.revise_reported_daily_actuals(other, daily, "The Numbers", "2026-12-03")
+        self.assertTrue(other["exclude_from_calibration"])               # an unrelated exclusion stays
+        self.assertTrue(AQ.token_thursday(0.02, 3.8))
+        self.assertFalse(AQ.token_thursday(3.5, 2.4))
+        self.assertFalse(AQ.token_thursday(0.02, None))
 
 
 if __name__ == "__main__":
