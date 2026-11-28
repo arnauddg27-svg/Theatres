@@ -73,11 +73,18 @@ class RunnerScriptTest(unittest.TestCase):
         self.assertIn("python3 predict.py || exit 1", RUNNER)
         self.assertIn('forecast || { echo "::error::predict.py failed"; exit 1; }', RUNNER)
 
-    def test_it_stages_by_allow_list_and_checks_finalize_before_every_push(self):
+    def test_it_stages_by_allow_list_and_never_discards_a_forecast_for_finalize(self):
         self.assertIn("stage_finalize_outputs.py\" --forecast", RUNNER)
         self.assertNotIn("git add", RUNNER)
-        check, push = RUNNER.index("finalize_in_flight.py\"; then"), RUNNER.index("git push")
-        self.assertLess(check, push)
+        # 2026-11-28 audit: yielding to a finalize lost the slot whenever the
+        # check crashed or finalize then skipped its own forecast.
+        self.assertNotIn("is not pushed", RUNNER)
+        self.assertEqual(RUNNER.count("finalize_in_flight.py"), 2)      # the header comment and the opening wait
+        self.assertIn('finalize_in_flight.py" --wait 12 ||', RUNNER)
+
+    def test_a_pull_that_fails_without_a_conflict_is_retried_not_reforecast(self):
+        self.assertIn("[ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]", RUNNER)
+        self.assertIn("failed without a conflict", RUNNER)
 
     def test_it_starts_from_main_and_redoes_the_forecast_when_main_moved_under_it(self):
         self.assertIn("git reset -q --hard origin/main", RUNNER)
@@ -156,6 +163,13 @@ class FinalizeInFlightTest(unittest.TestCase):
         self.assertEqual(F.in_flight("o/r", "t", get=get), "box office scheduled regular scrape 07Z")
         self.assertIsNone(F.in_flight("o/r", "t", own_run_id="4", get=get))
 
+    def test_any_crash_of_the_check_reads_as_none_in_flight(self):
+        import http.client
+        for exc in (http.client.IncompleteRead(b""), http.client.BadStatusLine("x"), TypeError("list body"), RuntimeError("?")):
+            with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t"}), \
+                    mock.patch.object(F, "in_flight", side_effect=exc):
+                self.assertEqual(F.main([]), 0, type(exc).__name__)
+
     def test_no_token_or_an_api_error_never_blocks_a_forecast(self):
         with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "", "GITHUB_TOKEN": "", "GH_TOKEN": ""}):
             self.assertEqual(F.main([]), 0)
@@ -167,6 +181,60 @@ class FinalizeInFlightTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t"}), \
                 mock.patch.object(F, "in_flight", return_value="box office scheduled snapshot 14:30Z"):
             self.assertEqual(F.main([]), 1)
+
+
+class FinalizeCollisionTest(unittest.TestCase):
+    """A forecast run pushed while finalize was working: finalize must still
+    land its scrape merge. Same commands as its push loop."""
+
+    def test_finalize_keeps_mains_forecast_rows_and_lands_the_scrape_merge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            remote, work, other = tmp / "remote.git", tmp / "finalize", tmp / "forecast"
+            git("init", "--bare", "-b", "main", str(remote), cwd=tmp)
+            git("clone", str(remote), str(work), cwd=tmp)
+            for repo in (work,):
+                git("config", "user.name", "T", cwd=repo)
+                git("config", "user.email", "t@example.com", cwd=repo)
+            data = work / "box-office-tracker" / "data"
+            data.mkdir(parents=True)
+            (data / "prediction-log.csv").write_text("logged_at,movie\n1,A\n")
+            (data / "seat-counts.csv").write_text("seats\n1\n")
+            git("add", ".", cwd=work)
+            git("commit", "-m", "base", cwd=work)
+            git("push", "origin", "HEAD:main", cwd=work)
+            # the forecast job pushes first
+            git("clone", str(remote), str(other), cwd=tmp)
+            git("config", "user.name", "T", cwd=other)
+            git("config", "user.email", "t@example.com", cwd=other)
+            with open(other / "box-office-tracker" / "data" / "prediction-log.csv", "a") as fh:
+                fh.write("2,forecast-job\n")
+            git("commit", "-am", "data: box office forecast", cwd=other)
+            git("push", "origin", "HEAD:main", cwd=other)
+            # finalize commits its merge plus its own forecast rows
+            with open(data / "prediction-log.csv", "a") as fh:
+                fh.write("3,finalize\n")
+            with open(data / "seat-counts.csv", "a") as fh:
+                fh.write("2\n")
+            git("commit", "-am", "data: box office scrape merge + predictions", cwd=work)
+            pull = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(work),
+                                  text=True, capture_output=True)
+            self.assertNotEqual(pull.returncode, 0)                       # the conflict the old loop could not resolve
+            done = subprocess.run([sys.executable, str(SCRIPTS / "stage_finalize_outputs.py"), "--repo-root", str(work),
+                                   "--take-main-for-forecast-conflicts"], text=True, capture_output=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(git("diff", "--name-only", "--diff-filter=U", cwd=work).stdout.strip(), "")
+            subprocess.run(["git", "rebase", "--continue"], cwd=str(work), text=True, capture_output=True,
+                           check=True, env=dict(os.environ, GIT_EDITOR="true"))
+            git("push", "origin", "HEAD:main", cwd=work)
+            self.assertEqual((data / "prediction-log.csv").read_text(), "logged_at,movie\n1,A\n2,forecast-job\n")
+            self.assertEqual((data / "seat-counts.csv").read_text(), "seats\n1\n2\n")       # the scrape merge landed
+
+    def test_a_conflict_in_a_canonical_file_is_left_alone(self):
+        self.assertNotIn("box-office-tracker/data/seat-counts.csv", SFO.FORECAST_OUTPUT_FILES)
+        block = WORKFLOW[WORKFLOW.index("\n  finalize:\n"):WORKFLOW.index("\n  scrape-fandango:\n")]
+        self.assertIn("--take-main-for-forecast-conflicts || true", block)
+        self.assertLess(block.index("--take-main-for-forecast-conflicts"), block.index("merge_links_file.py"))
 
 
 if __name__ == "__main__":

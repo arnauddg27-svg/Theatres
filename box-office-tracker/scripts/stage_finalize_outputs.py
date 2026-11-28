@@ -158,6 +158,30 @@ def _strip_scrape_markers(marker_file: Path) -> None:
     marker_file.write_text("\n".join(kept) + ("\n" if kept else ""))
 
 
+def take_main_for_forecast_conflicts(repo_root: Path) -> int:
+    """During finalize's rebase onto main: for every conflicted file that the
+    forecast-only job also writes, keep main's copy and mark it resolved.
+
+    A forecast run (phase=forecast) can push its rows while finalize is
+    working; both append to prediction-log.csv, polymarket-odds-log.csv and
+    the other derived logs, and finalize's push loop only knew how to resolve
+    showtime-links.json, so it failed three times and the merged scrape rows
+    never reached main. Main's copy already holds a forecast made minutes
+    earlier on the same inputs; what finalize must not lose is the scrape
+    merge, which lives in other files. Returns the number of files resolved;
+    conflicts in any other file are left for the caller."""
+    unmerged = _git(repo_root, "diff", "--name-only", "--diff-filter=U").stdout.split()
+    resolved = 0
+    for rel_path in unmerged:
+        if rel_path in FORECAST_OUTPUT_FILES:
+            # In a rebase "ours" is the branch being rebased onto: main.
+            _git(repo_root, "checkout", "--ours", "--", rel_path, check=True)
+            _git(repo_root, "add", "--", rel_path, check=True)
+            print(f"Finalize staging: kept main's copy of {rel_path} (a forecast run wrote it meanwhile)")
+            resolved += 1
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=".")
@@ -165,9 +189,14 @@ def main() -> int:
     parser.add_argument("--marker-file")
     parser.add_argument("--forecast", action="store_true",
                         help="stage only the forecast job's derived files (no scrape merge)")
+    parser.add_argument("--take-main-for-forecast-conflicts", action="store_true",
+                        help="mid-rebase: resolve conflicts in the forecast job's files with main's copy")
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
+    if args.take_main_for_forecast_conflicts:
+        take_main_for_forecast_conflicts(repo_root)
+        return 0
     if args.forecast:
         for rel_path in FORECAST_OUTPUT_FILES:
             _stage_if_exists(repo_root, rel_path)

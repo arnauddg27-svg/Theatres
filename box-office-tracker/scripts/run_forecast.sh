@@ -13,8 +13,10 @@
 # Same steps and order as finalize's forecast half, minus everything that
 # belongs to the AMC merge. Derived files only (stage_finalize_outputs.py
 # --forecast). If main moves under those files while this runs, the forecast
-# is made again on the new main; it never pushes while a scrape run's finalize
-# is writing (scripts/finalize_in_flight.py).
+# is made again on the new main. It waits a little for a finalize already
+# writing (scripts/finalize_in_flight.py, a courtesy that fails open), then
+# always pushes: finalize keeps main's copy of these files when the two
+# collide, so nothing here is ever discarded to protect it.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 T=box-office-tracker
@@ -47,22 +49,21 @@ commit_and_push() {
   if git diff --staged --quiet; then echo "Forecast changed no derived file."; return 0; fi
   git commit -q -m "data: box office forecast ($SLOT)"
   for i in 1 2 3 4 5; do
-    if ! python3 "$T/scripts/finalize_in_flight.py"; then
-      echo "A scrape run is finalizing and will forecast on the same data: this forecast is not pushed."
-      return 0
-    fi
-    if ! git pull -q --rebase --autostash origin main; then
-      git rebase --abort 2>/dev/null || true
+    if git pull -q --rebase --autostash origin main; then
+      if git push -q origin HEAD:main; then echo "Forecast pushed."; return 0; fi
+      echo "Push attempt $i lost a race, retrying..."
+    elif [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+      git rebase --abort 2>/dev/null || true          # a real conflict in the forecast's own files
       return 2
+    else
+      echo "Pull attempt $i failed without a conflict (network?), retrying..."
     fi
-    if git push -q origin HEAD:main; then echo "Forecast pushed."; return 0; fi
-    echo "Push attempt $i lost a race, retrying..."
     sleep $((i * 5))
   done
   return 1
 }
 
-python3 "$T/scripts/finalize_in_flight.py" --wait 12 || echo "Finalize still running after 12 min; forecasting anyway (checked again before the push)."
+python3 "$T/scripts/finalize_in_flight.py" --wait 12 || echo "Finalize still running after 12 min; forecasting anyway."
 for attempt in 1 2 3; do
   git fetch -q origin main
   git reset -q --hard origin/main

@@ -46,6 +46,47 @@ BUSINESS_DAY_ROLLOVER_HOUR = 5
 # request's total time, and stop the walk at a deadline so partial rows land.
 REQUEST_MAX_SEC = float(os.environ.get("HARKINS_REQUEST_MAX_SEC", "60"))
 DEADLINE_SEC = float(os.environ.get("HARKINS_DEADLINE_SEC", "2100"))
+# Resume (2026-11-28, same fix as the Alamo lane): a pre pass cut at the
+# deadline fails so the slot is retried, but each retry reshuffled and walked
+# from zero. In the holiday week of 2026-11-23 a pass read 25-26 of the 32
+# theatres, so the 20% rule (more than 6 unread) failed 9 of 16 passes and
+# three whole slots failed all three attempts while every attempt re-read
+# mostly the same theatres. A cut pass now records the theatres it finished
+# (data/harkins-pre-progress.json, committed with the lane CSV); a retry
+# within the window walks the others first and is judged on the theatres no
+# attempt of the slot has read. Deadline, slot times and the 20% threshold
+# are unchanged.
+HARKINS_PROGRESS_NAME = "harkins-pre-progress.json"
+HARKINS_RESUME_WINDOW_MIN = float(os.environ.get("HARKINS_RESUME_WINDOW_MIN", "120") or 120)
+
+
+def progress_path():
+    return Path(HARKINS_CSV).with_name(HARKINS_PROGRESS_NAME)
+
+
+def load_progress(weekend_of, now_utc, path=None):
+    """(first attempt's start, theatre ids already read) left by a cut pre
+    pass of the same slot; (None, empty) when there is none, it is for
+    another weekend, or it is older than the resume window (next slot: 4 h)."""
+    try:
+        with open(path or progress_path()) as f:
+            data = json.load(f)
+        started = datetime.fromisoformat(data["started"])
+        age_min = (now_utc - started).total_seconds() / 60
+        read = {str(x) for x in data["read"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, set()
+    if data.get("weekend_of") != weekend_of or not 0 <= age_min <= HARKINS_RESUME_WINDOW_MIN:
+        return None, set()
+    return data["started"], read
+
+
+def save_progress(weekend_of, started, read, path=None):
+    path = Path(path or progress_path())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
+        json.dump({"weekend_of": weekend_of, "started": started, "read": sorted(read)}, f)
+        f.write("\n")
 
 
 def _fetch(url, timeout):
@@ -305,13 +346,23 @@ def collect(weekend_of=None, titles=None, mode="pre", now_utc=None):
     # Mountain Grove, Northfield). A shuffled walk spreads the loss.
     random.shuffle(theatres)
     totals["theatre_total"] = len(theatres)
+    started, already_read, read_now = None, set(), set()
+    if mode == "pre" and theatres:
+        started, already_read = load_progress(weekend_of, now_utc)
+        theatres.sort(key=lambda t: str(t["id"]) in already_read)      # stable: unread first, still shuffled
+        if already_read:
+            todo = sum(1 for t in theatres if str(t["id"]) not in already_read)
+            print(f"↻ Resuming the pass cut at {started}: {todo} theatre(s) not read yet go first.", flush=True)
     for i, th in enumerate(theatres, 1):
         if time.monotonic() > deadline:
-            totals["deadline_skipped"] = len(theatres) - i + 1
+            # Unread by EVERY attempt of this slot: what the 20% rule judges.
+            totals["deadline_skipped"] = sum(1 for t in theatres[i - 1:] if str(t["id"]) not in already_read)
             print(f"⏱️  Harkins deadline ({DEADLINE_SEC:.0f}s) hit — saving rows read so far, "
-                  f"{totals['deadline_skipped']} theatre(s) left unread.", flush=True)
+                  f"{len(theatres) - i + 1} theatre(s) not walked this pass, "
+                  f"{totals['deadline_skipped']} unread by any attempt.", flush=True)
             break
         totals["theatres"] += 1
+        read_now.add(str(th["id"]))
         for d in dates:
             try:
                 day = _get(f"{WEB}/theatres/{th['id']}/schedules/{d}/movies")["data"] or {}
@@ -352,6 +403,10 @@ def collect(weekend_of=None, titles=None, mode="pre", now_utc=None):
     totals["unchanged"] = before - len(rows)
     written, deduped = append_unique_fandango_rows(rows, csv_path=HARKINS_CSV)
     totals["written"], totals["deduped"] = written, deduped
+    if mode == "pre" and totals["deadline_skipped"]:
+        save_progress(weekend_of, started or now_utc.isoformat(), already_read | read_now)
+    elif mode == "pre" and already_read:
+        save_progress(weekend_of, started, set())          # slot complete: nothing left to resume
     print(f"=== Harkins collect summary [{mode}] === " + " ".join(f"{k}={v}" for k, v in sorted(totals.items())), flush=True)
     return totals
 

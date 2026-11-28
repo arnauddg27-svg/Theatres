@@ -142,6 +142,8 @@ class HarkinsStallTest(unittest.TestCase):
         written = {}
         with mock.patch.object(H, "_get", side_effect=fake_get), \
              mock.patch.object(H, "DEADLINE_SEC", 10.0), \
+             mock.patch.object(H, "load_progress", return_value=(None, set())), \
+             mock.patch.object(H, "save_progress"), \
              mock.patch.object(H.time, "monotonic", side_effect=[0.0, 0.0] + [100.0] * 10), \
              mock.patch.object(H, "SLEEP", 0.0), \
              mock.patch.object(H, "seat_counts", return_value={"total": 100, "sold": 5}), \
@@ -154,3 +156,66 @@ class HarkinsStallTest(unittest.TestCase):
         self.assertEqual(1, t["deadline_skipped"])     # theatre B left unread
         self.assertEqual(1, t["theatres"])
         self.assertEqual(3, written["n"])               # theatre A rows (3 dates) still saved
+
+
+class ResumeTest(unittest.TestCase):
+    """2026-11-28: a pre pass cut at its deadline failed, and every retry
+    reshuffled and walked from zero (9 of 16 passes failed that week)."""
+
+    def _attempt(self, td, now, walk=25, n=32):
+        from pathlib import Path
+        from unittest import mock
+        import harkins_collect as H
+        theatres = [{"id": i, "name": f"T{i}"} for i in range(1, n + 1)]
+        clock, walked = [0.0], []
+
+        def fake_get(url, timeout=30, max_sec=None):
+            if url.endswith("/theatres"):
+                return {"data": {"regions": [{"theatres": [dict(t) for t in theatres]}]}}
+            tid = url.split("/theatres/")[1].split("/")[0]
+            if tid not in walked:
+                walked.append(tid)
+                clock[0] += H.DEADLINE_SEC / walk + 0.001          # `walk` theatres fit in the deadline
+            return {"data": {"movies": []}}
+
+        with mock.patch.object(H, "_get", fake_get), \
+                mock.patch.object(H, "HARKINS_CSV", Path(td) / "h.csv"), \
+                mock.patch.object(H, "SLEEP", 0), \
+                mock.patch.object(H.time, "monotonic", lambda: clock[0]):
+            totals = H.collect(weekend_of="2026-11-27", titles=["Hexed"], mode="pre", now_utc=now)
+        return totals, walked
+
+    def test_a_retry_walks_the_unread_theatres_first_and_is_judged_on_what_no_attempt_read(self):
+        import tempfile
+        from datetime import datetime, timedelta, timezone
+        import harkins_collect as H
+        now = datetime(2026, 11, 27, 0, 50, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as td:
+            first, walked1 = self._attempt(td, now)
+            self.assertEqual(first["deadline_skipped"], 32 - len(walked1))
+            self.assertGreater(first["deadline_skipped"], H.MAX_UNREAD_SHARE * 32)      # the slot fails
+            _started, read = H.load_progress("2026-11-27", now + timedelta(minutes=40),
+                                             path=H.Path(td) / H.HARKINS_PROGRESS_NAME)
+            self.assertEqual(read, set(walked1))
+            second, walked2 = self._attempt(td, now + timedelta(minutes=40))
+            unread = {str(i) for i in range(1, 33)} - set(walked1)
+            self.assertEqual(set(walked2[:len(unread)]), unread)                         # unread go first
+            self.assertEqual(second["deadline_skipped"], 0)                              # every theatre read by some attempt
+            _started, left = H.load_progress("2026-11-27", now + timedelta(minutes=80),
+                                             path=H.Path(td) / H.HARKINS_PROGRESS_NAME)
+            self.assertEqual(left, set())                                                # nothing left to resume
+
+    def test_progress_from_an_earlier_slot_is_ignored(self):
+        import tempfile
+        from datetime import datetime, timedelta, timezone
+        now = datetime(2026, 11, 27, 0, 50, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as td:
+            self._attempt(td, now)
+            later, walked = self._attempt(td, now + timedelta(hours=4))                  # the next slot
+            self.assertEqual(later["deadline_skipped"], 32 - len(walked))
+
+    def test_the_commit_step_carries_the_progress_file(self):
+        from pathlib import Path
+        wf = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "box-office-pipeline.yml").read_text()
+        line = next(l for l in wf.splitlines() if "commit_lane.sh harkins" in l)
+        self.assertIn("box-office-tracker/data/harkins-pre-progress.json", line)

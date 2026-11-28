@@ -2,12 +2,13 @@
 """Is a scrape run's finalize job writing to main right now?
 
 The forecast job (phase=forecast) and finalize both append to the same derived
-files (prediction-log.csv, ensemble-log.csv, ...). Finalize also carries the
-merged scrape rows, and its push loop cannot resolve a conflict in those logs,
-so the forecast job must never push under it. This asks GitHub.
+files (prediction-log.csv, ensemble-log.csv, ...). A collision is safe -- on a
+conflict finalize keeps main's copy of those files -- but it costs finalize a
+rebase round, so the forecast job waits a few minutes for a finalize that is
+already writing. A courtesy, nothing more: it only ever delays.
 
-Exit status 0: no finalize in flight (or GitHub could not be asked: a forecast
-is never blocked by an API error). Exit status 1: one is running.
+Exit status 0: no finalize in flight, or the check itself failed in any way.
+Exit status 1: one is running (after --wait MINUTES, if given).
 
     GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/repo python3 scripts/finalize_in_flight.py [--wait MINUTES]
 """
@@ -71,8 +72,8 @@ def main(argv=None):
     while True:
         try:
             owner = in_flight(repo, token, os.environ.get("GITHUB_RUN_ID") or "")
-        except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
-            print(f"finalize check: GitHub not reachable ({type(exc).__name__}); assuming none in flight")
+        except Exception as exc:      # any failure of the check (truncated body, odd shape): never "in flight"
+            print(f"finalize check: could not ask GitHub ({type(exc).__name__}); assuming none in flight")
             return 0
         if not owner:
             print("finalize check: none in flight")
