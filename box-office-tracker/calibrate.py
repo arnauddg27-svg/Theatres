@@ -1034,6 +1034,31 @@ def _reverify_and_save(cal, current_weekend):
     save_calibration(cal)
 
 
+# A replay made while AMC was unreadable is not a seat-model forecast. The
+# Hunger Games (2026-11-20) had Thursday rows from a handful of theatres and
+# nothing Friday-Sunday; its replay ($65.6M against $119.3M, -45%) was recorded
+# as a normal graded forecast and went into every fit.
+AMC_DARK_REASON = "AMC seat rows cover under 10% of the film's theatres Friday-Sunday"
+AMC_DARK_MIN_FOOTPRINT = 50
+AMC_DARK_SHARE = 0.10
+
+
+def amc_seat_rows_dark(movie_seat_rows, movie_snapshot_rows, weekend_of):
+    """True when post-show AMC seat rows exist for under AMC_DARK_SHARE of the
+    theatres that sold the film in advance, on every day Friday-Sunday."""
+    try:
+        friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return False
+    days = {(friday + timedelta(days=d)).isoformat() for d in (0, 1, 2)}
+    footprint = {r.get("theatre_name") for rows in (movie_snapshot_rows or {}).values() for r in rows}
+    if len(footprint) < AMC_DARK_MIN_FOOTPRINT:
+        return False
+    read = max((len({r.get("theatre_name") for r in rows})
+                for day, rows in (movie_seat_rows or {}).items() if day in days), default=0)
+    return read < AMC_DARK_SHARE * len(footprint)
+
+
 # ── Auto-Calibration Pipeline ──────────────────────────────────────────────
 
 def _last_friday():
@@ -1175,8 +1200,11 @@ def auto_calibrate(weekend_of=None):
         print(f"\n  {movie}:")
         movie_seat_rows = movie_mapping_get(seat_data, movie, {})
         graded_only_reason = None if movie_seat_rows else NO_SEAT_ROWS_REASON
+        if not graded_only_reason and amc_seat_rows_dark(
+                movie_seat_rows, movie_mapping_get(snapshot_data, movie, {}), last_fri):
+            graded_only_reason = AMC_DARK_REASON
         if graded_only_reason:
-            print("    no AMC seat-count rows — graded on the live headline only")
+            print(f"    {graded_only_reason} — graded on the live headline only")
 
         nat_count = national_theatre_count_for_movie(
             movie,

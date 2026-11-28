@@ -197,6 +197,8 @@ def fetch_split_opening_days(movie, weekend_of, fetch_table=None, daily=None):
 def midweek_rows_for(movie, weekend_of, daily, existing, as_of_date):
     """Rows to append for this film's opening week, [] for a Friday opener."""
     import midweek_opening as M
+    if M.in_release_before_week(daily, weekend_of):
+        return []          # a holdover's weekdays are not an opening run
     rows = M.week_rows(daily, weekend_of)
     if not M.opens_before_friday(rows, weekend_of):
         return []

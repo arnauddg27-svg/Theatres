@@ -54,6 +54,10 @@ CUTOFFS = {"mon": -4, "tue": -3, "wed": -2, "thu": -1}     # days from the openi
 CUTOFF_UTC = time(21, 0)                                    # 16:00 ET
 MIN_THEATRES = 5
 MIN_TRAIN = 10
+# A cutoff's row is written once. The pre lanes that read just before the
+# cutoff (Alamo 20:40Z, Harkins 20:50Z, 27-32 min a pass, retried when cut)
+# commit after it, so the row is built only once they have had time to land.
+SETTLE_MINUTES = 90
 csv.field_size_limit(10 ** 9)
 
 
@@ -98,6 +102,7 @@ def _lane_files(chain, data_dir, archives):
 def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, aliases=None):
     """{(movie_key, chain, cutoff): {movie, theatres, showings, reserved,
     capacity, scaled_reserved, res_per_theatre}} for one weekend.
+    aliases: {lane spelling key: tracked title} (load_aliases).
 
     Per (film, chain, theatre) the latest run read at or before the cutoff;
     reserved and capacity summed over its Thursday-Sunday showings; a sampled
@@ -119,16 +124,22 @@ def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, 
                         continue
                     if (r.get("chain") or "") != chain:
                         continue                      # the Fandango file also carries AMC bridge rows
-                    key = (chain, r.get("run_id"), r.get("theatre_name"), r.get("showtime_id"), r.get("show_date"))
+                    mk = movie_key(r.get("movie_title"))
+                    canonical = aliases.get(mk)
+                    if canonical:                     # a lane spelling of a tracked title
+                        mk = movie_key(canonical)
+                    # The film is part of the key: Cinemark and Fandango showtime ids
+                    # are "date time", so two films starting together at one theatre
+                    # shared an id and the second was dropped (2,204 of 59,926
+                    # Cinemark rows on 2026-11-27).
+                    key = (chain, r.get("run_id"), r.get("theatre_name"), r.get("showtime_id"), r.get("show_date"), mk)
                     if key in seen:
                         continue
                     seen.add(key)
                     total, reserved = _f(r.get("total_seats")) or 0.0, _f(r.get("reserved_seats")) or 0.0
                     if total <= 0:
                         continue
-                    mk = movie_key(r.get("movie_title"))
-                    mk = aliases.get(mk, mk)
-                    titles.setdefault(mk, r.get("movie_title"))
+                    titles.setdefault(mk, canonical or r.get("movie_title"))
                     g = runs.setdefault((mk, chain, r.get("theatre_name"), r.get("run_id")), ["", 0.0, 0.0, 0, {}])
                     g[0] = max(g[0], (r.get("snapshot_time") or "")[:19])
                     g[1] += reserved
@@ -162,14 +173,15 @@ def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, 
 
 
 def load_aliases(weekend_of, path=None):
-    """{alias key: tracked title key} for one weekend (data/title-aliases.json)."""
+    """{alias key: tracked title} for one weekend (data/title-aliases.json), so
+    a film is stored once, under the title the forecast looks it up by."""
     try:
         with open(path or os.path.join(DATA_DIR, "title-aliases.json")) as fh:
             films = (json.load(fh) or {}).get(weekend_of) or {}
     except (OSError, ValueError):
         return {}
-    return {movie_key(name): movie_key(movie) for movie, names in films.items() if isinstance(names, list)
-            for name in names}
+    return {movie_key(name): movie for movie, names in films.items() if isinstance(names, list)
+            for name in names if movie_key(name) != movie_key(movie)}
 
 
 def load_table(path=None):
@@ -188,7 +200,7 @@ def update_table(weekend_of, now=None, national=None, path=None, data_dir=None, 
     now = now or datetime.now(timezone.utc)
     existing = load_table(path)
     have = {(r["weekend_of"], movie_key(r["movie"]), r["chain"], r["cutoff"]) for r in existing}
-    due = [n for n in CUTOFFS if cutoff_time(weekend_of, n) <= now]
+    due = [n for n in CUTOFFS if cutoff_time(weekend_of, n) + timedelta(minutes=SETTLE_MINUTES) <= now]
     if not due:
         return 0
     rows = []
@@ -245,6 +257,21 @@ def _usable(row):
     if not rpt or rpt <= 0 or not theatres or theatres < MIN_THEATRES or not national or national <= 0:
         return None
     return math.log(rpt), math.log(national)
+
+
+def latest_estimate(movie, weekend_of, when, table, actuals):
+    """estimate() at the newest cutoff at or before `when` that has features
+    on file for this film (the newest cutoff's row is not built until it has
+    settled), or None."""
+    newest = cutoff_at(weekend_of, when)
+    if not newest:
+        return None
+    names = [n for n in CUTOFFS if CUTOFFS[n] <= CUTOFFS[newest]]
+    for name in sorted(names, key=lambda n: CUTOFFS[n], reverse=True):
+        found = estimate(movie, weekend_of, name, table, actuals)
+        if found:
+            return found
+    return None
 
 
 def estimate(movie, weekend_of, cutoff, table, actuals, exclude_weekends=None):

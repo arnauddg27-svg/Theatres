@@ -67,6 +67,12 @@ MIN_TARGET_SHOWINGS = 0.85
 # would read the day 6% low. Theatres catch it: over 110 chain-days the lowest
 # day-over-day theatre ratio is 0.96 (Cinemark never under 0.98).
 MIN_TARGET_THEATRES = 0.95
+# For a chain's count standing on its own (no carry), against the most
+# theatres the same chain counted on an earlier day of the weekend.
+MIN_STANDALONE_THEATRES = 0.85
+# Previews folded into a reported Friday are taken from Thursday's seat count,
+# never more than this share of that Friday.
+MAX_FOLDED_PREVIEWS = 0.5
 # A show date counts as played once the last West-coast show has started and
 # been read: 10:00 UTC the next morning. Before that the post-show lanes hold
 # only the showings that already ended (matinees at 22:30Z), which the pooled
@@ -82,6 +88,7 @@ GROUP_SHRINK_K = 10
 # Evidence stage -> log-sd of (forecast / actual) in the backtest, n in the
 # comment. Used for the band only; refit with scripts/chain_forecast_backtest.py.
 STAGE_SIGMA = {
+    "thursday-seats": 0.35,        # previews themselves estimated from seats; not backtested as a stage
     "previews-reported": 0.25,     # n=24, mean miss 18.5% (live AMC-era headline 24%)
     "friday-seats": 0.24,          # n=24, mean miss 17%
     "friday-reported": 0.11,       # n=26, mean miss 8% (live 10%)
@@ -210,6 +217,26 @@ def carried(cells_by_day, shares, day, prev, prev_reported, pool=POOL):
 
 
 # ─── The forecast ───────────────────────────────────────────────────────────
+def complete_cells(cells_by_day):
+    """cells_by_day without the chain cells that hold far fewer theatres than
+    the same chain counted on an earlier day of the weekend. A film keeps its
+    houses from Thursday to Sunday, so such a cell is a lane that read part of
+    the day: Regal on Saturday 2026-11-21 had 13 theatres against 398 on
+    Friday, still passed the census's own "present" test and halved the
+    pooled Saturday of The Hunger Games."""
+    out, most = {}, {}
+    for day in DAYS:
+        kept = {}
+        for chain, cell in (cells_by_day.get(day) or {}).items():
+            theatres = cell.get("theatres", 0)
+            if theatres >= MIN_STANDALONE_THEATRES * most.get(chain, 0):
+                kept[chain] = cell
+            most[chain] = max(most.get(chain, 0), theatres)
+        if kept:
+            out[day] = kept
+    return out
+
+
 def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_friday=None):
     """{mid_m, low_m, high_m, stage, days, basis} or None when no day is
     reported or counted (pre-release: not this module's stage).
@@ -219,7 +246,7 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     pace_friday: chain_pace.friday_estimate() -- Friday from the film's own
     pre-sales pace, averaged with the other Friday reads."""
     reported = {d: v for d, v in ((d, _f((reported or {}).get(d))) for d in DAYS) if v is not None and v >= 0}
-    cells_by_day = cells_by_day or {}
+    cells_by_day = complete_cells(cells_by_day or {})
     shares = shares or {}
     if not ratios:
         return None
@@ -241,6 +268,16 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     if "Friday" in reported:
         days["Friday"] = (reported["Friday"], "reported")
         stage = "friday-reported"
+        friday = reported["Friday"]
+        if "Thursday" not in reported and seats["Thursday"][0]:
+            # The reported Friday holds the previews the chains counted on
+            # Thursday. Projected as a clean Friday it over-reads the rest of
+            # the weekend, more so as days arrive (I Play Rocky 2026-11-20:
+            # $9.5M before the Friday report, $11.1M after it, $11.8M with
+            # Saturday's seats; actual $9.3M).
+            folded = min(seats["Thursday"][0], MAX_FOLDED_PREVIEWS * friday)
+            friday -= folded
+            days["Thursday"] = (0.0, f"inside Friday, about ${folded:.2f}M by Thursday's seats")
     else:
         candidates, how = [], []
         count, chains = seats["Friday"]
@@ -259,25 +296,29 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
         if previews and previews > 0 and ratios.get("fri_per_previews"):
             candidates.append(previews * ratios["fri_per_previews"])
             how.append(f"previews x{ratios['fri_per_previews']:.2f}")
-            stage = stage or "previews-reported"
+            stage = stage or ("previews-reported" if "Thursday" in reported else "thursday-seats")
         if pace_friday and pace_friday.get("friday_m") and reported.get("Thursday"):
             candidates.append(pace_friday["friday_m"])
             how.append(f"pre-sales pace {pace_friday.get('chains', '')}")
+        if not candidates and reported.get("Saturday"):
+            candidates.append(reported["Saturday"] / ratios["sat_per_fri"])
+            how.append(f"Saturday / {ratios['sat_per_fri']:.2f}")
+            stage = "previews-reported"
         friday = _geo(candidates)             # equal log-weights (swept: flat)
         if not friday:
             return None
         days["Friday"] = (friday, " and ".join(how))
-    friday = days["Friday"][0]
 
-    # Saturday
+    # Saturday. `friday` is the Friday without previews: the base of every ratio.
     shape_sat = friday * ratios["sat_per_fri"]
     if "Saturday" in reported:
         days["Saturday"] = (reported["Saturday"], "reported")
-        stage = "saturday-reported"
+        if "Friday" in reported:              # a reported Saturday does not firm up an estimated Friday
+            stage = "saturday-reported"
     else:
         value, how = shape_sat, f"Friday x{ratios['sat_per_fri']:.2f}"
         if "Friday" in reported:
-            est, note = carried(cells_by_day, shares, "Saturday", "Friday", reported["Friday"], pool)
+            est, note = carried(cells_by_day, shares, "Saturday", "Friday", friday, pool)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sat <= CARRY_VS_SHAPE[1]:
                 value = math.exp(SATURDAY_CARRY_WEIGHT * math.log(est)
                                  + (1 - SATURDAY_CARRY_WEIGHT) * math.log(shape_sat))
@@ -300,11 +341,12 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
             est, note = carried(cells_by_day, shares, "Sunday", "Saturday", reported["Saturday"], pool)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sun <= CARRY_VS_SHAPE[1]:
                 value, how = est, f"seats {note} carried from Saturday"
-                stage = "sunday-seats"
+                if "Friday" in reported:
+                    stage = "sunday-seats"
         days["Sunday"] = (value, how)
 
     mid = sum(v for v, _ in days.values())
-    known = sum(v for d, (v, how) in days.items() if how in ("reported", "inside Friday"))
+    known = sum(v for d, (v, how) in days.items() if how == "reported" or how.startswith("inside Friday"))
     sigma = STAGE_SIGMA.get(stage, 0.30)
     # The stage sd is on the weekend total; reported dollars are a floor.
     low = max(known, mid * math.exp(-1.2816 * sigma))

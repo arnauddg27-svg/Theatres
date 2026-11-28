@@ -42,6 +42,9 @@ CUTOFF_UTC = time(10, 0)             # Friday 05:00 ET: Thursday's shows are ove
 MIN_FRI_PRE, MIN_FRI_SHOWINGS = 200, 10
 MIN_THU_FINAL, MIN_THU_SHOWINGS = 100, 5
 MIN_TRAIN = 5
+# The table row is written once; Cinemark's 09:20Z pre shards finish and
+# commit after the cutoff (10:08Z on 2026-11-28), so wait for them.
+SETTLE_MINUTES = 90
 
 
 def movie_key(title):
@@ -74,7 +77,7 @@ def build(weekend_of, lane_rows=None):
     friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
     thu, fri = (friday - timedelta(days=1)).isoformat(), friday.isoformat()
     cut = cutoff_time(weekend_of).strftime("%Y-%m-%dT%H:%M:%S")
-    out = {}
+    out, titles = {}, {}
     for chain in CHAINS:
         fri_pre, thu_last = {}, {}
         for r in lane_rows(chain, weekend_of):
@@ -85,7 +88,12 @@ def build(weekend_of, lane_rows=None):
             if not stamp or stamp > cut:
                 continue
             post = (r.get("row_kind") or "") == "post-show-census"
-            key = (r.get("movie_title"), r.get("theatre_name"), r.get("showtime_id"))
+            # One film under two spellings is one film, and a showing read
+            # under both counts once ("Focker In-Law" / "Focker-In-Law",
+            # 2026-11-27: two Cinemark rows, the forecast read the smaller).
+            mk = movie_key(r.get("movie_title"))
+            titles.setdefault(mk, r.get("movie_title"))
+            key = (mk, r.get("theatre_name"), r.get("showtime_id"))
             if show_date == fri:
                 if not post and (key not in fri_pre or stamp > fri_pre[key][0]):
                     fri_pre[key] = (stamp, r)
@@ -95,11 +103,11 @@ def build(weekend_of, lane_rows=None):
                 if not held or (post and not held_post) or (post == held_post and stamp > held[0]):
                     thu_last[key] = (stamp, r)
         for store, field, count in ((fri_pre, "fri_pre", "fri_pre_n"), (thu_last, "thu_final", "thu_n")):
-            for (movie, _theatre, _sid), (_stamp, r) in store.items():
+            for (mk, _theatre, _sid), (_stamp, r) in store.items():
                 seats = _f(r.get("reserved_seats"))
-                if seats is None or seats < 0 or not movie:
+                if seats is None or seats < 0 or not mk:
                     continue
-                cell = out.setdefault((movie, chain), defaultdict(float))
+                cell = out.setdefault((titles[mk], chain), defaultdict(float))
                 cell[field] += seats
                 cell[count] += 1
     return {k: dict(v) for k, v in out.items()}
@@ -118,7 +126,7 @@ def update_table(weekend_of, now=None, path=None, lane_rows=None):
     file. Returns the number of rows added."""
     path = path or TABLE_CSV
     now = now or datetime.now(timezone.utc)
-    if not weekend_of or now < cutoff_time(weekend_of):
+    if not weekend_of or now < cutoff_time(weekend_of) + timedelta(minutes=SETTLE_MINUTES):
         return 0
     if any(r.get("weekend_of") == weekend_of for r in load_table(path)):
         return 0
@@ -159,8 +167,14 @@ def friday_estimate(movie, weekend_of, previews_m, table, reported, openers, exc
     if not previews_m or previews_m <= 0:
         return None
     mk = movie_key(movie)
-    mine = {r["chain"]: pace(r) for r in table
-            if r.get("weekend_of") == weekend_of and movie_key(r.get("movie")) == mk}
+    mine = {}
+    for r in table:
+        if r.get("weekend_of") == weekend_of and movie_key(r.get("movie")) == mk:
+            # Rows written before spellings were merged: the fuller read stands.
+            held = mine.get(r["chain"])
+            if not held or (_f(r.get("thu_n")) or 0) > held[0]:
+                mine[r["chain"]] = ((_f(r.get("thu_n")) or 0), pace(r))
+    mine = {chain: value for chain, (_n, value) in mine.items()}
     estimates, used, n_train = [], [], []
     for chain in CHAINS:
         if not mine.get(chain):

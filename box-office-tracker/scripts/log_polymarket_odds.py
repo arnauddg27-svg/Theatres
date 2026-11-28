@@ -181,6 +181,14 @@ def bracket_range(label):
     return None
 
 
+# The YES prices of a live bracket market sum to about 1. On a market nobody
+# is quoting they are placeholders: 267 of 1,493 logged snapshots summed over
+# 1.25 (up to 2.1), and the "implied median" of those was used as the market's
+# number (How to Rob a Bank, 2026-11-11: 9.93 against a $5.19M opening; I Play
+# Rocky 11-17: 14 against 9.35). Outside this band there is no market number.
+PRICE_SUM_RANGE = (0.75, 1.25)
+
+
 def market_summary(brackets, mid_m):
     """brackets: [(label, yes_price)] for one event at one moment."""
     parsed = []
@@ -198,6 +206,8 @@ def market_summary(brackets, mid_m):
     for _, (lo, hi), label, price in parsed:
         if (lo is None or mid_m >= lo) and (hi is None or mid_m < hi):
             out.update(poly_bracket=label, poly_bracket_prob=round(price, 4))
+    if not PRICE_SUM_RANGE[0] <= total <= PRICE_SUM_RANGE[1]:
+        return out                      # no quoted market: favourite and bracket only, no implied figure
     # Implied median: walk the normalised CDF, interpolate inside the bracket;
     # open-ended ends borrow the width of their neighbour.
     widths = [hi - lo for _, (lo, hi), _, _ in parsed if lo is not None and hi is not None]

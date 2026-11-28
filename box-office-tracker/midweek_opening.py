@@ -301,6 +301,18 @@ def week_rows(daily, weekend_of):
     return out
 
 
+def in_release_before_week(daily, weekend_of):
+    """True when the daily table shows the film playing before this opening
+    week: a 2nd/3rd-weekend film, or a platform release now going wide. Its
+    Monday-Thursday rows are ordinary weekdays, not an opening run (2026-11-28
+    audit: The Hunger Games, Ebenezer, I Play Rocky and Paper Tiger were filed
+    as Thanksgiving-Wednesday openers and would have become comps)."""
+    friday = _date(weekend_of)
+    if not friday or not daily:
+        return False
+    return any(day < friday - timedelta(days=6) and (gross or 0) > 0 for day, (_rank, gross) in daily.items())
+
+
 def opens_before_friday(rows, weekend_of):
     """True when the week holds a regular (non-preview) day before Friday."""
     friday = _date(weekend_of)

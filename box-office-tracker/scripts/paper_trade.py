@@ -108,6 +108,22 @@ def parsed_brackets(snapshot_rows):
     return out
 
 
+def quoted_market(snapshot_rows):
+    """True when the brackets' YES prices sum to about 1 (a live book).
+    2026-11-28 audit: on an empty book the logged prices are placeholders
+    summing 1.5-2.1; 9 bets placed against them after the weekend had ended
+    made +$17.66 of the paper record's +$24.95."""
+    prices = [_f(r.get("yes_price")) for r in snapshot_rows]
+    prices = [p for p in prices if p is not None]
+    if not prices:
+        return False
+    low, high = PRICE_SUM_RANGE
+    return low <= sum(prices) <= high
+
+
+PRICE_SUM_RANGE = (0.75, 1.25)
+
+
 def candidate_bets(pred_row, snapshot_rows, fit):
     """Qualifying (side, bracket row, our_prob, market_price, cost, basis, edge)."""
     mid = _f(pred_row.get("headline_mid_m"), 0) or 0
@@ -171,6 +187,8 @@ def place_bets(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG, trades=None, ratios
         stage = r.get("forecast_stage") or ""
         if not snapshot or stage not in STAGES:
             continue
+        if not quoted_market(snapshot):
+            continue          # nobody is quoting: placeholder prices are not a bet (see quoted_market)
         fk = (stage, (r.get("source") or "") if use_rows else "", r["weekend_of"], key[1])
         if fk not in fits:
             fits[fk] = (B.fit_headline(stage, r.get("source"), r["weekend_of"], r["movie"], rows=row_ratios)

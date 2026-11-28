@@ -5763,6 +5763,54 @@ CHAIN_FORECAST_MODE = (os.environ.get("CHAIN_FORECAST_MODE") or "outage").strip(
 CHAIN_FORECAST_MAX_AMC_COVERAGE = float(os.environ.get("CHAIN_FORECAST_MAX_AMC_COVERAGE") or 0.10)
 
 
+def reported_opening_days(movie, overrides):
+    """{day: $M} of the film's reported opening days (ungated)."""
+    days = movie_mapping_get(overrides or {}, movie, {}) or {}
+    return {d: v.get("gross_m") for d, v in days.items()
+            if d in OPENING_WEEKEND_DAYS and isinstance(v, dict) and v.get("gross_m") is not None}
+
+
+def pre_friday_opener(movie, weekend_of, overrides=None, markets=()):
+    """True when the film's first full day is before Friday: by a reported
+    regular Thursday or the release calendar (opened_before_friday), or by a
+    market that states dates starting before Thursday. The calendar alone had
+    Focker In-Law on Friday 2026-11-27; it opened on Wednesday and its market
+    said "Wednesday, November 25 - Sunday, November 29"."""
+    if opened_before_friday(movie, weekend_of, overrides):
+        return True
+    try:
+        frame = market_frame(movie, weekend_of, markets or ())
+        friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
+    except Exception:
+        return False
+    return bool(frame) and frame[0] < (friday - timedelta(days=1)).isoformat()
+
+
+# Whether AMC's own lane is being read at all right now. Set by main() on a
+# live run (None in replays and tests): the only way to tell "AMC is dark" from
+# "nothing has played yet" for a film with no played-day rows.
+_AMC_LANE_DARK = None
+AMC_LANE_DARK_HOURS = 36
+AMC_LANE_DARK_MIN_THEATRES = 40
+
+
+def amc_lane_dark(snapshot_data, now_utc=None):
+    """True when fewer than AMC_LANE_DARK_MIN_THEATRES AMC theatres have a
+    native (non-bridge) reservation read in the last AMC_LANE_DARK_HOURS."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    since = (now_utc - timedelta(hours=AMC_LANE_DARK_HOURS)).strftime("%Y-%m-%dT%H:%M:%S")
+    theatres = set()
+    for by_date in (snapshot_data or {}).values():
+        for rows in (by_date or {}).values():
+            for row in rows:
+                note = row.get("notes") or ""
+                if (row.get("row_kind") or "").strip() == "amc-bridge" or "amc-bridge" in note:
+                    continue
+                if (row.get("snapshot_time") or "")[:19] >= since:
+                    theatres.add(row.get("theatre_name"))
+    return len(theatres) < AMC_LANE_DARK_MIN_THEATRES
+
+
 def amc_not_read(daily_details):
     """True when AMC read under CHAIN_FORECAST_MAX_AMC_COVERAGE of its theatres
     on the days that have a row. Such a forecast is an outage forecast whatever
@@ -5780,12 +5828,22 @@ def chain_evidence_forecast(pred, cal, reported):
     the census overlay, so calibration replays stay raw."""
     if CHAIN_FORECAST_MODE not in ("outage", "always") or _CHAIN_CENSUS_DATA is None:
         return None
-    if (pred.get("midweek_opening") or {}).get("run"):
+    if (pred.get("midweek_opening") or {}).get("run") or pred.get("opened_before_friday"):
         # A film that opened before Friday has its own lane; without a
         # projection there, its full Thursday must not be read as previews here.
         return None
-    if CHAIN_FORECAST_MODE == "outage" and pred.get("daily_details") and not amc_not_read(pred["daily_details"]):
-        return None
+    if CHAIN_FORECAST_MODE == "outage":
+        if pred.get("daily_details"):
+            if not amc_not_read(pred["daily_details"]):
+                return None
+        elif not _AMC_LANE_DARK:
+            # No played-day row yet. On a healthy week that is simply "AMC's
+            # post-show scrape has not run": the chains' Thursday counts must
+            # not take the headline (Wild Horse Nine 2026-11-06, a healthy
+            # week: $6.9M pre-sale call replaced by $5.0M, actual $6.0M).
+            return None
+    # Reported days the stage gate withheld from the AMC layers are still reported.
+    reported = dict(reported or {}, **(pred.get("reported_days_ungated") or {}))
     try:
         import chain_census as _cc
         import chain_forecast as _cf
@@ -5811,13 +5869,11 @@ def chain_only_prediction(movie, weekend_of, daily_actual_overrides, chain_censu
     been reported, and for a film that opened before Friday (its own lane)."""
     if CHAIN_FORECAST_MODE not in ("outage", "always") or chain_census_data is None or not weekend_of:
         return None
-    if opened_before_friday(movie, weekend_of, daily_actual_overrides):
+    if pre_friday_opener(movie, weekend_of, daily_actual_overrides, poly_data):
         return None
     try:
         import chain_forecast as _cf
-        days = movie_mapping_get(daily_actual_overrides or {}, movie, {}) or {}
-        reported = {d: v.get("gross_m") for d, v in days.items()
-                    if d in OPENING_WEEKEND_DAYS and isinstance(v, dict) and v.get("gross_m") is not None}
+        reported = reported_opening_days(movie, daily_actual_overrides)
         meta = movie_mapping_get(metadata or {}, movie, None)
         audience = getattr(meta, "audience_type", None)
         forecast = _cf.for_movie(movie, weekend_of, reported, chain_data=chain_census_data,
@@ -5846,14 +5902,100 @@ def chain_only_prediction(movie, weekend_of, daily_actual_overrides, chain_censu
     return pred
 
 
+def live_weekend_titles(amc_weekend, now_utc=None):
+    """(weekend, tracked titles) a live run should forecast.
+
+    The weekend used to be the newest one present in AMC's seat or snapshot
+    rows, and the film list the titles in those rows. With AMC unreadable that
+    left the run on last weekend, or with no film at all, until a bridge read
+    happened to land (2026-11-23..26: every film "no forecast", no row logged
+    for four days). The other lanes anchor on the calendar and on the tracked
+    titles (links, release calendar); this does the same and never goes back
+    behind the weekend AMC's rows already show."""
+    try:
+        from scraper import opening_weekend_friday, phase1_weekend_anchor, tracked_movie_titles_from_state
+    except Exception as exc:      # scraper needs playwright's package; without it keep AMC's view
+        print(f"  (tracked titles unavailable: {type(exc).__name__})")
+        return amc_weekend, []
+    now_utc = now_utc or datetime.now(timezone.utc)
+    local = now_utc.replace(tzinfo=None)
+    # Monday before 12:00 UTC is Sunday evening in the US: still the playing weekend.
+    anchor = (opening_weekend_friday(local) if now_utc.weekday() == 0 and now_utc.hour < 12
+              else phase1_weekend_anchor(local, full_weekend=True))
+    weekend = max((w for w in (amc_weekend, anchor) if w), default=None)
+    try:
+        titles = list(tracked_movie_titles_from_state(weekend)) if weekend else []
+        if weekend != amc_weekend and not titles and amc_weekend:
+            weekend, titles = amc_weekend, list(tracked_movie_titles_from_state(amc_weekend))
+    except Exception as exc:
+        print(f"  (tracked titles unavailable: {type(exc).__name__}: {exc})")
+        return amc_weekend, []
+    return weekend, titles
+
+
+def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_data=None, metadata=None,
+                             as_of=None):
+    """Pre-release forecast for a film the AMC-based path cannot forecast: the
+    other chains' pre-sales at the latest Monday-Thursday 16:00 ET cutoff
+    (chain_presales.py; alone it misses by about 34%, the same as the AMC-era
+    pre-release headline). It exists so a film is never without a logged
+    forecast -- the combined forecast, the odds log and the paper trades all
+    hang off that row -- and scripts/ensemble_forecast.py gives it no weight
+    against a market or a trade forecast. None before Monday's cutoff, for a
+    film that opened before Friday, or when the lanes read too little."""
+    if CHAIN_FORECAST_MODE not in ("outage", "always") or not weekend_of:
+        return None
+    if pre_friday_opener(movie, weekend_of, daily_actual_overrides, poly_data):
+        return None
+    try:
+        import chain_presales as _cp
+        if "inputs" not in _CHAIN_PRESALE_CACHE:
+            _CHAIN_PRESALE_CACHE["inputs"] = (_cp.load_table(), _cp.load_actuals())
+        table, actuals = _CHAIN_PRESALE_CACHE["inputs"]
+        estimate = _cp.latest_estimate(movie, weekend_of, as_of or datetime.now(timezone.utc), table, actuals)
+        cutoff = (estimate or {}).get("cutoff")
+    except Exception as exc:      # the fallback must never break the run
+        print(f"  ({movie}: chain pre-sales forecast unavailable: {type(exc).__name__}: {exc})")
+        return None
+    if not estimate:
+        return None
+    mid, sigma = estimate["mid_m"], max(0.30, estimate["sigma"])
+    meta = movie_mapping_get(metadata or {}, movie, None)
+    basis = (f"no usable AMC rows; other chains' pre-sales at the {cutoff} 16:00 ET cutoff "
+             f"({estimate['chains']}, {estimate['n_train']} earlier openings); not weighed against "
+             f"a market or trade forecast")
+    pred = {
+        "movie": movie, "weekend_of": weekend_of, "audience_type": getattr(meta, "audience_type", None),
+        "chain_presales": estimate, "daily_details": {},
+        "poly_result": polymarket_expected_value(poly_data) if poly_data else None,
+        "forecast_stage": "presales", "model_version": MODEL_VERSION, "data_outage": True, "chain_only": True,
+        "forecast_provisional": True, "regression_uses_comps": False, "regression_uses_polymarket": False,
+    }
+    for prefix in ("regression", "model_forecast"):
+        pred[f"{prefix}_mid_m"] = mid
+        pred[f"{prefix}_low_m"] = mid * exp(-1.2816 * sigma)
+        pred[f"{prefix}_high_m"] = mid * exp(1.2816 * sigma)
+        pred[f"{prefix}_source"], pred[f"{prefix}_basis"] = "chain-presales", basis
+    pred.update(window_profile(movie, weekend_of, poly_data))
+    return pred
+
+
+_CHAIN_PRESALE_CACHE = {}
+
+
 def print_chain_only_prediction(pred):
     print(f"\n  {pred['movie'].upper()}")
     print(f"  {'─' * len(pred['movie'])}")
     print(f"  PREDICTION:    {fmt_m(pred['regression_mid_m']):>10}  "
           f"({fmt_m(pred['regression_low_m'])} - {fmt_m(pred['regression_high_m'])})")
-    print(f"    Source: chain evidence, basis {pred['regression_basis']}; Polymarket excluded from model")
-    print("    ⚠️  AMC NOT READABLE: no AMC rows for this film; the headline is built from reported "
-          "days, the other chains' counted seats and the day shape of earlier openings")
+    label = (pred.get("regression_source") or "chain-evidence").replace("-", " ")
+    print(f"    Source: {label}, basis {pred['regression_basis']}; Polymarket excluded from model")
+    if pred.get("regression_source") == "chain-presales":
+        print("    ⚠️  AMC NOT READABLE: pre-release number from the other chains' pre-sales alone "
+              "(about a third off on average); the combined forecast uses the market or trade number")
+    else:
+        print("    ⚠️  AMC NOT READABLE: no AMC rows for this film; the headline is built from reported "
+              "days, the other chains' counted seats and the day shape of earlier openings")
 
 
 def select_regression_prediction(pred, cal=None, *, apply_stage_model=True):
@@ -10089,6 +10231,12 @@ def _predict_movie_inner(movie, seat_data, poly_data, cal, verbose=False,
     attach_comp_model_prediction(result, cal)
     result["weekend_of"] = weekend_of
     attach_midweek_opening(result, movie, weekend_of, opening_week_data, poly_data)
+    # For chain_evidence_forecast: every reported day, including the ones the
+    # stage gate withholds from the AMC layers when AMC has no Friday row, and
+    # whether the film opened before Friday (its own lane; never read here as
+    # a film with Thursday previews).
+    result["reported_days_ungated"] = reported_opening_days(movie, ungated_overrides)
+    result["opened_before_friday"] = pre_friday_opener(movie, weekend_of, ungated_overrides, poly_data)
     select_regression_prediction(result, cal, apply_stage_model=apply_stage_model)
     # ANNOTATION ONLY. The production forecast deliberately applies no
     # component-disagreement buffer (see select_regression_prediction's
@@ -11924,6 +12072,15 @@ def main():
         replay_weekend = max(seat_weekends + snapshot_weekends, default=None)
         if replay_weekend and replay_weekend not in seat_weekends:
             seat_data = filter_seat_data_through(load_seat_data(weekend_of=replay_weekend), through_date)
+    tracked_titles = []
+    if (not through_date and calibration_freeze_weekend is None
+            and CHAIN_FORECAST_MODE in ("outage", "always")):
+        live_weekend, tracked_titles = live_weekend_titles(replay_weekend)
+        if live_weekend and live_weekend != replay_weekend:
+            print(f"↷ forecasting weekend {live_weekend}: AMC's rows stop at {replay_weekend or 'nothing'}, "
+                  f"the other lanes are on {live_weekend}")
+            replay_weekend = live_weekend
+            seat_data = load_seat_data(weekend_of=replay_weekend)
     seat_data = fold_title_spellings(seat_data)
     poly_data = load_polymarket_data(weekend_of=replay_weekend, through_date=through_date)
     snapshot_data = fold_title_spellings(load_pre_reservation_data(
@@ -11953,7 +12110,7 @@ def main():
     theatre_counts = load_theatre_counts()
     metadata = load_movie_metadata()
 
-    if not seat_data and not snapshot_data:
+    if not seat_data and not snapshot_data and not tracked_titles:
         print("No seat or reservation data found. Run: python3 scraper.py --collect-links, then python3 scraper.py")
         return
 
@@ -11965,8 +12122,17 @@ def main():
             print_usage()
             return
         movie_filter = args[idx + 1].lower()
+    global _AMC_LANE_DARK
+    _AMC_LANE_DARK = None if (through_date or calibration_freeze_weekend) else amc_lane_dark(snapshot_data)
+    if _AMC_LANE_DARK:
+        print("↷ AMC's own lane has not read its theatres in the last "
+              f"{AMC_LANE_DARK_HOURS} h: forecasts rest on the other chains and on reported grosses")
+    names = prediction_movie_names(seat_data, snapshot_data)
+    for title in tracked_titles:          # films AMC has no row for: the other lanes still read them
+        if movie_mapping_get({name: True for name in names}, title) is None:
+            names.append(title)
     movies_to_predict = [
-        movie for movie in prediction_movie_names(seat_data, snapshot_data)
+        movie for movie in sorted(names)
         if not movie_filter or movie_filter in movie.lower()
     ]
     if (not through_date and replay_weekend and CHAIN_FORECAST_MODE in ("outage", "always")
@@ -11980,6 +12146,20 @@ def main():
                 print(f"  chain pace: {added} row(s) recorded for {replay_weekend}")
         except Exception as exc:
             print(f"  (chain pace not recorded: {type(exc).__name__}: {exc})")
+        # Pre-sale features at each Monday-Thursday cutoff that has passed
+        # (chain_presales.py), so chain_presale_prediction has this film's row.
+        try:
+            import chain_presales as _presales
+            national = {}
+            for title in movies_to_predict:
+                count = national_theatre_count_for_movie(title, theatre_counts, metadata=metadata)
+                if count:
+                    national[_presales.movie_key(title)] = count
+            added = _presales.update_table(replay_weekend, national=national)
+            if added:
+                print(f"  chain pre-sales: {added} feature row(s) recorded for {replay_weekend}")
+        except Exception as exc:
+            print(f"  (chain pre-sale features not recorded: {type(exc).__name__}: {exc})")
     chain_census_data = None
     if CHAIN_CENSUS_MODE == "on" and replay_weekend:
         try:
@@ -12043,6 +12223,12 @@ def main():
             fallback = chain_only_prediction(
                 movie, replay_weekend, daily_actual_overrides, chain_census_data,
                 poly_data=movie_mapping_get(poly_data, movie, []), metadata=metadata)
+            if not fallback:
+                fallback = chain_presale_prediction(
+                    movie, replay_weekend, daily_actual_overrides,
+                    poly_data=movie_mapping_get(poly_data, movie, []), metadata=metadata,
+                    as_of=(datetime.strptime(through_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                           + timedelta(hours=23, minutes=59)) if through_date else None)
             if fallback:
                 print_chain_only_prediction(fallback)
                 if not through_date:

@@ -205,8 +205,10 @@ def trade_forecast(movie, weekend_of, as_of_utc, trade_rows, aliases=None, frame
 # A film that opened before Friday logs midweek-after-<last reported day>.
 # Those stages had no weight, so the market stood alone to the end of the
 # weekend (2026-11-28 Hershey, Friday reported: ours $7.1M, market $6.8M,
-# combined $6.8M). Each maps to the regular stage holding the same number of
-# reported full days; the opener lane's own backtest sits at or under that
+# combined $6.8M). Each maps to the regular stage a THURSDAY opener would be at
+# (the stage name does not say which day the film opened, so a Wednesday
+# opener, one reported day further on, is weighted one stage cautiously);
+# the opener lane's own backtest sits at or under that
 # stage's miss (scripts/midweek_opening_backtest.py: one day 9.2% n=32 against
 # 8-10% after Friday; two days 2-12% against 3-4% after Saturday; three 1-3%).
 STAGE_ALIAS = {
@@ -244,6 +246,8 @@ def combine(model_mid, market_mid, trade, stage, seats=None):
         return trade["mid_m"], "trade", 0.0
     if model_mid:
         return model_mid, "model", 1.0
+    if seats:
+        return seats, "seats", 0.0      # nothing else exists: the other chains' pre-sales stand in
     return None, "", ""
 
 
@@ -253,14 +257,19 @@ def presale_seats(pred, presales):
     if not presales or (pred.get("forecast_stage") or "").strip() not in ("", "presales"):
         return None
     module, table, actuals = presales
-    cutoff = module.cutoff_at(pred.get("weekend_of"), pred.get("logged_at") or "")
-    if not cutoff:
-        return None
-    return module.estimate(pred.get("movie"), pred.get("weekend_of"), cutoff, table, actuals)
+    return module.latest_estimate(pred.get("movie"), pred.get("weekend_of"), pred.get("logged_at") or "",
+                                  table, actuals)
 
 
 def ensemble_row(pred, trade_rows, aliases=None, presales=None):
     model_mid = _f(pred.get("headline_mid_m"))
+    # predict.py's pre-release fallback while AMC is unreadable IS the other
+    # chains' pre-sales estimate. It keeps the row alive, but it gets the
+    # pre-sales weight (0), not the AMC-era model's: the market or the trade
+    # forecast stands, and only without either does it stand in.
+    presale_headline = (pred.get("source") or "").strip() == "chain-presales"
+    if presale_headline:
+        headline, model_mid = model_mid, None
     compatible = (pred.get("market_window_compatible") or "").strip()
     market_mid = _f(pred.get("poly_implied_mid_m")) if compatible == "1" else None
     note = ""
@@ -284,6 +293,8 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
             trade = trade_forecast(pred.get("movie"), pred.get("weekend_of"), pred.get("logged_at"), trade_rows, aliases)
     # Pre-Friday openers are left out: their pre-sales hold a full Thursday.
     seats = presale_seats(pred, presales) if compatible != "0" else None
+    if presale_headline and headline:
+        seats = seats or {"mid_m": headline, "chains": "headline", "cutoff": ""}
     mid, source, w = combine(model_mid, market_mid, trade, pred.get("forecast_stage"),
                              seats=seats["mid_m"] if seats else None)
     return {
@@ -297,7 +308,7 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
         "ensemble_mid_m": round(mid, 2) if mid else "",
         "ensemble_source": source, "w_model": w, "note": note, "frame": frame,
         "seats_mid_m": round(seats["mid_m"], 2) if seats else "",
-        "seats_chains": f"{seats['chains']} @{seats['cutoff']}" if seats else "",
+        "seats_chains": f"{seats['chains']} @{seats['cutoff']}".rstrip(" @") if seats else "",
     }
 
 
