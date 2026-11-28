@@ -1091,8 +1091,13 @@ def live_headline_stand_in(live):
 def calibration_movie_names(seat_data, snapshot_data, weekend_of):
     """Films to grade: everything the live forecast run covers (seat films plus
     snapshot-only ones), minus small-film-gated titles and holdovers."""
-    from predict import prediction_movie_names
+    from predict import logged_forecast_movies, movie_mapping_get, prediction_movie_names
     names = prediction_movie_names(seat_data, snapshot_data)
+    # A film AMC and the bridge never read is forecast from the tracked titles
+    # since 2026-11-28; it has a live headline to grade and no row here.
+    for title in logged_forecast_movies(weekend_of):
+        if movie_mapping_get({name: True for name in names}, title) is None:
+            names.append(title)
     # A film the collectors stopped reading mid-weekend (small_film_gate) has
     # partial evidence; grading it would bias the stage bands (2026-10-23).
     kept = set(small_film_gate.filter_titles(names, weekend_of, "calibrate"))

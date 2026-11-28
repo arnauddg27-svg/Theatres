@@ -305,6 +305,14 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
         trade = trade_forecast(pred.get("movie"), pred.get("weekend_of"), pred.get("logged_at"),
                                trade_rows, aliases, frame_days=_frame_days(frame))
         note = f"all numbers on the market's dates: {frame}"
+    elif presale_headline and compatible == "0":
+        # A pre-Friday opener before its first reported day: the pre-sales
+        # figure is Friday-Sunday and says nothing on the market's dates, so
+        # the market's own number stands (blank when there is none).
+        frame = ""
+        market_mid = _f(pred.get("poly_implied_mid_m"))
+        headline = None
+        note = "opens before Friday: the market's own dates; no model number on them yet"
     else:
         frame = ""
         if _f(pred.get("poly_implied_mid_m")) and compatible != "1":

@@ -5881,13 +5881,25 @@ def chain_only_prediction(movie, weekend_of, daily_actual_overrides, chain_censu
     except Exception as exc:      # the fallback must never break the run
         print(f"  ({movie}: chain forecast unavailable: {type(exc).__name__}: {exc})")
         return None
-    if not forecast or forecast.get("stage") == "complete":
+    if not forecast:
         return None
-    stage = ("after-saturday" if "Saturday" in reported else
+    complete = forecast.get("stage") == "complete"
+    # after-saturday only when Friday is reported too: a reported Saturday
+    # does not firm up an estimated Friday.
+    stage = ("complete" if complete else
+             "after-saturday" if {"Friday", "Saturday"} <= set(reported) else
              "after-friday" if "Friday" in reported else "after-previews")
-    basis = (f"no usable AMC rows; {forecast['basis']} (evidence stage {forecast['stage']}, "
-             f"day shape from {forecast['library_n']} openings"
-             + (f", {forecast['shape_group_n']} {forecast['shape_group']}" if forecast.get("shape_group") else "") + ")")
+    if complete:
+        # The weekend is over and reported. Without this the run fell through
+        # to the pre-sales fallback and logged a pre-release number for a
+        # finished weekend (The Hunger Games: $87.1M at "presales" against
+        # $120.0M reported).
+        basis = ("no usable AMC rows; Friday-Sunday reported"
+                 + (", previews inside Friday" if "Thursday" not in reported else ""))
+    else:
+        basis = (f"no usable AMC rows; {forecast['basis']} (evidence stage {forecast['stage']}, "
+                 f"day shape from {forecast['library_n']} openings"
+                 + (f", {forecast['shape_group_n']} {forecast['shape_group']}" if forecast.get("shape_group") else "") + ")")
     pred = {
         "movie": movie, "weekend_of": weekend_of, "audience_type": audience, "chain_forecast": forecast,
         "daily_details": {}, "poly_result": polymarket_expected_value(poly_data) if poly_data else None,
@@ -5897,7 +5909,8 @@ def chain_only_prediction(movie, weekend_of, daily_actual_overrides, chain_censu
     for prefix in ("regression", "model_forecast"):
         pred[f"{prefix}_mid_m"], pred[f"{prefix}_low_m"], pred[f"{prefix}_high_m"] = (
             forecast["mid_m"], forecast["low_m"], forecast["high_m"])
-        pred[f"{prefix}_source"], pred[f"{prefix}_basis"] = "chain-evidence", basis
+        pred[f"{prefix}_source"] = "reported-actuals" if complete else "chain-evidence"
+        pred[f"{prefix}_basis"] = basis
     pred.update(window_profile(movie, weekend_of, poly_data))
     return pred
 
@@ -5919,9 +5932,19 @@ def live_weekend_titles(amc_weekend, now_utc=None):
         return amc_weekend, []
     now_utc = now_utc or datetime.now(timezone.utc)
     local = now_utc.replace(tzinfo=None)
-    # Monday before 12:00 UTC is Sunday evening in the US: still the playing weekend.
-    anchor = (opening_weekend_friday(local) if now_utc.weekday() == 0 and now_utc.hour < 12
-              else phase1_weekend_anchor(local, full_weekend=True))
+    if now_utc.weekday() == 0:
+        # All of Monday (UTC) belongs to the weekend that just ended: Sunday's
+        # gross is published on Monday afternoon and the run that logs it is
+        # the one that closes the weekend (2026-11-23: 15:17Z). The upcoming
+        # weekend's first rows have always been Tuesday's. This holds even
+        # when a Monday bridge read has already put next weekend's rows on file.
+        try:
+            ended = opening_weekend_friday(local)
+            return ended, list(tracked_movie_titles_from_state(ended))
+        except Exception as exc:
+            print(f"  (tracked titles unavailable: {type(exc).__name__}: {exc})")
+            return amc_weekend, []
+    anchor = phase1_weekend_anchor(local, full_weekend=True)
     weekend = max((w for w in (amc_weekend, anchor) if w), default=None)
     try:
         titles = list(tracked_movie_titles_from_state(weekend)) if weekend else []
@@ -5945,8 +5968,16 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
     film that opened before Friday, or when the lanes read too little."""
     if CHAIN_FORECAST_MODE not in ("outage", "always") or not weekend_of:
         return None
-    if pre_friday_opener(movie, weekend_of, daily_actual_overrides, poly_data):
+    if reported_opening_days(movie, daily_actual_overrides):
+        return None           # a day is reported: this is no longer a pre-release question
+    when = as_of or datetime.now(timezone.utc)
+    try:
+        friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
         return None
+    if when >= friday + timedelta(days=3):
+        return None           # the weekend is over
+    early = pre_friday_opener(movie, weekend_of, daily_actual_overrides, poly_data)
     try:
         import chain_presales as _cp
         if "inputs" not in _CHAIN_PRESALE_CACHE:
@@ -5964,6 +5995,12 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
     basis = (f"no usable AMC rows; other chains' pre-sales at the {cutoff} 16:00 ET cutoff "
              f"({estimate['chains']}, {estimate['n_train']} earlier openings); not weighed against "
              f"a market or trade forecast")
+    if early:
+        # A film that opens before Friday: the estimate is fitted on Friday
+        # openers, so it is a Friday-Sunday figure and not this film's opening.
+        # The row exists so the market's own number is logged beside it
+        # (2026-11-23..26: four days with no row for three holiday openers).
+        basis += "; the film opens before Friday, so this Friday-Sunday figure leaves its opening days out"
     pred = {
         "movie": movie, "weekend_of": weekend_of, "audience_type": getattr(meta, "audience_type", None),
         "chain_presales": estimate, "daily_details": {},
@@ -5976,7 +6013,7 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
         pred[f"{prefix}_low_m"] = mid * exp(-1.2816 * sigma)
         pred[f"{prefix}_high_m"] = mid * exp(1.2816 * sigma)
         pred[f"{prefix}_source"], pred[f"{prefix}_basis"] = "chain-presales", basis
-    pred.update(window_profile(movie, weekend_of, poly_data))
+    pred.update(window_profile(movie, weekend_of, poly_data, early_opening=early))
     return pred
 
 
@@ -11725,6 +11762,21 @@ def append_chain_census_log(pred, path=None, weekend_of=None):
     except Exception as exc:
         print(f"  (chain census log not written: {type(exc).__name__})")
         return False
+
+
+def logged_forecast_movies(weekend_of, path=None):
+    """Titles with a logged opening forecast for the weekend (prediction log)."""
+    path = path or PREDICTION_LOG_CSV
+    titles = []
+    try:
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                title = (row.get("movie") or "").strip()
+                if row.get("weekend_of") == weekend_of and title and title not in titles:
+                    titles.append(title)
+    except OSError:
+        pass
+    return titles
 
 
 def select_live_headline(rows, weekend_of):

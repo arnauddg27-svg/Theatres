@@ -187,10 +187,31 @@ def bracket_range(label):
 # number (How to Rob a Bank, 2026-11-11: 9.93 against a $5.19M opening; I Play
 # Rocky 11-17: 14 against 9.35). Outside this band there is no market number.
 PRICE_SUM_RANGE = (0.75, 1.25)
+# ... unless the book itself is quoted. A young market's mid prices can sum to
+# 1.3 while half its brackets trade inside ten cents (Hershey, 2026-11-28
+# 07:06Z: sum 1.31, $4.5k traded, implied 7.75 between accepted neighbours 7.54
+# and 7.73); cutting those made the market figure flicker between rows.
+QUOTED_MAX_SPREAD = 0.10
+QUOTED_MIN_SHARE = 0.5
+QUOTED_MAX_SUM = 1.6
 
 
-def market_summary(brackets, mid_m):
-    """brackets: [(label, yes_price)] for one event at one moment."""
+def quoted_book(quotes):
+    """True when at least QUOTED_MIN_SHARE of the brackets have a bid and an
+    ask within QUOTED_MAX_SPREAD. quotes: [(best_bid, best_ask)]."""
+    usable = 0
+    for bid, ask in quotes or []:
+        try:
+            if bid not in ("", None) and ask not in ("", None) and 0 <= float(ask) - float(bid) <= QUOTED_MAX_SPREAD:
+                usable += 1
+        except (TypeError, ValueError):
+            continue
+    return bool(quotes) and usable >= QUOTED_MIN_SHARE * len(quotes)
+
+
+def market_summary(brackets, mid_m, quotes=None):
+    """brackets: [(label, yes_price)] for one event at one moment; quotes:
+    [(best_bid, best_ask)] of the same brackets, when logged."""
     parsed = []
     for label, price in brackets:
         rng = bracket_range(label)
@@ -206,7 +227,8 @@ def market_summary(brackets, mid_m):
     for _, (lo, hi), label, price in parsed:
         if (lo is None or mid_m >= lo) and (hi is None or mid_m < hi):
             out.update(poly_bracket=label, poly_bracket_prob=round(price, 4))
-    if not PRICE_SUM_RANGE[0] <= total <= PRICE_SUM_RANGE[1]:
+    in_band = PRICE_SUM_RANGE[0] <= total <= PRICE_SUM_RANGE[1]
+    if not in_band and not (total <= QUOTED_MAX_SUM and quoted_book(quotes)):
         return out                      # no quoted market: favourite and bracket only, no implied figure
     # Implied median: walk the normalised CDF, interpolate inside the bracket;
     # open-ended ends borrow the width of their neighbour.
@@ -241,7 +263,8 @@ def annotate_prediction_log(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG):
         for r in csv.DictReader(f):
             snaps.setdefault((r["weekend_of"], title_key(r["movie"])), {}) \
                  .setdefault(r["logged_at"], {}).setdefault(r["event_slug"], []) \
-                 .append((r["bracket"], r["yes_price"], r.get("volume") or ""))
+                 .append((r["bracket"], r["yes_price"], r.get("volume") or "",
+                          r.get("best_bid"), r.get("best_ask")))
     with open(pred_path, newline="") as f:
         reader = csv.DictReader(f)
         fields = list(reader.fieldnames or [])
@@ -268,10 +291,11 @@ def annotate_prediction_log(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG):
 
         def weight(item):
             slug, brackets = item
-            vol = sum(float(v) for _, _, v in brackets if v not in ("", None))
+            vol = sum(float(v) for _, _, v, *_q in brackets if v not in ("", None))
             return (vol, -len(slug))  # main event: most volume, else shortest slug
         slug, brackets = max(events.items(), key=weight)
-        summary = market_summary([(b, p) for b, p, _ in brackets], mid)
+        summary = market_summary([(b, p) for b, p, *_rest in brackets], mid,
+                                 quotes=[(bid, ask) for _b, _p, _v, bid, ask in brackets])
         if not summary:
             continue
         row.update({k: "" for k in POLY_FIELDS})

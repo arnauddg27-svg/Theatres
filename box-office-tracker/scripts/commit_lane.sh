@@ -15,7 +15,16 @@ KEY=weekend_of,snapshot_bucket,show_date,theatre_name,movie_title,showtime_id,au
 archive=box-office-tracker/data/$lane-archive
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
-if [ -n "$extra" ] && [ -f "$extra" ]; then cp "$extra" "/tmp/$lane-extra"; fi
+# The extra file rides along only when THIS job changed it. Every job of a lane
+# passes the same path (the hourly Harkins post passes harkins-pre-progress.json
+# too), and a job that merely checked out before a cut pre pass pushed would
+# otherwise re-commit its stale copy and undo the retry's resume.
+rm -f "/tmp/$lane-extra"
+if [ -n "$extra" ] && [ -f "$extra" ]; then
+  if ! git ls-files --error-unmatch -- "$extra" >/dev/null 2>&1 || ! git diff --quiet HEAD -- "$extra"; then
+    cp "$extra" "/tmp/$lane-extra"
+  fi
+fi
 if [ ! -f "$csv" ]; then echo "No $lane data."; exit 0; fi
 cp "$csv" "/tmp/$lane-ours.csv"
 for i in 1 2 3 4 5; do

@@ -54,9 +54,34 @@ class PreReleaseForecastExistsWithoutAmcTest(unittest.TestCase):
         # Thursday's row is not built until it has settled; Wednesday's is used.
         self.assertEqual(self._predict(datetime(2026, 12, 3, 21, 30, tzinfo=timezone.utc))["chain_presales"]["cutoff"], "wed")
 
-    def test_none_before_the_first_cutoff_and_for_a_pre_friday_opener(self):
+    def test_none_before_the_first_cutoff(self):
         self.assertIsNone(self._predict(datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)))
-        self.assertIsNone(self._predict(datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc), overrides={"x": 1}))
+
+    def test_a_pre_friday_opener_gets_a_labelled_off_window_row(self):
+        # 2026-11-23..26: three holiday openers had no row at all for four days.
+        with mock.patch.object(P, "_CHAIN_PRESALE_CACHE", {"inputs": self._table()}), \
+                mock.patch.object(P, "pre_friday_opener", return_value=True):
+            pred = P.chain_presale_prediction("Film A", "2026-12-04", {}, as_of=datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc))
+        self.assertIs(pred["market_window_compatible"], False)
+        self.assertIn("leaves its opening days out", pred["regression_basis"])
+        row = {"logged_at": "2026-12-03T22:00:00Z", "weekend_of": "2026-12-04", "movie": "Film A",
+               "headline_mid_m": "10", "forecast_stage": "presales", "market_window_compatible": "0",
+               "source": "chain-presales", "poly_implied_mid_m": "33"}
+        combined = E.ensemble_row(row, [])
+        self.assertEqual((combined["ensemble_source"], combined["ensemble_mid_m"], combined["seats_mid_m"]), ("market", 33.0, ""))
+        nothing = E.ensemble_row(dict(row, poly_implied_mid_m=""), [])
+        self.assertEqual((nothing["ensemble_source"], nothing["ensemble_mid_m"]), ("", ""))
+
+    def test_no_pre_release_number_once_a_day_is_reported_or_the_weekend_is_over(self):
+        reported = {"Film A": {"Friday": {"gross_m": 5.0}}}
+        with mock.patch.object(P, "_CHAIN_PRESALE_CACHE", {"inputs": self._table()}), \
+                mock.patch.object(P, "pre_friday_opener", return_value=False):
+            self.assertIsNone(P.chain_presale_prediction("Film A", "2026-12-04", reported,
+                                                         as_of=datetime(2026, 12, 5, 16, 0, tzinfo=timezone.utc)))
+            self.assertIsNone(P.chain_presale_prediction("Film A", "2026-12-04", {},
+                                                         as_of=datetime(2026, 12, 7, 10, 20, tzinfo=timezone.utc)))
+            self.assertIsNotNone(P.chain_presale_prediction("Film A", "2026-12-04", {},
+                                                            as_of=datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc)))
 
     def test_combined_forecast_gives_that_row_no_weight_against_market_or_trade(self):
         base = {"logged_at": "2026-12-03T22:00:00Z", "weekend_of": "2026-12-04", "movie": "Film A",
@@ -88,10 +113,14 @@ class LiveWeekendAndTitlesTest(unittest.TestCase):
         tue = datetime(2026, 12, 1, 13, 20, tzinfo=timezone.utc)
         self.assertEqual(self._call(tue, "2026-11-27", {"2026-11-27": ["Hexed"]}), ("2026-11-27", ["Hexed"]))
 
-    def test_sunday_evening_us_is_still_the_playing_weekend(self):
-        mon_early = datetime(2026, 11, 30, 2, 0, tzinfo=timezone.utc)
-        self.assertEqual(self._call(mon_early, "2026-11-27", {"2026-11-27": ["Hexed"], "2026-12-04": ["New Film"]})[0],
-                         "2026-11-27")
+    def test_all_of_monday_belongs_to_the_weekend_that_just_ended(self):
+        tracked = {"2026-11-27": ["Hexed"], "2026-12-04": ["New Film"]}
+        for hour in (2, 12, 16, 20, 23):          # Sunday's gross is published Monday afternoon
+            monday = datetime(2026, 11, 30, hour, 20, tzinfo=timezone.utc)
+            self.assertEqual(self._call(monday, "2026-11-27", tracked), ("2026-11-27", ["Hexed"]), hour)
+        # even when a Monday bridge read already put next weekend's rows on file
+        self.assertEqual(self._call(datetime(2026, 11, 30, 16, 20, tzinfo=timezone.utc), "2026-12-04", tracked)[0], "2026-11-27")
+        self.assertEqual(self._call(datetime(2026, 12, 1, 0, 30, tzinfo=timezone.utc), "2026-11-27", tracked)[0], "2026-12-04")
 
     def test_it_never_goes_back_behind_amcs_rows_and_works_with_no_amc_rows(self):
         sat = datetime(2026, 11, 28, 16, 20, tzinfo=timezone.utc)
@@ -484,6 +513,83 @@ class PaperRecordTest(unittest.TestCase):
         self.assertTrue(AQ.token_thursday(0.02, 3.8))
         self.assertFalse(AQ.token_thursday(3.5, 2.4))
         self.assertFalse(AQ.token_thursday(0.02, None))
+
+
+class ThirdReviewTest(unittest.TestCase):
+    """Defects found by the review of the first pass's own fixes."""
+
+    def _only(self, reported, stage_from_forecast):
+        import chain_forecast as CF
+        fake = {"mid_m": sum(reported.values()), "low_m": 1.0, "high_m": 99.0, "stage": stage_from_forecast,
+                "basis": "b", "library_n": 9}
+        overrides = {"Film A": {d: {"gross_m": v} for d, v in reported.items()}}
+        with mock.patch.object(CF, "for_movie", return_value=fake), \
+                mock.patch.object(P, "pre_friday_opener", return_value=False):
+            return P.chain_only_prediction("Film A", "2026-11-20", overrides, chain_census_data={})
+
+    def test_a_finished_weekend_is_logged_as_reported_not_dropped(self):
+        pred = self._only({"Thursday": 21.0, "Friday": 34.6, "Saturday": 36.2, "Sunday": 27.5}, "complete")
+        self.assertEqual((pred["forecast_stage"], pred["regression_source"]), ("complete", "reported-actuals"))
+        self.assertAlmostEqual(pred["regression_mid_m"], 119.3)
+
+    def test_a_reported_saturday_alone_is_not_after_saturday(self):
+        self.assertEqual(self._only({"Saturday": 6.0}, "previews-reported")["forecast_stage"], "after-previews")
+        self.assertEqual(self._only({"Friday": 5.0, "Saturday": 6.0}, "saturday-reported")["forecast_stage"], "after-saturday")
+
+    def test_no_bet_is_placed_off_the_pre_sales_fallback(self):
+        source = open(os.path.join(ROOT, "scripts", "paper_trade.py")).read()
+        gate = source.index('== "chain-presales"')
+        self.assertLess(gate, source.index("for side, label, srow, p, price, cost, basis, edge in candidate_bets"))
+
+    def test_a_quoted_young_market_keeps_its_figure_an_empty_one_does_not(self):
+        brackets = [("<6m", 0.25), ("6m-8m", 0.55), ("8m-10m", 0.35), ("10m+", 0.16)]            # sums to 1.31
+        tight = [(0.22, 0.28), (0.50, 0.58), (0.30, 0.38), (0.05, 0.60)]
+        self.assertIn("poly_implied_mid_m", ODDS.market_summary(brackets, 7.0, quotes=tight))
+        self.assertNotIn("poly_implied_mid_m", ODDS.market_summary(brackets, 7.0, quotes=[(0.01, 0.9)] * 4))
+        self.assertNotIn("poly_implied_mid_m", ODDS.market_summary(brackets, 7.0))
+        wide_open = [(label, price * 1.6) for label, price in brackets]                             # sums to 2.1
+        self.assertNotIn("poly_implied_mid_m", ODDS.market_summary(wide_open, 7.0, quotes=tight))
+
+    def test_a_lane_job_that_did_not_touch_the_progress_file_cannot_revert_it(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        script = Path(ROOT) / "scripts" / "commit_lane.sh"
+        text = script.read_text()
+        self.assertIn('git diff --quiet HEAD -- "$extra"', text)
+        self.assertLess(text.index('rm -f "/tmp/$lane-extra"'), text.index('cp "$extra" "/tmp/$lane-extra"'))
+        # the decision itself, in a throwaway repo
+        def git(*a, cwd):
+            return subprocess.run(["git", *a], cwd=str(cwd), text=True, capture_output=True, check=True)
+        check = ('if ! git ls-files --error-unmatch -- "$1" >/dev/null 2>&1 || ! git diff --quiet HEAD -- "$1"; '
+                 'then echo carry; else echo leave; fi')
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            git("init", cwd=repo); git("config", "user.name", "T", cwd=repo); git("config", "user.email", "t@e.com", cwd=repo)
+            (repo / "progress.json").write_text("{}\n")
+            git("add", ".", cwd=repo); git("commit", "-m", "base", cwd=repo)
+            run = lambda name: subprocess.run(["bash", "-c", check, "x", name], cwd=td, text=True, capture_output=True).stdout.strip()
+            self.assertEqual(run("progress.json"), "leave")            # checked out, untouched
+            (repo / "progress.json").write_text('{"read": ["1"]}\n')
+            self.assertEqual(run("progress.json"), "carry")            # this job wrote it
+            (repo / "new.json").write_text("{}\n")
+            self.assertEqual(run("new.json"), "carry")                 # first time the file exists
+
+    def test_calibration_grades_films_forecast_only_from_the_tracked_titles(self):
+        import csv
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "log.csv")
+            with open(path, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=["weekend_of", "movie"]); w.writeheader()
+                w.writerows([{"weekend_of": "2026-12-04", "movie": "Tracked Only"}, {"weekend_of": "2026-12-04", "movie": "Tracked Only"},
+                             {"weekend_of": "2026-11-27", "movie": "Earlier"}])
+            self.assertEqual(P.logged_forecast_movies("2026-12-04", path=path), ["Tracked Only"])
+        with mock.patch.object(P, "logged_forecast_movies", return_value=["Tracked Only", "Amc Film"]), \
+                mock.patch.object(C.small_film_gate, "filter_titles", side_effect=lambda names, *a: names), \
+                mock.patch.object(C.holdover, "without_holdovers", side_effect=lambda names, *a: names):
+            names = C.calibration_movie_names({"Amc Film": {}}, {}, "2026-12-04")
+        self.assertEqual(sorted(names), ["Amc Film", "Tracked Only"])
 
 
 if __name__ == "__main__":

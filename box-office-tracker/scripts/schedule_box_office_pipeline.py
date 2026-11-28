@@ -284,16 +284,19 @@ class Slot:
 SLOTS: tuple[Slot, ...] = (
     # Forecast without the AMC scrape. 10:20Z: the other chains' seat counts
     # of the day before are complete at 10:00Z (chain_forecast.DAY_COMPLETE_UTC_HOUR)
-    # and, on Friday, the pre-sales pace table is cut at 10:00Z. 16:20-20:20Z:
-    # The Numbers posts the previous day's gross through the US morning and
-    # early afternoon. Tue-Thu: two pre-release reads of market, trade and
-    # pre-sales.
+    # 16:20-20:20Z: The Numbers posts the previous day's gross through the US
+    # morning and early afternoon; Friday's 16:20Z run is also the first with
+    # the pre-sales pace table (cut at 10:00Z, written 90 min later). Tue-Thu:
+    # two pre-release reads of market, trade and pre-sales.
     forecast_slot(10, 20, FORECAST_WEEKEND_DAYS),
     forecast_slot(16, 20, FORECAST_WEEKEND_DAYS),
     forecast_slot(18, 20, FORECAST_WEEKEND_DAYS),
     forecast_slot(20, 20, FORECAST_WEEKEND_DAYS),
     forecast_slot(13, 20, FORECAST_PRERELEASE_DAYS),
-    forecast_slot(21, 20, FORECAST_PRERELEASE_DAYS),
+    # 22:40Z: the day's 21:00Z pre-sales cutoff is written 90 min after it
+    # (chain_presales.SETTLE_MINUTES). At 21:20Z this slot always ran on the
+    # day before's cutoff and Thursday's was first used on Friday.
+    forecast_slot(22, 40, FORECAST_PRERELEASE_DAYS),
     Slot(
         "collect-links ET 13Z",
         "box office collect-links ET",

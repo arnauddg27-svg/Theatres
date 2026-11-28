@@ -36,7 +36,10 @@ class ForecastSlotsTest(unittest.TestCase):
 
     def test_pre_release_days_get_two_reads(self):
         pre = {(s.hour, s.minute) for s in self.slots if s.cron_days == frozenset({2, 3, 4})}
-        self.assertEqual(pre, {(13, 20), (21, 20)})
+        self.assertEqual(pre, {(13, 20), (22, 40)})
+        # the evening run comes after the day's pre-sales cutoff has settled
+        import chain_presales
+        self.assertGreaterEqual(22 * 60 + 40, 21 * 60 + chain_presales.SETTLE_MINUTES)
 
     def test_slot_names_are_unique_and_dispatch_the_forecast_phase(self):
         names = [s.name for s in S.SLOTS]

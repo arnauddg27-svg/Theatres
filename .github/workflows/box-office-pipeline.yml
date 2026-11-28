@@ -1740,7 +1740,7 @@ jobs:
   #   10:20Z Fri-Mon          yesterday's seat counts are complete (Friday:
   #                           the pre-sales pace table, chain_pace.py)
   #   16:20 / 18:20 / 20:20Z  Fri-Mon, as The Numbers posts the day's gross
-  #   13:20 / 21:20Z Tue-Thu  pre-release: market, trade forecast, pre-sales
+  #   13:20 / 22:40Z Tue-Thu  pre-release: market, trade forecast, pre-sales
   # Touches no cinema site. Derived files only (scripts/run_forecast.sh). If
   # it pushes while a scrape run's finalize is working, finalize keeps main's
   # copy of those files (stage_finalize_outputs.py --take-main-for-forecast-conflicts).

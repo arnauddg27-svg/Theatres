@@ -26,6 +26,14 @@ def pending_item(movie, actual, reason=None):
 
 
 class SnapshotOnlyGradingTests(unittest.TestCase):
+    def setUp(self):
+        # calibration_movie_names also adds the films of the live forecast log
+        # (2026-11-28); these tests are about the seat and snapshot lists.
+        import predict
+        patcher = patch.object(predict, "logged_forecast_movies", return_value=[])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_snapshot_only_film_is_in_the_grading_list(self):
         seat = {"Seat Film": {"2026-11-20": [{}]}}
         snapshots = {"Seat Film": {"2026-11-21": [{}]}, "Snapshot Only": {"2026-11-21": [{}]}}

@@ -163,6 +163,12 @@ def place_bets(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG, trades=None, ratios
     for r in rows:
         if not r.get("poly_logged_at") or not r.get("poly_event"):
             continue
+        if (r.get("source") or "").strip() == "chain-presales":
+            # The pre-release fallback while AMC is unreadable. It keeps the
+            # row alive and carries no weight in the combined forecast; its
+            # error band is not the graded sources' (a $83M row was about to
+            # bet NO on 105m+ at a claimed 71% - the film did $119M).
+            continue
         if (r.get("market_window_compatible") or "").strip() == "0":
             # The headline is Thursday-Sunday and this market settles on other
             # dates (5-day holiday frame): no comparable number, no bet.
