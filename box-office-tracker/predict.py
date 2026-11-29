@@ -6311,13 +6311,36 @@ def attach_midweek_opening(pred, movie, weekend_of, opening_week_data, markets=(
     projection = midweek_opening.project(run, comps)
     info = {"run": run, "projection": projection, "market_frame": frame}
     dates = opening_weekend_dates_by_day(weekend_of)
+    complete = not run["remaining_dates"]
     thu_sun = (midweek_opening.frame_total(run, projection, dates["Thursday"], dates["Sunday"])
-               if projection and dates else None)
+               if dates and (projection or complete) else None)
+    if thu_sun and complete:
+        # Every day through Sunday is on the daily table. Until then the lane
+        # gave up here, the Sunday ratio took the headline and the figure on
+        # the market's own dates vanished (2026-11-29 16:29Z: Focker In-Law
+        # logged $34.7M Thursday-Sunday beside a Wednesday-Sunday market).
+        # Sunday is the distributors' estimate until the next morning: give it
+        # a band of its own.
+        sunday = run["reported_m"].get(dates["Sunday"], 0.0)
+        try:
+            import chain_forecast as _cf
+            estimated = dates["Sunday"] > _cf.last_complete_date()
+        except Exception:
+            estimated = False
+        if estimated and sunday:
+            spread = SUNDAY_ESTIMATE_BAND * sunday
+            thu_sun = (thu_sun[0], thu_sun[0] - spread, thu_sun[0] + spread)
+        info["sunday_estimated"] = bool(estimated and sunday)
     if thu_sun:
         info["thursday_sunday_m"] = thu_sun
         info["stage"] = midweek_opening.stage_name(run)
     pred["midweek_opening"] = info
     return info
+
+
+# Half-width of the band on a Sunday that is still the distributors' estimate
+# (published Sunday, revised Monday).
+SUNDAY_ESTIMATE_BAND = 0.08
 
 
 def midweek_reported_days_forecast(pred):
@@ -6326,12 +6349,20 @@ def midweek_reported_days_forecast(pred):
     opening."""
     info = pred.get("midweek_opening") or {}
     run, projection = info.get("run"), info.get("projection")
-    if not run or not projection or not info.get("stage") or not info.get("thursday_sunday_m"):
+    if not run or not info.get("stage") or not info.get("thursday_sunday_m"):
         return None
     mid, low, high = info["thursday_sunday_m"]
     first, last = run["reported_dates"][0], run["reported_dates"][-1]
     weekday = lambda d: datetime.strptime(d, "%Y-%m-%d").strftime("%a")
     span = weekday(first) if first == last else f"{weekday(first)}-{weekday(last)}"
+    if not run["remaining_dates"]:
+        basis = (f"opened {weekday(run['opening_date'])} {run['opening_date']}: every day through Sunday "
+                 f"is on the daily table ({span} ${run['to_date_m']:.1f}M)")
+        if info.get("sunday_estimated"):
+            basis += f"; Sunday is the distributors' estimate (band +/-{SUNDAY_ESTIMATE_BAND:.0%} of it)"
+        return mid, low, high, basis
+    if not projection:
+        return None
     ratios = (f"last day x{projection['r_last']:.2f} and to-date x{projection['r_cum']:.2f}"
               if projection.get("r_last") else f"to-date x{projection['r_cum']:.2f}")
     basis = (f"opened {weekday(run['opening_date'])} {run['opening_date']}: {span} reported "
@@ -6369,6 +6400,9 @@ def apply_market_frame(pred):
     if not total:
         return None
     mid, low, high = total
+    if info.get("sunday_estimated") and frame[0] <= dates["Sunday"] <= frame[1]:
+        spread = SUNDAY_ESTIMATE_BAND * run["reported_m"].get(dates["Sunday"], 0.0)
+        low, high = min(low, mid - spread), max(high, mid + spread)
     pred.update(market_frame_window=label, market_frame_mid_m=mid,
                 market_frame_low_m=low, market_frame_high_m=high)
     pred["market_window_warning"] = (

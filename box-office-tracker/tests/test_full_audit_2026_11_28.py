@@ -592,5 +592,39 @@ class ThirdReviewTest(unittest.TestCase):
         self.assertEqual(sorted(names), ["Amc Film", "Tracked Only"])
 
 
+class OpenerToTheEndTest(unittest.TestCase):
+    """2026-11-29: once Sunday was on the daily table the opener lane gave up,
+    the Sunday ratio took the headline and the market-dates figure vanished."""
+
+    def _pred(self, now):
+        import chain_forecast as CF
+        rows = {}
+        for day, gross in (("2026-11-25", 5.3), ("2026-11-26", 7.7), ("2026-11-27", 10.5),
+                           ("2026-11-28", 9.65), ("2026-11-29", 6.28)):
+            rows.setdefault(("2026-11-27", M.movie_key("Focker In-Law")), {})[date.fromisoformat(day)] = ("regular", gross)
+        pred = {"weekend_of": "2026-11-27", "movie": "Focker In-Law"}
+        markets = [{"rules": "5-day Thanksgiving opening weekend (Wednesday, November 25 - Sunday, November 29)"}]
+        with mock.patch.object(M, "film_days", return_value=rows[("2026-11-27", M.movie_key("Focker In-Law"))]), \
+                mock.patch.object(M, "complete_runs", return_value=[]), \
+                mock.patch.object(CF, "last_complete_date", return_value=now):
+            P.attach_midweek_opening(pred, "Focker In-Law", "2026-11-27", {"x": 1}, markets)
+        return pred
+
+    def test_a_complete_run_keeps_the_lane_and_the_market_dates(self):
+        pred = self._pred("2026-11-28")                       # Sunday still the estimate
+        mid, low, high, basis = P.midweek_reported_days_forecast(pred)
+        self.assertAlmostEqual(mid, 7.7 + 10.5 + 9.65 + 6.28)
+        self.assertAlmostEqual(high - mid, P.SUNDAY_ESTIMATE_BAND * 6.28)
+        self.assertIn("estimate", basis)
+        pred.update(regression_source="midweek-reported-days")
+        self.assertAlmostEqual(P.apply_market_frame(pred)[0], 5.3 + 7.7 + 10.5 + 9.65 + 6.28)
+        self.assertAlmostEqual(pred["market_frame_high_m"] - pred["market_frame_mid_m"], P.SUNDAY_ESTIMATE_BAND * 6.28)
+        self.assertEqual(pred["market_frame_window"], "Wednesday-Sunday (5 days)")
+
+    def test_once_sunday_is_final_the_band_closes(self):
+        mid, low, high, _basis = P.midweek_reported_days_forecast(self._pred("2026-11-29"))
+        self.assertEqual((low, high), (mid, mid))
+
+
 if __name__ == "__main__":
     unittest.main()
