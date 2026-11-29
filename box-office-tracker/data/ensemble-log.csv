@@ -649,3 +649,6 @@ logged_at,weekend_of,movie,forecast_stage,model_mid_m,market_mid_m,trade_mid_m,t
 2026-11-29T18:25:50Z,2026-11-27,Focker In-Law,after-saturday,34.68,,,,,34.68,model,1.0,holiday frame: market and trade windows differ from the model's; model only,,,
 2026-11-29T18:25:50Z,2026-11-27,Hershey,after-saturday,6.98,,,,,6.98,model,1.0,holiday frame: market and trade windows differ from the model's; model only,,,
 2026-11-29T18:25:50Z,2026-11-27,Hexed,after-saturday,25.36,,,,,25.36,model,1.0,holiday frame: market and trade windows differ from the model's; model only,,,
+2026-11-29T18:35:17Z,2026-11-27,Focker In-Law,midweek-after-sunday,39.43,37.63,47.0,2026-11-25T17:52:07,weekend,39.43,model,1.0,all numbers on the market's dates: Wednesday-Sunday (5 days),Wednesday-Sunday (5 days),,
+2026-11-29T18:35:17Z,2026-11-27,Hershey,midweek-after-sunday,7.0,7.17,6.0,2026-11-25T17:52:07,weekend,7.0,model,1.0,all numbers on the market's dates: Wednesday-Sunday (5 days),Wednesday-Sunday (5 days),,
+2026-11-29T18:35:17Z,2026-11-27,Hexed,midweek-after-sunday,32.0,33.15,33.0,2026-11-25T17:52:07,weekend,32.0,model,1.0,all numbers on the market's dates: Wednesday-Sunday (5 days),Wednesday-Sunday (5 days),,
