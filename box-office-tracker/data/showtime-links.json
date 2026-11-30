@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "weekend_of": "2026-12-04",
   "collected_local_date": "2026-11-30",
-  "collected_at": "2026-11-30T20:29:22.381177+00:00",
+  "collected_at": "2026-11-30T22:14:20.334871+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -85096,7 +85096,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295686+00:00",
+          "collected_at": "2026-11-30T22:14:20.320345+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -85136,7 +85136,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256899+00:00",
+          "collected_at": "2026-11-30T22:14:20.320532+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -85192,6 +85192,61 @@
             ]
           },
           "collected_at": "2026-11-30T17:56:59.256830+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        },
+        "2026-12-06": {
+          "movies": {
+            "Violent Night 2": [
+              {
+                "showtime": "10:15am",
+                "showtime_id": "148517929",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "1:00pm",
+                "showtime_id": "148517920",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "3:45pm",
+                "showtime_id": "148517921",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:45pm",
+                "showtime_id": "148517931",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:30pm",
+                "showtime_id": "148517923",
+                "format": "Laser at AMC"
+              }
+            ],
+            "Behemoth!": [
+              {
+                "showtime": "11:30am",
+                "showtime_id": "148517842",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "2:45pm",
+                "showtime_id": "148517844",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:00pm",
+                "showtime_id": "148517845",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:15pm",
+                "showtime_id": "148517848",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-11-30T22:14:20.320437+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -85315,7 +85370,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296008+00:00",
+          "collected_at": "2026-11-30T22:14:20.320417+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -85410,39 +85465,44 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-04",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148451767",
+            "showtime": "1:00pm",
+            "showtime_id": "148451723",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:00pm",
-            "showtime_id": "148451721",
+            "showtime": "3:50pm",
+            "showtime_id": "148451724",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "9:00pm",
-            "showtime_id": "148451722",
+            "showtime": "6:40pm",
+            "showtime_id": "148451725",
+            "format": "Dine-In Delivery to Seat"
+          },
+          {
+            "showtime": "9:30pm",
+            "showtime_id": "148451726",
             "format": "Dine-In Delivery to Seat"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "149125447",
+            "showtime": "2:30pm",
+            "showtime_id": "149125400",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "5:10pm",
-            "showtime_id": "149125448",
+            "showtime": "5:50pm",
+            "showtime_id": "149125401",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "8:20pm",
-            "showtime_id": "149125449",
+            "showtime": "9:00pm",
+            "showtime_id": "149125402",
             "format": "Dine-In Delivery to Seat"
           }
         ]
@@ -85489,7 +85549,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295748+00:00",
+          "collected_at": "2026-11-30T22:14:20.320385+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -85569,7 +85629,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295972+00:00",
+          "collected_at": "2026-11-30T22:14:20.320442+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -85743,7 +85803,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296031+00:00",
+          "collected_at": "2026-11-30T22:14:20.320449+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -85853,39 +85913,49 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148562472",
+            "showtime": "1:30pm",
+            "showtime_id": "148562483",
             "format": "undefined"
           },
           {
-            "showtime": "5:00pm",
-            "showtime_id": "148562473",
+            "showtime": "4:25pm",
+            "showtime_id": "148562484",
             "format": "undefined"
           },
           {
-            "showtime": "8:00pm",
-            "showtime_id": "148562474",
+            "showtime": "7:20pm",
+            "showtime_id": "148562485",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:15pm",
+            "showtime_id": "148562486",
             "format": "undefined"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148562331",
+            "showtime": "1:00pm",
+            "showtime_id": "148562342",
             "format": "undefined"
           },
           {
-            "showtime": "5:00pm",
-            "showtime_id": "148562332",
+            "showtime": "4:00pm",
+            "showtime_id": "148562343",
             "format": "undefined"
           },
           {
-            "showtime": "8:00pm",
-            "showtime_id": "148562333",
+            "showtime": "7:00pm",
+            "showtime_id": "148562344",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "148562345",
             "format": "undefined"
           }
         ]
@@ -86210,7 +86280,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256736+00:00",
+          "collected_at": "2026-11-30T22:14:20.320392+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -86245,7 +86315,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295799+00:00",
+          "collected_at": "2026-11-30T22:14:20.320482+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -86280,7 +86350,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295929+00:00",
+          "collected_at": "2026-11-30T22:14:20.320471+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -86304,50 +86374,50 @@
             ],
             "Behemoth!": [
               {
-                "showtime": "3:40pm",
+                "showtime": "3:55pm",
                 "showtime_id": "148590020",
                 "format": "Open Caption (On-screen Subtitles)"
               },
               {
-                "showtime": "6:45pm",
+                "showtime": "7:00pm",
                 "showtime_id": "148590019",
                 "format": "undefined"
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295980+00:00",
+          "collected_at": "2026-11-30T22:14:20.320498+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-04",
+      "show_date": "2026-12-03",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148589338",
+            "showtime": "2:15pm",
+            "showtime_id": "148589336",
             "format": "undefined"
           },
           {
-            "showtime": "4:45pm",
-            "showtime_id": "148589339",
+            "showtime": "5:00pm",
+            "showtime_id": "148589337",
             "format": "undefined"
           },
           {
             "showtime": "7:30pm",
-            "showtime_id": "148589340",
+            "showtime_id": "148589335",
             "format": "Dolby Cinema at AMC"
           }
         ],
         "Behemoth!": [
           {
             "showtime": "3:40pm",
-            "showtime_id": "148590016",
+            "showtime_id": "148590013",
             "format": "undefined"
           },
           {
             "showtime": "6:45pm",
-            "showtime_id": "148590015",
+            "showtime_id": "148590014",
             "format": "undefined"
           }
         ]
@@ -86389,7 +86459,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295676+00:00",
+          "collected_at": "2026-11-30T22:14:20.320317+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -86436,6 +86506,11 @@
           "movies": {
             "Violent Night 2": [
               {
+                "showtime": "3:15pm",
+                "showtime_id": "149207835",
+                "format": "undefined"
+              },
+              {
                 "showtime": "6:00pm",
                 "showtime_id": "148443330",
                 "format": "PRIME at AMC"
@@ -86459,7 +86534,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296023+00:00",
+          "collected_at": "2026-11-30T22:14:20.320523+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -86733,49 +86808,54 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295831+00:00",
+          "collected_at": "2026-11-30T22:14:20.320459+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-05",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148579036",
+            "showtime": "11:30am",
+            "showtime_id": "148579031",
             "format": "XL at AMC"
           },
           {
-            "showtime": "4:50pm",
-            "showtime_id": "148579035",
+            "showtime": "2:20pm",
+            "showtime_id": "148579030",
             "format": "XL at AMC"
           },
           {
-            "showtime": "7:15pm",
-            "showtime_id": "148579047",
+            "showtime": "7:00pm",
+            "showtime_id": "148579045",
             "format": "Dolby Cinema at AMC"
           },
           {
-            "showtime": "10:05pm",
-            "showtime_id": "148579048",
+            "showtime": "9:50pm",
+            "showtime_id": "148579046",
             "format": "Dolby Cinema at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148579102",
+            "showtime": "12:30pm",
+            "showtime_id": "148579075",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:10pm",
-            "showtime_id": "148579103",
+            "showtime": "3:40pm",
+            "showtime_id": "148579074",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:15pm",
-            "showtime_id": "148579104",
+            "showtime": "6:45pm",
+            "showtime_id": "148579072",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:50pm",
+            "showtime_id": "148579073",
             "format": "Laser at AMC"
           }
         ]
@@ -86832,7 +86912,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295723+00:00",
+          "collected_at": "2026-11-30T22:14:20.320367+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -87153,7 +87233,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256772+00:00",
+          "collected_at": "2026-11-30T22:14:20.320508+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -87210,7 +87290,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296104+00:00",
+          "collected_at": "2026-11-30T22:14:20.320454+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -87277,39 +87357,56 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "4:00pm",
-            "showtime_id": "148590377",
+            "showtime": "12:45pm",
+            "showtime_id": "148590392",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:45pm",
-            "showtime_id": "148590376",
+            "showtime": "3:30pm",
+            "showtime_id": "148590390",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "9:30pm",
-            "showtime_id": "148590370",
+            "showtime": "6:15pm",
+            "showtime_id": "148590388",
+            "format": "Dine-In Delivery to Seat"
+          },
+          {
+            "showtime": "9:00pm",
+            "showtime_id": "148590387",
             "format": "Dine-In Delivery to Seat"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "3:15pm",
-            "showtime_id": "148590308",
+            "showtime": "12:00pm",
+            "showtime_id": "148590344",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:15pm",
-            "showtime_id": "148590311",
+            "showtime": "3:20pm",
+            "showtime_id": "148590343",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "9:15pm",
-            "showtime_id": "148590313",
+            "showtime": "6:30pm",
+            "showtime_id": "148590341",
+            "format": "Dine-In Delivery to Seat"
+          },
+          {
+            "showtime": "9:30pm",
+            "showtime_id": "148590342",
+            "format": "Dine-In Delivery to Seat"
+          }
+        ],
+        "Josephine": [
+          {
+            "showtime": "6:00pm",
+            "showtime_id": "148590438",
             "format": "Dine-In Delivery to Seat"
           }
         ]
@@ -87396,7 +87493,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:44:57.592898+00:00",
+          "collected_at": "2026-11-30T22:14:20.320513+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -87436,7 +87533,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256816+00:00",
+          "collected_at": "2026-11-30T22:14:20.320494+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -87476,44 +87573,44 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295823+00:00",
+          "collected_at": "2026-11-30T22:14:20.320466+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-05",
       "movies": {
         "Violent Night 2": [
           {
             "showtime": "2:00pm",
-            "showtime_id": "148525443",
+            "showtime_id": "148525433",
             "format": "undefined"
           },
           {
             "showtime": "5:00pm",
-            "showtime_id": "148525444",
+            "showtime_id": "148525434",
             "format": "undefined"
           },
           {
             "showtime": "8:00pm",
-            "showtime_id": "148525446",
+            "showtime_id": "148525436",
             "format": "undefined"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148525398",
+            "showtime": "1:10pm",
+            "showtime_id": "148525405",
             "format": "undefined"
           },
           {
-            "showtime": "5:15pm",
-            "showtime_id": "148525399",
+            "showtime": "4:20pm",
+            "showtime_id": "148525404",
             "format": "undefined"
           },
           {
-            "showtime": "7:00pm",
-            "showtime_id": "148525387",
+            "showtime": "7:30pm",
+            "showtime_id": "148525403",
             "format": "undefined"
           }
         ]
@@ -87642,7 +87739,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295783+00:00",
+          "collected_at": "2026-11-30T22:14:20.320404+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -87702,7 +87799,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296083+00:00",
+          "collected_at": "2026-11-30T22:14:20.320503+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -87963,7 +88060,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295775+00:00",
+          "collected_at": "2026-11-30T22:14:20.320398+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -88147,7 +88244,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295695+00:00",
+          "collected_at": "2026-11-30T22:14:20.320354+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -88212,7 +88309,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296052+00:00",
+          "collected_at": "2026-11-30T22:14:20.320527+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -88267,7 +88364,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256850+00:00",
+          "collected_at": "2026-11-30T22:14:20.320486+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -88430,7 +88527,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295950+00:00",
+          "collected_at": "2026-11-30T22:14:20.320422+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -88544,7 +88641,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295731+00:00",
+          "collected_at": "2026-11-30T22:14:20.320373+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -88655,7 +88752,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256811+00:00",
+          "collected_at": "2026-11-30T22:14:20.320432+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -88700,7 +88797,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295739+00:00",
+          "collected_at": "2026-11-30T22:14:20.320379+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -88800,7 +88897,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.296015+00:00",
+          "collected_at": "2026-11-30T22:14:20.320477+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -109258,7 +109355,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295791+00:00",
+          "collected_at": "2026-11-30T22:14:20.320411+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -109640,7 +109737,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T17:56:59.256925+00:00",
+          "collected_at": "2026-11-30T22:14:20.320427+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -109680,7 +109777,7 @@
               }
             ]
           },
-          "collected_at": "2026-11-30T18:55:24.295705+00:00",
+          "collected_at": "2026-11-30T22:14:20.320359+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -112257,9 +112354,9 @@
     }
   },
   "link_coverage": {
-    "ratio": 0.9444,
-    "fresh": 748,
-    "expected": 792,
+    "ratio": 1.0,
+    "fresh": 72,
+    "expected": 72,
     "min_ratio": 0.9,
     "degraded": false
   }
