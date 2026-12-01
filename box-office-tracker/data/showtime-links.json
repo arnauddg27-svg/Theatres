@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "weekend_of": "2026-12-04",
   "collected_local_date": "2026-12-01",
-  "collected_at": "2026-12-01T13:56:08.202634+00:00",
+  "collected_at": "2026-12-01T16:56:42.298271+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -137804,7 +137804,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132553+00:00",
+          "collected_at": "2026-12-01T16:56:42.271739+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -137844,7 +137844,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:13.142151+00:00",
+          "collected_at": "2026-12-01T16:56:42.271839+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -137899,7 +137899,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183140+00:00",
+          "collected_at": "2026-12-01T16:56:42.271876+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -137954,7 +137954,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786581+00:00",
+          "collected_at": "2026-12-01T16:56:42.271815+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -138109,7 +138109,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132577+00:00",
+          "collected_at": "2026-12-01T16:56:42.271757+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -138186,7 +138186,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520492+00:00",
+          "collected_at": "2026-12-01T16:56:42.272030+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -138263,7 +138263,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786450+00:00",
+          "collected_at": "2026-12-01T16:56:42.272019+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -138350,82 +138350,72 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183181+00:00",
+          "collected_at": "2026-12-01T16:56:42.271852+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-04",
+      "show_date": "2026-12-03",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "1:00pm",
-            "showtime_id": "148451723",
+            "showtime": "2:00pm",
+            "showtime_id": "148451767",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "3:50pm",
-            "showtime_id": "148451724",
+            "showtime": "6:00pm",
+            "showtime_id": "148451721",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:40pm",
-            "showtime_id": "148451725",
+            "showtime": "8:40pm",
+            "showtime_id": "149215988",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "9:30pm",
-            "showtime_id": "148451726",
+            "showtime": "9:00pm",
+            "showtime_id": "148451722",
             "format": "Dine-In Delivery to Seat"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:50pm",
-            "showtime_id": "149125400",
+            "showtime": "2:00pm",
+            "showtime_id": "149125447",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:00pm",
-            "showtime_id": "149125401",
+            "showtime": "5:10pm",
+            "showtime_id": "149125448",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "9:10pm",
-            "showtime_id": "149125402",
+            "showtime": "8:20pm",
+            "showtime_id": "149125449",
             "format": "Dine-In Delivery to Seat"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "1:00pm",
-            "showtime_id": "149216020",
+            "showtime": "2:20pm",
+            "showtime_id": "148073846",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "2:30pm",
-            "showtime_id": "149216046",
+            "showtime": "5:00pm",
+            "showtime_id": "148074099",
             "format": "RealD 3D"
           },
           {
-            "showtime": "4:55pm",
-            "showtime_id": "149216021",
+            "showtime": "8:45pm",
+            "showtime_id": "148074098",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:15pm",
-            "showtime_id": "149216047",
+            "showtime": "9:00pm",
+            "showtime_id": "148886219",
             "format": "Dine-In Delivery to Seat"
-          },
-          {
-            "showtime": "8:50pm",
-            "showtime_id": "149216022",
-            "format": "Dine-In Delivery to Seat"
-          },
-          {
-            "showtime": "10:00pm",
-            "showtime_id": "149216048",
-            "format": "RealD 3D"
           }
         ]
       }
@@ -138532,7 +138522,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132602+00:00",
+          "collected_at": "2026-12-01T16:56:42.271780+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -138648,7 +138638,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520562+00:00",
+          "collected_at": "2026-12-01T16:56:42.271923+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -138774,7 +138764,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786504+00:00",
+          "collected_at": "2026-12-01T16:56:42.271867+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -138900,7 +138890,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183123+00:00",
+          "collected_at": "2026-12-01T16:56:42.271834+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -139062,7 +139052,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:12:35.108873+00:00",
+          "collected_at": "2026-12-01T16:56:42.271722+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -139112,7 +139102,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786511+00:00",
+          "collected_at": "2026-12-01T16:56:42.271825+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -139167,7 +139157,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520508+00:00",
+          "collected_at": "2026-12-01T16:56:42.271900+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -139217,54 +139207,61 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183135+00:00",
+          "collected_at": "2026-12-01T16:56:42.272037+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-06",
+      "show_date": "2026-12-03",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "1:30pm",
-            "showtime_id": "148562483",
+            "showtime": "2:00pm",
+            "showtime_id": "148562472",
             "format": "undefined"
           },
           {
-            "showtime": "4:25pm",
-            "showtime_id": "148562484",
+            "showtime": "5:00pm",
+            "showtime_id": "148562473",
             "format": "undefined"
           },
           {
-            "showtime": "7:20pm",
-            "showtime_id": "148562485",
-            "format": "undefined"
-          },
-          {
-            "showtime": "10:15pm",
-            "showtime_id": "148562486",
+            "showtime": "8:00pm",
+            "showtime_id": "148562474",
             "format": "undefined"
           }
         ],
         "Behemoth!": [
           {
+            "showtime": "2:00pm",
+            "showtime_id": "148562331",
+            "format": "undefined"
+          },
+          {
+            "showtime": "5:00pm",
+            "showtime_id": "148562332",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:00pm",
+            "showtime_id": "148562333",
+            "format": "undefined"
+          }
+        ],
+        "The Hunger Games: Sunrise on the Reaping": [
+          {
             "showtime": "1:00pm",
-            "showtime_id": "148562342",
+            "showtime_id": "148192441",
             "format": "undefined"
           },
           {
-            "showtime": "4:00pm",
-            "showtime_id": "148562343",
-            "format": "undefined"
+            "showtime": "4:45pm",
+            "showtime_id": "148192322",
+            "format": "RealD 3D"
           },
           {
-            "showtime": "7:00pm",
-            "showtime_id": "148562344",
-            "format": "undefined"
-          },
-          {
-            "showtime": "10:00pm",
-            "showtime_id": "148562345",
+            "showtime": "7:20pm",
+            "showtime_id": "148192439",
             "format": "undefined"
           }
         ]
@@ -139360,7 +139357,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T05:20:35.341834+00:00",
+          "collected_at": "2026-12-01T16:56:42.271785+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -139464,7 +139461,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786575+00:00",
+          "collected_at": "2026-12-01T16:56:42.272015+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -139573,7 +139570,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183194+00:00",
+          "collected_at": "2026-12-01T16:56:42.271919+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -139682,7 +139679,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520547+00:00",
+          "collected_at": "2026-12-01T16:56:42.271847+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -139842,7 +139839,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132609+00:00",
+          "collected_at": "2026-12-01T16:56:42.271791+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -139929,7 +139926,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520457+00:00",
+          "collected_at": "2026-12-01T16:56:42.271872+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -140016,7 +140013,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183173+00:00",
+          "collected_at": "2026-12-01T16:56:42.271843+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -140108,7 +140105,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786562+00:00",
+          "collected_at": "2026-12-01T16:56:42.272002+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -140226,7 +140223,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132523+00:00",
+          "collected_at": "2026-12-01T16:56:42.271729+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -140288,7 +140285,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183220+00:00",
+          "collected_at": "2026-12-01T16:56:42.272040+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -140335,7 +140332,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786496+00:00",
+          "collected_at": "2026-12-01T16:56:42.271994+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -140397,7 +140394,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520554+00:00",
+          "collected_at": "2026-12-01T16:56:42.272027+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -140560,7 +140557,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:13.142190+00:00",
+          "collected_at": "2026-12-01T16:56:42.271936+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -140610,7 +140607,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786526+00:00",
+          "collected_at": "2026-12-01T16:56:42.271896+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -140660,7 +140657,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183188+00:00",
+          "collected_at": "2026-12-01T16:56:42.271861+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -140786,7 +140783,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:12:35.109003+00:00",
+          "collected_at": "2026-12-01T16:56:42.271763+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -140883,7 +140880,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520498+00:00",
+          "collected_at": "2026-12-01T16:56:42.271941+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -140990,7 +140987,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786533+00:00",
+          "collected_at": "2026-12-01T16:56:42.271857+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -141087,7 +141084,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183161+00:00",
+          "collected_at": "2026-12-01T16:56:42.271998+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -141203,7 +141200,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132586+00:00",
+          "collected_at": "2026-12-01T16:56:42.271685+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -141250,7 +141247,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520525+00:00",
+          "collected_at": "2026-12-01T16:56:42.271986+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -141307,7 +141304,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786489+00:00",
+          "collected_at": "2026-12-01T16:56:42.271932+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -141369,61 +141366,44 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183093+00:00",
+          "collected_at": "2026-12-01T16:56:42.271956+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-06",
+      "show_date": "2026-12-03",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "12:45pm",
-            "showtime_id": "148590392",
+            "showtime": "4:00pm",
+            "showtime_id": "148590377",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "3:30pm",
-            "showtime_id": "148590390",
+            "showtime": "6:45pm",
+            "showtime_id": "148590376",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:15pm",
-            "showtime_id": "148590388",
-            "format": "Dine-In Delivery to Seat"
-          },
-          {
-            "showtime": "9:00pm",
-            "showtime_id": "148590387",
+            "showtime": "9:30pm",
+            "showtime_id": "148590370",
             "format": "Dine-In Delivery to Seat"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "12:00pm",
-            "showtime_id": "148590344",
+            "showtime": "3:15pm",
+            "showtime_id": "148590308",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "3:20pm",
-            "showtime_id": "148590343",
+            "showtime": "6:15pm",
+            "showtime_id": "148590311",
             "format": "Dine-In Delivery to Seat"
           },
           {
-            "showtime": "6:30pm",
-            "showtime_id": "148590341",
-            "format": "Dine-In Delivery to Seat"
-          },
-          {
-            "showtime": "9:30pm",
-            "showtime_id": "148590342",
-            "format": "Dine-In Delivery to Seat"
-          }
-        ],
-        "Josephine": [
-          {
-            "showtime": "6:00pm",
-            "showtime_id": "148590438",
+            "showtime": "9:15pm",
+            "showtime_id": "148590313",
             "format": "Dine-In Delivery to Seat"
           }
         ]
@@ -141524,7 +141504,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132567+00:00",
+          "collected_at": "2026-12-01T16:56:42.271712+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -141613,7 +141593,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:13.142212+00:00",
+          "collected_at": "2026-12-01T16:56:42.272049+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -141707,7 +141687,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786519+00:00",
+          "collected_at": "2026-12-01T16:56:42.271909+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -141801,98 +141781,98 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183201+00:00",
+          "collected_at": "2026-12-01T16:56:42.272043+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-05",
+      "show_date": "2026-12-03",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "1:50pm",
-            "showtime_id": "148525433",
+            "showtime": "2:00pm",
+            "showtime_id": "148525443",
             "format": "undefined"
           },
           {
             "showtime": "5:00pm",
-            "showtime_id": "148525434",
+            "showtime_id": "148525444",
             "format": "undefined"
           },
           {
             "showtime": "8:00pm",
-            "showtime_id": "148525436",
-            "format": "undefined"
-          },
-          {
-            "showtime": "10:35pm",
-            "showtime_id": "149241372",
+            "showtime_id": "148525446",
             "format": "undefined"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "1:10pm",
-            "showtime_id": "148525405",
+            "showtime": "2:00pm",
+            "showtime_id": "148525398",
             "format": "undefined"
           },
           {
-            "showtime": "4:20pm",
-            "showtime_id": "148525404",
+            "showtime": "5:15pm",
+            "showtime_id": "148525399",
             "format": "undefined"
           },
           {
-            "showtime": "7:30pm",
-            "showtime_id": "148525403",
-            "format": "undefined"
-          },
-          {
-            "showtime": "10:10pm",
-            "showtime_id": "149241264",
+            "showtime": "7:00pm",
+            "showtime_id": "148525387",
             "format": "undefined"
           }
         ],
         "Above the Below": [
           {
-            "showtime": "7:45pm",
-            "showtime_id": "149241262",
+            "showtime": "4:00pm",
+            "showtime_id": "149241333",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:30pm",
+            "showtime_id": "149241370",
             "format": "undefined"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "12:50pm",
-            "showtime_id": "149241322",
+            "showtime": "12:00pm",
+            "showtime_id": "148041242",
             "format": "undefined"
           },
           {
-            "showtime": "1:20pm",
-            "showtime_id": "149241379",
+            "showtime": "12:30pm",
+            "showtime_id": "149241253",
             "format": "undefined"
           },
           {
-            "showtime": "3:15pm",
-            "showtime_id": "149241222",
+            "showtime": "1:15pm",
+            "showtime_id": "149241367",
+            "format": "undefined"
+          },
+          {
+            "showtime": "3:45pm",
+            "showtime_id": "148041240",
             "format": "RealD 3D"
           },
           {
-            "showtime": "4:40pm",
-            "showtime_id": "149241323",
+            "showtime": "4:15pm",
+            "showtime_id": "149241255",
             "format": "undefined"
           },
           {
-            "showtime": "7:00pm",
-            "showtime_id": "149241221",
+            "showtime": "6:30pm",
+            "showtime_id": "149241324",
             "format": "undefined"
           },
           {
-            "showtime": "8:20pm",
-            "showtime_id": "149241321",
+            "showtime": "7:30pm",
+            "showtime_id": "148041238",
             "format": "undefined"
           },
           {
-            "showtime": "9:10pm",
-            "showtime_id": "149241294",
+            "showtime": "8:00pm",
+            "showtime_id": "149241254",
             "format": "undefined"
           }
         ]
@@ -142013,7 +141993,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:13.142205+00:00",
+          "collected_at": "2026-12-01T16:56:42.271820+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -142102,7 +142082,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132631+00:00",
+          "collected_at": "2026-12-01T16:56:42.271804+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -142201,7 +142181,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786459+00:00",
+          "collected_at": "2026-12-01T16:56:42.271990+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -142315,7 +142295,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183129+00:00",
+          "collected_at": "2026-12-01T16:56:42.271905+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -142453,7 +142433,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:13.142167+00:00",
+          "collected_at": "2026-12-01T16:56:42.271978+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -142498,7 +142478,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183167+00:00",
+          "collected_at": "2026-12-01T16:56:42.271982+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -142560,7 +142540,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132623+00:00",
+          "collected_at": "2026-12-01T16:56:42.271798+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -142605,7 +142585,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786539+00:00",
+          "collected_at": "2026-12-01T16:56:42.271914+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -142721,7 +142701,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520532+00:00",
+          "collected_at": "2026-12-01T16:56:42.271885+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -142783,7 +142763,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:12:35.108936+00:00",
+          "collected_at": "2026-12-01T16:56:42.271745+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -142848,7 +142828,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183146+00:00",
+          "collected_at": "2026-12-01T16:56:42.271891+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -142903,7 +142883,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786475+00:00",
+          "collected_at": "2026-12-01T16:56:42.272022+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -142981,14 +142961,34 @@
                 "format": "PRIME at AMC"
               },
               {
+                "showtime": "1:45pm",
+                "showtime_id": "149268191",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:45pm",
                 "showtime_id": "148555260",
                 "format": "PRIME at AMC"
               },
               {
+                "showtime": "4:30pm",
+                "showtime_id": "149268202",
+                "format": "English Spoken with Spanish Subtitles"
+              },
+              {
+                "showtime": "5:45pm",
+                "showtime_id": "149268215",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "7:30pm",
                 "showtime_id": "148555130",
                 "format": "Dolby Cinema at AMC"
+              },
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "149268214",
+                "format": "Laser at AMC"
               },
               {
                 "showtime": "10:15pm",
@@ -143023,10 +143023,15 @@
                 "showtime": "7:00pm",
                 "showtime_id": "148555247",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:00pm",
+                "showtime_id": "149268210",
+                "format": "Laser at AMC"
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520540+00:00",
+          "collected_at": "2026-12-01T16:56:42.272007+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -143088,7 +143093,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183151+00:00",
+          "collected_at": "2026-12-01T16:56:42.271969+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -143145,7 +143150,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786421+00:00",
+          "collected_at": "2026-12-01T16:56:42.271880+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -143202,7 +143207,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132594+00:00",
+          "collected_at": "2026-12-01T16:56:42.271769+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -143313,7 +143318,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520481+00:00",
+          "collected_at": "2026-12-01T16:56:42.272034+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -143380,7 +143385,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132615+00:00",
+          "collected_at": "2026-12-01T16:56:42.271774+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -143430,7 +143435,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183207+00:00",
+          "collected_at": "2026-12-01T16:56:42.272046+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -143480,7 +143485,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786467+00:00",
+          "collected_at": "2026-12-01T16:56:42.271946+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -180164,7 +180169,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132652+00:00",
+          "collected_at": "2026-12-01T16:56:42.271809+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -180233,7 +180238,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:13.142175+00:00",
+          "collected_at": "2026-12-01T16:56:42.271951+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -180312,7 +180317,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786569+00:00",
+          "collected_at": "2026-12-01T16:56:42.271960+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -180396,7 +180401,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183116+00:00",
+          "collected_at": "2026-12-01T16:56:42.271974+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -180522,9 +180527,21 @@
                 "showtime_id": "148566232",
                 "format": "Laser at AMC"
               }
+            ],
+            "Above the Below": [
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "149268026",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "11:00pm",
+                "showtime_id": "149268025",
+                "format": "Laser at AMC"
+              }
             ]
           },
-          "collected_at": "2026-12-01T09:13:29.183214+00:00",
+          "collected_at": "2026-12-01T16:56:42.271830+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -180572,9 +180589,21 @@
                 "showtime_id": "148566230",
                 "format": "Laser at AMC"
               }
+            ],
+            "Above the Below": [
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "149268032",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "11:00pm",
+                "showtime_id": "149268022",
+                "format": "Laser at AMC"
+              }
             ]
           },
-          "collected_at": "2026-12-01T16:01:08.520517+00:00",
+          "collected_at": "2026-12-01T16:56:42.271928+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -180596,8 +180625,13 @@
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "8:00pm",
+                "showtime": "8:30pm",
                 "showtime_id": "148533694",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "8:50pm",
+                "showtime_id": "149268151",
                 "format": "Laser at AMC"
               }
             ],
@@ -180622,9 +180656,21 @@
                 "showtime_id": "148566258",
                 "format": "Laser at AMC"
               }
+            ],
+            "Above the Below": [
+              {
+                "showtime": "11:15am",
+                "showtime_id": "149268168",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:00pm",
+                "showtime_id": "149268051",
+                "format": "Laser at AMC"
+              }
             ]
           },
-          "collected_at": "2026-12-01T09:13:46.786482+00:00",
+          "collected_at": "2026-12-01T16:56:42.272011+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -180679,9 +180725,21 @@
                 "showtime_id": "148196727",
                 "format": "Laser at AMC"
               }
+            ],
+            "Above the Below": [
+              {
+                "showtime": "4:00pm",
+                "showtime_id": "149268130",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:45pm",
+                "showtime_id": "149268161",
+                "format": "Laser at AMC"
+              }
             ]
           },
-          "collected_at": "2026-12-01T15:59:28.132645+00:00",
+          "collected_at": "2026-12-01T16:56:42.271751+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -180736,6 +180794,18 @@
           {
             "showtime": "7:00pm",
             "showtime_id": "148196727",
+            "format": "Laser at AMC"
+          }
+        ],
+        "Above the Below": [
+          {
+            "showtime": "4:00pm",
+            "showtime_id": "149268130",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:45pm",
+            "showtime_id": "149268161",
             "format": "Laser at AMC"
           }
         ]
@@ -185505,8 +185575,8 @@
   },
   "link_coverage": {
     "ratio": 1.0,
-    "fresh": 792,
-    "expected": 792,
+    "fresh": 72,
+    "expected": 72,
     "min_ratio": 0.9,
     "degraded": false
   }
