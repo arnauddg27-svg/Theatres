@@ -10571,6 +10571,237 @@
           "replay_unavailable": true
         }
       }
+    },
+    {
+      "movie": "Focker In-Law",
+      "weekend_of": "2026-11-27",
+      "date": "2026-12-02",
+      "predicted_mid": 34.13,
+      "predicted_low": 34.13,
+      "predicted_high": 34.13,
+      "actual_total": 25.61,
+      "daily_actuals": {
+        "Thursday": 7.68,
+        "Friday": 10.47,
+        "Saturday": 9.63,
+        "Sunday": 5.51
+      },
+      "daily_predictions": {},
+      "error_pct": 2.5,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 34.13,
+        "low_m": 34.13,
+        "high_m": 34.13,
+        "logged_at": "2026-11-30T11:01:52Z",
+        "source": "midweek-reported-days",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 38,
+        "checkpoints": {
+          "saturday_noon_et": {
+            "mid_m": 36.71,
+            "logged_at": "2026-11-28T15:53:52Z",
+            "cutoff": "2026-11-28T17:00:00Z",
+            "source": "midweek-reported-days",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "midweek-after-thursday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 62.79,
+            "low_m": 33.31,
+            "high_m": 41.15,
+            "error_pct": 10.28,
+            "baseline_error_pct": 88.63,
+            "absolute_error_improvement_pp": 78.35,
+            "in_range": false
+          },
+          "sunday_noon_et": {
+            "mid_m": 34.68,
+            "logged_at": "2026-11-29T16:29:50Z",
+            "cutoff": "2026-11-29T17:00:00Z",
+            "source": "sunday-ratio",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-saturday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 42.42,
+            "low_m": 34.11,
+            "high_m": 36.21,
+            "error_pct": 4.18,
+            "baseline_error_pct": 27.43,
+            "absolute_error_improvement_pp": 23.25,
+            "in_range": false
+          }
+        },
+        "thursday_mid_m": 36.71,
+        "thursday_logged_at": "2026-11-28T17:23:53Z"
+      },
+      "live_error_pct": 2.5,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Focker-in-Law-(2026)",
+      "non_preview_thursday": true,
+      "exclude_from_calibration": true,
+      "calibration_exclusion_reason": "Regular Thursday for a non-Friday opener; not preview revenue.",
+      "actual_thu_sun_total": 33.29,
+      "data_outage": true,
+      "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
+      "replay_unavailable": true
+    },
+    {
+      "movie": "Hershey",
+      "weekend_of": "2026-11-27",
+      "date": "2026-12-02",
+      "predicted_mid": 7.0,
+      "predicted_low": 7.0,
+      "predicted_high": 7.0,
+      "actual_total": 4.06,
+      "daily_actuals": {
+        "Thursday": 2.95,
+        "Friday": 1.58,
+        "Saturday": 1.43,
+        "Sunday": 1.05
+      },
+      "daily_predictions": {},
+      "error_pct": -0.1,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 7.0,
+        "low_m": 7.0,
+        "high_m": 7.0,
+        "logged_at": "2026-11-30T11:01:52Z",
+        "source": "midweek-reported-days",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 39,
+        "checkpoints": {
+          "saturday_noon_et": {
+            "mid_m": 7.1,
+            "logged_at": "2026-11-28T15:53:52Z",
+            "cutoff": "2026-11-28T17:00:00Z",
+            "source": "midweek-reported-days",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "midweek-after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 12.88,
+            "low_m": 6.81,
+            "high_m": 7.57,
+            "error_pct": 1.31,
+            "baseline_error_pct": 83.78,
+            "absolute_error_improvement_pp": 82.47,
+            "in_range": true
+          },
+          "sunday_noon_et": {
+            "mid_m": 6.98,
+            "logged_at": "2026-11-29T16:29:50Z",
+            "cutoff": "2026-11-29T17:00:00Z",
+            "source": "sunday-ratio",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-saturday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 10.33,
+            "low_m": 6.89,
+            "high_m": 7.21,
+            "error_pct": -0.4,
+            "baseline_error_pct": 47.4,
+            "absolute_error_improvement_pp": 47.0,
+            "in_range": true
+          }
+        },
+        "thursday_mid_m": 24.32,
+        "thursday_logged_at": "2026-11-28T13:33:41Z"
+      },
+      "live_error_pct": -0.1,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Hershey-(2026)",
+      "non_preview_thursday": true,
+      "exclude_from_calibration": true,
+      "calibration_exclusion_reason": "Regular Thursday for a non-Friday opener; not preview revenue.",
+      "actual_thu_sun_total": 7.01,
+      "data_outage": true,
+      "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
+      "replay_unavailable": true
+    },
+    {
+      "movie": "Hexed",
+      "weekend_of": "2026-11-27",
+      "date": "2026-12-02",
+      "predicted_mid": 24.4,
+      "predicted_low": 24.4,
+      "predicted_high": 24.4,
+      "actual_total": 20.13,
+      "daily_actuals": {
+        "Thursday": 4.38,
+        "Friday": 8.41,
+        "Saturday": 7.14,
+        "Sunday": 4.58
+      },
+      "daily_predictions": {},
+      "error_pct": -0.4,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 24.4,
+        "low_m": 24.4,
+        "high_m": 24.4,
+        "logged_at": "2026-11-30T11:01:52Z",
+        "source": "midweek-reported-days",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 39,
+        "checkpoints": {
+          "saturday_noon_et": {
+            "mid_m": 25.47,
+            "logged_at": "2026-11-28T15:53:52Z",
+            "cutoff": "2026-11-28T17:00:00Z",
+            "source": "midweek-reported-days",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "midweek-after-thursday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 37.93,
+            "low_m": 23.77,
+            "high_m": 27.8,
+            "error_pct": 3.92,
+            "baseline_error_pct": 54.76,
+            "absolute_error_improvement_pp": 50.84,
+            "in_range": true
+          },
+          "sunday_noon_et": {
+            "mid_m": 25.36,
+            "logged_at": "2026-11-29T16:29:50Z",
+            "cutoff": "2026-11-29T17:00:00Z",
+            "source": "sunday-ratio",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-saturday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 31.33,
+            "low_m": 24.9,
+            "high_m": 26.61,
+            "error_pct": 3.47,
+            "baseline_error_pct": 27.83,
+            "absolute_error_improvement_pp": 24.36,
+            "in_range": false
+          }
+        },
+        "thursday_mid_m": 25.47,
+        "thursday_logged_at": "2026-11-28T15:53:52Z"
+      },
+      "live_error_pct": -0.4,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Disneys-Hexed-(2026)",
+      "non_preview_thursday": true,
+      "exclude_from_calibration": true,
+      "calibration_exclusion_reason": "Regular Thursday for a non-Friday opener; not preview revenue.",
+      "actual_thu_sun_total": 24.51,
+      "data_outage": true,
+      "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
+      "replay_unavailable": true
     }
   ],
   "calibration_factors": {
@@ -10966,30 +11197,30 @@
     "snapshot_calibration_support": {
       "days": {
         "Thursday": {
-          "n": 14,
-          "support": 12.26
+          "n": 12,
+          "support": 10.323
         },
         "Friday": {
-          "n": 15,
-          "support": 11.31
+          "n": 12,
+          "support": 8.368
         },
         "Saturday": {
-          "n": 19,
-          "support": 13.993
+          "n": 16,
+          "support": 11.049
         },
         "Sunday": {
-          "n": 20,
-          "support": 17.936
+          "n": 16,
+          "support": 14.023
         }
       },
       "leads": {
         "same_day": {
-          "n": 65,
-          "support": 53.032
+          "n": 55,
+          "support": 43.205
         },
         "next_day": {
-          "n": 3,
-          "support": 2.467
+          "n": 1,
+          "support": 0.558
         },
         "multi_day": {
           "n": 0,
