@@ -4,9 +4,9 @@ pre-sales, leave-one-weekend-out, at each cutoff of opening week.
 
     python3 scripts/chain_presales_backtest.py [--films] [--no-count]
 
---no-count grades the estimate a film gets before its national theatre count
-is published (the count imputed from its footprint at the chains), beside the
-estimate with the count, on the same films.
+--no-count grades the estimates a film gets before its national theatre count
+is published -- the count read off Cinemark's showtime listing, and the older
+footprint rule -- beside the estimate with the count, on the same films.
 
 Beside it, on the films that have one: the published trade forecast on file at
 the cutoff and a candidate mix. This trains on every OTHER weekend, later ones
@@ -41,11 +41,11 @@ def main(argv=None):
     ap.add_argument("--films", action="store_true")
     ap.add_argument("--no-count", action="store_true")
     args = ap.parse_args(argv)
-    table, actuals = CP.load_table(), CP.load_actuals()
+    table, actuals, listing = CP.load_table(), CP.load_actuals(), CP.load_listing()
     trade_rows, aliases = E.load_trade_rows(), E.load_aliases()
     films = sorted({(r["weekend_of"], r["movie"]) for r in table})
     for cutoff in ("mon", "tue", "wed", "thu"):
-        seats, with_trade, detail, blind = [], [], [], []
+        seats, with_trade, detail, blind, listed = [], [], [], [], []
         for weekend, movie in films:
             actual = actuals.get((weekend, CP.movie_key(movie)))
             if not actual:
@@ -56,9 +56,14 @@ def main(argv=None):
             seats.append((est["mid_m"], actual))
             if args.no_count:
                 est_blind = CP.estimate(movie, weekend, cutoff, table, actuals, exclude_weekends={weekend},
-                                        assume_no_count=True)
+                                        assume_no_count=True, listing=[])
                 if est_blind:
                     blind.append((est_blind["mid_m"], actual, est["mid_m"], weekend, movie))
+                est_listed = CP.estimate(movie, weekend, cutoff, table, actuals, exclude_weekends={weekend},
+                                         assume_no_count=True, listing=listing)
+                if est_listed and est_blind and est_listed["theatre_count"] == "listing":
+                    listed.append((est_listed["mid_m"], actual, est["mid_m"], est_blind["mid_m"], weekend, movie,
+                                   est_listed["national_theatres"]))
             as_of = CP.cutoff_time(weekend, cutoff).strftime("%Y-%m-%dT%H:%M:%SZ")
             trade = E.trade_forecast(movie, weekend, as_of, trade_rows, aliases)
             if trade:
@@ -73,6 +78,17 @@ def main(argv=None):
             print(line("  imputed, openings of $10M+", [(b, a) for b, a, _k, _w, _m in big]))
             worst = min(blind, key=lambda row: row[0] / row[1])
             print(f"    lowest imputed call: {worst[4]} ({worst[3]}) {worst[0]:.2f} against {worst[1]:.2f}")
+        if listed:
+            print(f"  films Cinemark's listing covers (n={len(listed)}):")
+            print(line("    with the count", [(row[2], row[1]) for row in listed]))
+            print(line("    count from the listing", [(row[0], row[1]) for row in listed]))
+            print(line("    footprint rule", [(row[3], row[1]) for row in listed]))
+            worst = min(listed, key=lambda row: row[0] / row[1])
+            print(f"    lowest listing call: {worst[5]} ({worst[4]}) {worst[0]:.2f} against {worst[1]:.2f}")
+            if args.films:
+                for row in listed:
+                    print(f"      {row[4]} {row[5][:28]:28} actual {row[1]:7.2f}  listing {row[0]:7.2f}  "
+                          f"count {row[2]:7.2f}  footprint {row[3]:7.2f}  theatres ~{row[6]}")
         if with_trade:
             print(line("trade forecast, same films", [(t, a) for _s, t, a in with_trade]))
             w = CANDIDATE_WEIGHT

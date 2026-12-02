@@ -337,7 +337,7 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
         "ensemble_source": source, "w_model": w, "note": note, "frame": frame,
         "seats_mid_m": round(seats["mid_m"], 2) if seats else "",
         "seats_chains": (f"{seats['chains']} @{seats['cutoff']}".rstrip(" @")
-                         + (" est-theatres" if seats.get("theatre_count") == "imputed" else "")) if seats else "",
+                         + (" est-theatres" if seats.get("theatre_count") in ("imputed", "listing") else "")) if seats else "",
     }
 
 

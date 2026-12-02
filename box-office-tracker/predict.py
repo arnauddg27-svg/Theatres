@@ -5998,8 +5998,11 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
     # The film's national theatre count is not published yet: it is imputed
     # from the footprint at the chains, the miss is about half again as large
     # (chain_presales.py), and the row says so in its source.
-    imputed = estimate.get("theatre_count") == "imputed"
-    if imputed:
+    imputed = estimate.get("theatre_count") in ("imputed", "listing")
+    if estimate.get("theatre_count") == "listing":
+        basis += ("; national theatre count not published yet, read off Cinemark's showtime listing "
+                  f"(about {estimate.get('national_theatres'):,} theatres)")
+    elif imputed:
         sigma = max(0.45, sigma)
         basis += "; national theatre count not published yet, imputed from the chains' footprint"
     if early:
@@ -6036,8 +6039,8 @@ def print_chain_only_prediction(pred):
     label = (pred.get("regression_source") or "chain-evidence").replace("-", " ")
     print(f"    Source: {label}, basis {pred['regression_basis']}; Polymarket excluded from model")
     if (pred.get("regression_source") or "").startswith("chain-presales"):
-        off = "over half off on average, no theatre count yet" if pred["regression_source"].endswith("-est") \
-            else "about a third off on average"
+        off = "no published theatre count yet: 45% off on average early in the week" \
+            if pred["regression_source"].endswith("-est") else "about a third off on average"
         print("    ⚠️  AMC NOT READABLE: pre-release number from the other chains' pre-sales alone "
               f"({off}); the combined forecast uses the market or trade number")
     else:

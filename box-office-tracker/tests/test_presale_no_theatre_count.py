@@ -42,7 +42,7 @@ def _table(target_theatres="30", target_count="", known_at=""):
 
 class EstimateWithoutACountTest(unittest.TestCase):
     def test_a_wide_film_takes_the_typical_wide_count(self):
-        est = CP.estimate("Film A", WEEKEND, "tue", *_table())
+        est = CP.estimate("Film A", WEEKEND, "tue", *_table(), listing=[])
         self.assertEqual(est["theatre_count"], "imputed")
         self.assertAlmostEqual(est["mid_m"], 0.01 * 1000 * 3150 / 3000, delta=0.3)      # median of 2500..3800
 
@@ -66,6 +66,96 @@ class EstimateWithoutACountTest(unittest.TestCase):
         table, actuals = _table(target_count="3000")
         self.assertEqual(CP.estimate("Film A", WEEKEND, "tue", table, actuals, assume_no_count=True)["theatre_count"],
                          "imputed")
+
+
+def _listing(target_theatres=300, target_showings=9000):
+    """Earlier openings at Cinemark: national = 3600 x share x (showings per theatre / 30)^0.5."""
+    rows = []
+    for i in range(14):
+        w, movie = f"2026-0{1 + i // 4}-{10 + i:02d}", f"Film {i}"
+        theatres, per = 300 - 15 * (i % 5), 16.0 + 2 * i
+        rows.append({"weekend_of": w, "movie": movie, "cutoff": "tue", "theatres": str(theatres),
+                     "showings": str(round(theatres * per)), "max_theatres": "300",
+                     "_national": 3600 * (theatres / 300) * (per / 30) ** 0.5})
+    rows.append({"weekend_of": WEEKEND, "movie": "Film A", "cutoff": "tue", "theatres": str(target_theatres),
+                 "showings": str(target_showings), "max_theatres": "300"})
+    return rows
+
+
+def _table_for(listing):
+    table, actuals = _table()
+    national = {(r["weekend_of"], r["movie"]): r["_national"] for r in listing if "_national" in r}
+    for r in table:
+        if (r["weekend_of"], r["movie"]) in national:
+            r["national_theatres"] = str(national[(r["weekend_of"], r["movie"])])
+    return table, actuals
+
+
+class CountFromCinemarksListingTest(unittest.TestCase):
+    def test_the_listing_recovers_the_count(self):
+        listing = _listing()
+        table, actuals = _table_for(listing)
+        found = CP.listing_count("Film A", WEEKEND, "tue", listing, table, actuals)
+        self.assertAlmostEqual(found["count"], 3600.0, delta=40)          # all 300 theatres, 30 showings each
+        half = CP.listing_count("Film A", WEEKEND, "tue", _listing(150, 4500), table, actuals)
+        self.assertAlmostEqual(half["count"], 1800.0, delta=40)
+
+    def test_it_stands_in_for_the_missing_count_and_says_so(self):
+        listing = _listing()
+        table, actuals = _table_for(listing)
+        est = CP.estimate("Film A", WEEKEND, "tue", table, actuals, listing=listing)
+        self.assertEqual((est["theatre_count"], est["national_theatres"] // 100), ("listing", 36))
+        with_count = [dict(r, national_theatres="3600") if r["movie"] == "Film A" else r for r in table]
+        known = CP.estimate("Film A", WEEKEND, "tue", with_count, actuals, listing=listing)
+        self.assertEqual(known["theatre_count"], "known")                   # a published count always wins
+        self.assertAlmostEqual(est["mid_m"], known["mid_m"], delta=0.05 * known["mid_m"])
+        self.assertGreaterEqual(est["sigma"], known["sigma"])               # the count's own error is in the band
+
+    def test_the_footprint_rule_remains_for_a_film_cinemark_does_not_list(self):
+        listing = [r for r in _listing() if r["movie"] != "Film A"]
+        table, actuals = _table_for(listing)
+        self.assertEqual(CP.estimate("Film A", WEEKEND, "tue", table, actuals, listing=listing)["theatre_count"], "imputed")
+        few = _listing()[-6:]
+        self.assertEqual(CP.estimate("Film A", WEEKEND, "tue", table, actuals, listing=few)["theatre_count"], "imputed")
+
+    def test_only_earlier_weekends_train_it(self):
+        listing = _listing()
+        table, actuals = _table_for(listing)
+        later = [dict(r, weekend_of="2027-01-08") for r in listing if "_national" in r]
+        self.assertIsNone(CP.listing_count("Film A", WEEKEND, "tue", later + listing[-1:], table, actuals))
+
+    def test_features_count_what_was_listed_by_the_cutoff(self):
+        tmp = tempfile.mkdtemp()
+        fields = ["weekend_of", "theatre_name", "movie_title", "sdate", "show_date", "href", "seen_at"]
+        rows = [("T1", "Film A", "2026-12-04 19:00", "2026-12-04", "2026-11-30T12:00:00+00:00"),
+                ("T1", "Film A", "2026-12-05 19:00", "2026-12-05", "2026-11-30T12:00:00+00:00"),
+                ("T2", "Film A", "2026-12-04 19:00", "2026-12-04", "2026-12-01T12:00:00+00:00"),
+                ("T2", "Film A", "2026-12-03 19:00", "2026-12-03", "2026-11-30T12:00:00+00:00"),      # Thursday: not counted
+                ("T1", "Film B", "2026-12-04 19:00", "2026-12-04", "2026-11-30T12:00:00+00:00"),
+                ("T3", "Film B", "2026-12-04 19:00", "2026-12-04", "2026-12-03T12:00:00+00:00")]      # after Tuesday
+        with open(os.path.join(tmp, CP.LISTING_LINKS[0] + ".csv"), "w", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=fields)
+            writer.writeheader()
+            for i, (theatre, movie, start, date, seen) in enumerate(rows):
+                writer.writerow({"weekend_of": WEEKEND, "theatre_name": theatre, "movie_title": movie, "sdate": start,
+                                 "show_date": date, "href": f"h{i}", "seen_at": seen})
+        feats = CP.listing_features(WEEKEND, ["mon", "tue"], data_dir=tmp)
+        self.assertEqual(feats[("filma", "mon")], {"movie": "Film A", "theatres": 1, "showings": 2, "max_theatres": 1})
+        self.assertEqual(feats[("filma", "tue")], {"movie": "Film A", "theatres": 2, "showings": 3, "max_theatres": 2})
+        self.assertEqual(feats[("filmb", "tue")]["theatres"], 1)
+        table = os.path.join(tmp, "listing.csv")
+        now = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
+        self.assertEqual(CP.update_listing(WEEKEND, now=now, path=table, data_dir=tmp), 4)
+        self.assertEqual(CP.update_listing(WEEKEND, now=now, path=table, data_dir=tmp), 0)       # written once
+
+    def test_the_table_on_main_gives_this_weeks_wide_opener_a_sane_count(self):
+        est = CP.estimate("Violent Night 2", WEEKEND, "tue", CP.load_table(), CP.load_actuals(), assume_no_count=True)
+        self.assertEqual(est["theatre_count"], "listing")
+        self.assertTrue(2500 < est["national_theatres"] < 4200)
+
+    def test_the_table_is_committed_with_the_forecast(self):
+        staged = open(os.path.join(ROOT, "scripts", "stage_finalize_outputs.py")).read()
+        self.assertEqual(staged.count("data/chain-listing-features.csv"), 2)
 
 
 class TheCountArrivesTest(unittest.TestCase):
