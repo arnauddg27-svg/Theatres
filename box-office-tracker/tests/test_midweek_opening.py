@@ -367,7 +367,10 @@ class ConsumersTest(unittest.TestCase):
                     w = csv.DictWriter(f, fieldnames=fields)
                     w.writeheader()
                     w.writerow({**base, "market_window_compatible": flag})
-                return T.place_bets(pred, odds, trades={}, ratios=ratios)[1]
+                # Only this test's own log decides the window: the real
+                # calibration file now records Hexed as a pre-Friday opening.
+                off_window = T.off_window_films(pred, os.path.join(tmp, "no-calibration.json"))
+                return T.place_bets(pred, odds, trades={}, ratios=ratios, off_window=off_window)[1]
 
             self.assertTrue(bets("1"))
             self.assertEqual([], bets("0"))

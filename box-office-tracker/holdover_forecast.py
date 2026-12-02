@@ -101,9 +101,10 @@ def _thanksgiving_friday(year):
     return [d for d in november if d.weekday() == 3][3] + timedelta(days=1)
 
 
-def holiday_shape(shape, base_weekend, weekend, holiday):
-    """`shape` with the Thanksgiving multipliers when this weekend or the base
-    weekend is Thanksgiving's, plus a label; (shape, "") otherwise. The
+def holiday_shape(shape, base_weekend, weekend, holiday, pair=None):
+    """`shape` with the holiday multipliers when this weekend or the base
+    weekend is Thanksgiving's, or has Christmas Day or New Year's Day as its
+    Friday, plus a label; (shape, "") otherwise. The
     ordinary shape assumes both weekends share a weekday pattern: leave-one-
     film-out on 2021-25, with Friday known, it missed a Thanksgiving weekend
     by 43% (7% with the multipliers) and the weekend after by 28% (10%)."""
@@ -115,13 +116,36 @@ def holiday_shape(shape, base_weekend, weekend, holiday):
     role = ("target" if target == _thanksgiving_friday(target.year)
             else "base" if base == _thanksgiving_friday(base.year) else None)
     fitted = ((holiday or {}).get("thanksgiving") or {}).get(role) if role else None
+    label = f"thanksgiving-{role}"
+    if not fitted:
+        # Christmas Day or New Year's Day on the Friday of either weekend
+        # (scripts/holdover_backtest.py calendar_fit; 2026-27 is such a year).
+        label = calendar_key(base, target)
+        fitted = ((holiday or {}).get("calendar") or {}).get(label) if label else None
+        # This pair's own multipliers where the history had the films for it
+        # (`pair`: "1-2", "2-3", ... as in the shape file).
+        fitted = ((fitted or {}).get("by_pair") or {}).get(pair) or fitted
     if not fitted:
         return shape, ""
     adjusted = dict(shape)
     for key in ("u_saturday", "u_sunday", "v_sunday", "drop"):
         if key in adjusted and fitted.get(key):
             adjusted[key] = adjusted[key] * fitted[key]
-    return adjusted, f"thanksgiving-{role}"
+    if fitted.get("prior_band_q10_q90") and isinstance(adjusted.get("band_q10_q90"), dict):
+        # The pre-weekend call's band comes from the same holiday films: the
+        # ordinary band is far too tight for it (The Force Awakens held at
+        # 0.61 of what the other December 18 openings imply).
+        adjusted["band_q10_q90"] = dict(adjusted["band_q10_q90"], prior=list(fitted["prior_band_q10_q90"]))
+    return adjusted, label
+
+
+def calendar_key(base_friday, target_friday):
+    """'ordinary>christmas-fri', 'christmas-fri>newyear-fri', ... or ''
+    (the same keys as scripts/holdover_backtest.py)."""
+    def kind(friday):
+        return {(12, 25): "christmas-fri", (1, 1): "newyear-fri"}.get((friday.month, friday.day), "")
+    kinds = kind(base_friday), kind(target_friday)
+    return f"{kinds[0] or 'ordinary'}>{kinds[1] or 'ordinary'}" if any(kinds) else ""
 
 
 def reported_days(weekend_of, movie, path=DAILY_CSV):
@@ -327,7 +351,8 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
     # The census is read against the BASE weekend (the one whose days it
     # scales): a weekend-3 film with a weekend-2 base needs a weekend-2 census.
     base_weekend = opening if base_label == "opening" else prev
-    shape, holiday_label = holiday_shape(shape, base_weekend, weekend, load_holiday())
+    pair = f"1-{n}" if base_label == "opening" else f"{n - 1}-{n}"
+    shape, holiday_label = holiday_shape(shape, base_weekend, weekend, load_holiday(), pair=pair)
     if holiday_label:
         base_label = f"{base_label} ({holiday_label} day shape)"
     ratios = {}

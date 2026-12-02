@@ -22,6 +22,7 @@ Polymarket resolves on). The fitted medians go to data/holdover-day-shape.json.
 import argparse
 import csv
 import json
+import math
 import os
 import statistics
 import sys
@@ -33,6 +34,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 COMPS_CSV = os.path.join(DATA_DIR, "historical-comps.csv")
+# Openings around a Christmas that fell on a Friday (1998, 2009, 2015): the
+# comps file starts in 2021 and has no such year. Used for the Christmas and
+# New Year multipliers only, never for the ordinary shapes.
+HOLIDAY_COMPS_CSV = os.path.join(DATA_DIR, "holiday-comps.csv")
 OUT_JSON = os.path.join(DATA_DIR, "holdover-day-shape.json")
 DAYS = ("Friday", "Saturday", "Sunday")
 OPENING_MATCH_TOL = 0.15     # table opening vs the comps file opening
@@ -69,13 +74,13 @@ def film_weekends(daily, opening_m=None):
     return out
 
 
-def fetch_all(cache_path=None, log=print):
+def fetch_all(cache_path=None, log=print, comps_csv=None):
     import import_thenumbers_daily as N
     cache = {}
     if cache_path and os.path.exists(cache_path):
         with open(cache_path) as f:
             cache = json.load(f)
-    with open(COMPS_CSV, newline="") as f:
+    with open(comps_csv or COMPS_CSV, newline="") as f:
         comps = list(csv.DictReader(f))
     for r in comps:
         key = f"{r['movie']}|{r['release_year']}"
@@ -187,10 +192,72 @@ def _pair_rows(films):
             r = {d: k[d] / o[d] for d in DAYS}
             rows.append({"movie": f["movie"], "pair": f"{b}-{n}", "o": o, "k": k,
                          "role": holiday_role(fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))),
+                         "calendar": calendar_key(fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))),
                          "u_saturday": r["Saturday"] / r["Friday"], "u_sunday": r["Sunday"] / r["Friday"],
                          "v_sunday": r["Sunday"] / r["Saturday"],
                          "drop": _total(k) / (_total(o) + o.get("previews", 0))})
     return rows
+
+
+def _ordinary_medians(rows):
+    ordinary = {}
+    for pair in ("1-2", "1-3", "2-3"):
+        sel = [r for r in rows if r["pair"] == pair and not r["role"] and not r["calendar"]]
+        if sel:
+            ordinary[pair] = {key: statistics.median(r[key] for r in sel) for key in HOLIDAY_KEYS}
+    return ordinary
+
+
+def _multiplier_fit(sel, ordinary, criterion="pct"):
+    """Multipliers on the ordinary pair shape for one group of film-pairs, with
+    their leave-one-film-out backtest; None under HOLIDAY_MIN_FILMS films.
+
+    criterion: how the drop multiplier is judged against the ordinary drop.
+    "pct" is the mean |% error| (the Thanksgiving fit); "log" the mean
+    |log error|, which counts a call at half the truth like one at double it.
+    The Christmas fits use "log": a film that held flat is missed by at most
+    100% from below, and one collapse (In the Heart of the Sea, x0.35) missed
+    from above by 390% outweighed thirteen films that all held."""
+    sel = [r for r in sel if r["pair"] in ordinary]
+    if len({r["movie"] for r in sel}) < HOLIDAY_MIN_FILMS:
+        return None
+
+    def multipliers(exclude=None):
+        use = [r for r in sel if r["movie"] != exclude]
+        return {key: statistics.median(r[key] / ordinary[r["pair"]][key] for r in use) for key in HOLIDAY_KEYS}
+
+    stages = ("fri_known", "fri_sat_known", "prior")
+    ratios = {name: {stage: [] for stage in stages} for name in ("ordinary", "holiday")}      # estimate / truth
+    for r in sel:
+        o, k, base = r["o"], r["k"], ordinary[r["pair"]]
+        m = multipliers(r["movie"])
+        total = _total(k)
+        for name, shape in (("ordinary", base), ("holiday", {key: base[key] * m[key] for key in HOLIDAY_KEYS})):
+            rf, rs = k["Friday"] / o["Friday"], k["Saturday"] / o["Saturday"]
+            ratios[name]["fri_known"].append((k["Friday"] + o["Saturday"] * rf * shape["u_saturday"]
+                                              + o["Sunday"] * rf * shape["u_sunday"]) / total)
+            ratios[name]["fri_sat_known"].append((k["Friday"] + k["Saturday"]
+                                                  + o["Sunday"] * rs * shape["v_sunday"]) / total)
+            ratios[name]["prior"].append((_total(o) + o.get("previews", 0)) * shape["drop"] / total)
+    fitted = multipliers()
+    mean = {name: {stage: round(100 * statistics.mean(abs(x - 1) for x in v), 2) for stage, v in by_stage.items()}
+            for name, by_stage in ratios.items()}
+    log_mean = {name: round(statistics.mean(abs(math.log(x)) for x in by_stage["prior"]), 4)
+                for name, by_stage in ratios.items()}
+    # A multiplier is kept only where it beat the ordinary shape out of sample.
+    kept = (log_mean["holiday"] < log_mean["ordinary"]) if criterion == "log" \
+        else (mean["holiday"]["prior"] < mean["ordinary"]["prior"])
+    if not kept:
+        fitted["drop"] = 1.0
+    out = dict({key: round(fitted[key], 4) for key in HOLIDAY_KEYS},
+               n_pairs=len(sel), n_films=len({r["movie"] for r in sel}), backtest_mean_abs_pct=mean)
+    if criterion == "log":
+        used = ratios["holiday" if kept else "ordinary"]["prior"]
+        out["prior_mean_abs_log"] = log_mean
+        # truth / estimate, leave one film out: the band of the pre-weekend call.
+        out["prior_band_q10_q90"] = [round(_quantile([1 / x for x in used], 0.1), 4),
+                                     round(_quantile([1 / x for x in used], 0.9), 4)]
+    return out
 
 
 def holiday_fit(films):
@@ -200,42 +267,58 @@ def holiday_fit(films):
     be pooled (13 and 7 film-pairs is all the history holds). The backtest
     leaves each film out of the multiplier it is scored with."""
     rows = _pair_rows(films)
-    ordinary = {}
-    for pair in ("1-2", "1-3", "2-3"):
-        sel = [r for r in rows if r["pair"] == pair and not r["role"]]
-        if sel:
-            ordinary[pair] = {key: statistics.median(r[key] for r in sel) for key in HOLIDAY_KEYS}
+    ordinary = _ordinary_medians(rows)
     out = {}
     for role in ("target", "base"):
-        sel = [r for r in rows if r["role"] == role and r["pair"] in ordinary]
-        if len({r["movie"] for r in sel}) < HOLIDAY_MIN_FILMS:
+        fitted = _multiplier_fit([r for r in rows if r["role"] == role], ordinary)
+        if fitted:
+            out[role] = fitted
+    return out
+
+
+# ─── Christmas and New Year ─────────────────────────────────────────────────
+# A weekend whose Friday is Christmas Day or New Year's Day (2026-27, as in
+# 2015-16, 2009-10 and 1998-99). The second weekend of a film that opened on
+# December 18 holds far above the ordinary drop (Avatar 2009: -2%; The Force
+# Awakens: -40% from a record opening), its Friday is a holiday and its
+# Saturday and Sunday are not the step up from Friday that they usually are;
+# the weekends after give some of it back. One set of multipliers per
+# (base weekend, target weekend) kind, on the same ordinary pair shapes.
+def calendar_kind(friday):
+    """'christmas-fri' / 'newyear-fri' when that Friday is the holiday, else ''."""
+    if (friday.month, friday.day) == (12, 25):
+        return "christmas-fri"
+    if (friday.month, friday.day) == (1, 1):
+        return "newyear-fri"
+    return ""
+
+
+def calendar_key(base_friday, target_friday):
+    """'ordinary>christmas-fri', 'christmas-fri>newyear-fri', ... or '' when
+    neither weekend is one of these holidays."""
+    base, target = calendar_kind(base_friday), calendar_kind(target_friday)
+    return f"{base or 'ordinary'}>{target or 'ordinary'}" if base or target else ""
+
+
+def calendar_fit(films, extras):
+    """{calendar key: multipliers + backtest} over `films` (the comps) and
+    `extras` (data/holiday-comps.csv); the ordinary shapes come from the
+    comps alone."""
+    ordinary = _ordinary_medians(_pair_rows(films))
+    rows = _pair_rows(list(films) + list(extras))
+    out = {}
+    for key in sorted({r["calendar"] for r in rows if r["calendar"]}):
+        sel = [r for r in rows if r["calendar"] == key and not r["role"]]
+        fitted = _multiplier_fit(sel, ordinary, criterion="log")
+        if not fitted:
             continue
-
-        def multipliers(exclude=None):
-            use = [r for r in sel if r["movie"] != exclude]
-            return {key: statistics.median(r[key] / ordinary[r["pair"]][key] for r in use) for key in HOLIDAY_KEYS}
-
-        errs = {"ordinary": {"fri_known": [], "fri_sat_known": [], "prior": []},
-                "holiday": {"fri_known": [], "fri_sat_known": [], "prior": []}}
-        for r in sel:
-            o, k, base = r["o"], r["k"], ordinary[r["pair"]]
-            m = multipliers(r["movie"])
-            total = _total(k)
-            for name, shape in (("ordinary", base), ("holiday", {key: base[key] * m[key] for key in HOLIDAY_KEYS})):
-                rf, rs = k["Friday"] / o["Friday"], k["Saturday"] / o["Saturday"]
-                errs[name]["fri_known"].append(abs((k["Friday"] + o["Saturday"] * rf * shape["u_saturday"]
-                                                    + o["Sunday"] * rf * shape["u_sunday"]) / total - 1))
-                errs[name]["fri_sat_known"].append(abs((k["Friday"] + k["Saturday"]
-                                                        + o["Sunday"] * rs * shape["v_sunday"]) / total - 1))
-                errs[name]["prior"].append(abs((_total(o) + o.get("previews", 0)) * shape["drop"] / total - 1))
-        fitted = multipliers()
-        mean = {name: {stage: round(100 * statistics.mean(v), 2) for stage, v in stages.items()}
-                for name, stages in errs.items()}
-        # A multiplier is kept only where it beat the ordinary shape out of sample.
-        if mean["holiday"]["prior"] >= mean["ordinary"]["prior"]:
-            fitted["drop"] = 1.0
-        out[role] = dict({key: round(fitted[key], 4) for key in HOLIDAY_KEYS},
-                         n_pairs=len(sel), n_films=len({r["movie"] for r in sel}), backtest_mean_abs_pct=mean)
+        # The second weekend of a December 18 opening holds at about twice the
+        # ordinary drop, a third weekend at 1.3 to 1.9 times: where a pair has
+        # the films, it gets its own multipliers.
+        by_pair = {pair: _multiplier_fit([r for r in sel if r["pair"] == pair], ordinary, criterion="log")
+                   for pair in sorted({r["pair"] for r in sel})}
+        fitted["by_pair"] = {pair: got for pair, got in by_pair.items() if got}
+        out[key] = fitted
     return out
 
 
@@ -286,11 +369,28 @@ def main(argv=None):
     ap.add_argument("--cache", help="JSON cache of fetched daily tables")
     ap.add_argument("--write", action="store_true", help=f"write {os.path.relpath(OUT_JSON)}")
     ap.add_argument("--write-holiday", action="store_true",
-                    help="add or refresh only the Thanksgiving multipliers in the file, leaving the fitted shapes")
+                    help="add or refresh only the holiday multipliers in the file, leaving the fitted shapes")
     args = ap.parse_args(argv)
     films = fetch_all(args.cache)
     print(f"holdover backtest: {len(films)} films with a matched opening weekend")
     holiday = {"thanksgiving": holiday_fit(films)}
+    extras = fetch_all(args.cache, comps_csv=HOLIDAY_COMPS_CSV) if os.path.exists(HOLIDAY_COMPS_CSV) else []
+    holiday["calendar"] = calendar_fit(films, extras)
+    print(f"\nChristmas / New Year on a Friday: {len(extras)} extra films from {os.path.relpath(HOLIDAY_COMPS_CSV)}")
+    for key, fitted in holiday["calendar"].items():
+        bt = fitted["backtest_mean_abs_pct"]
+        print(f"  {key}: {fitted['n_films']} films, {fitted['n_pairs']} pairs — u_sat {fitted['u_saturday']:.3f}, "
+              f"u_sun {fitted['u_sunday']:.3f}, v_sun {fitted['v_sunday']:.3f}, drop {fitted['drop']:.3f}")
+        for stage in ("fri_known", "fri_sat_known", "prior"):
+            print(f"    {stage:16s} ordinary shape {bt['ordinary'][stage]:5.1f}%   with multipliers {bt['holiday'][stage]:5.1f}%")
+        print(f"    prior, mean |log error|: ordinary {fitted['prior_mean_abs_log']['ordinary']:.3f}, "
+              f"with multipliers {fitted['prior_mean_abs_log']['holiday']:.3f}; band {fitted['prior_band_q10_q90']}")
+        for pair, got in fitted["by_pair"].items():
+            b = got["backtest_mean_abs_pct"]
+            print(f"    pair {pair} alone ({got['n_films']} films): u_sat {got['u_saturday']:.3f}, u_sun {got['u_sunday']:.3f}, "
+                  f"v_sun {got['v_sunday']:.3f}, drop {got['drop']:.3f} — Friday known {b['holiday']['fri_known']:.1f}%, "
+                  f"Fri+Sat known {b['holiday']['fri_sat_known']:.1f}%, prior |log| {got['prior_mean_abs_log']['holiday']:.3f} "
+                  f"(ordinary {got['prior_mean_abs_log']['ordinary']:.3f}), band {got['prior_band_q10_q90']}")
     for role, fitted in holiday["thanksgiving"].items():
         bt = fitted["backtest_mean_abs_pct"]
         print(f"\nThanksgiving is the {role} weekend: {fitted['n_films']} films, {fitted['n_pairs']} pairs — multipliers "
