@@ -7779,7 +7779,7 @@
         "Sunday": 0.965
       },
       "coverage_ratio": 0.966,
-      "actuals_verified_at": "2026-11-27",
+      "actuals_verified_at": "2026-12-02",
       "actuals_revision": {
         "as_of_date": "2026-11-27",
         "previous": {
@@ -8118,7 +8118,8 @@
         "Saturday": 0.993,
         "Sunday": 0.993
       },
-      "coverage_ratio": 0.993
+      "coverage_ratio": 0.993,
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Wicker",
@@ -8292,7 +8293,8 @@
         "Saturday",
         "Sunday",
         "Thursday"
-      ]
+      ],
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Ramayana: Rise of A Legend",
@@ -8453,7 +8455,7 @@
         "Sunday",
         "Thursday"
       ],
-      "actuals_verified_at": "2026-11-27",
+      "actuals_verified_at": "2026-12-02",
       "actuals_revision": {
         "as_of_date": "2026-11-27",
         "previous": {
@@ -8785,7 +8787,8 @@
         "Saturday": 0.988,
         "Sunday": 0.991
       },
-      "coverage_ratio": 0.99
+      "coverage_ratio": 0.99,
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "The Cat in the Hat",
@@ -8953,7 +8956,8 @@
         "Saturday": 0.988,
         "Sunday": 0.991
       },
-      "coverage_ratio": 0.988
+      "coverage_ratio": 0.988,
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Drummer Boy",
@@ -9121,7 +9125,8 @@
         "Saturday": 0.918,
         "Sunday": 0.922
       },
-      "coverage_ratio": 0.909
+      "coverage_ratio": 0.909,
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Wild Horse Nine",
@@ -9259,7 +9264,8 @@
         "platforms": [
           "wikipedia"
         ]
-      }
+      },
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Jimmy",
@@ -9421,7 +9427,8 @@
       "calibration_excluded_days": [
         "Friday",
         "Thursday"
-      ]
+      ],
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "How to Rob a Bank",
@@ -9601,7 +9608,8 @@
         "Saturday": 0.944,
         "Sunday": 0.946
       },
-      "coverage_ratio": 0.945
+      "coverage_ratio": 0.945,
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Ebenezer",
@@ -9781,7 +9789,8 @@
         "Saturday": 0.993,
         "Sunday": 0.995
       },
-      "coverage_ratio": 0.994
+      "coverage_ratio": 0.994,
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "Ghost Soldier",
@@ -9965,7 +9974,7 @@
         "Sunday": 0.915
       },
       "coverage_ratio": 0.915,
-      "actuals_verified_at": "2026-11-27",
+      "actuals_verified_at": "2026-12-02",
       "actuals_revision": {
         "as_of_date": "2026-11-27",
         "previous": {
@@ -10309,7 +10318,8 @@
         ]
       },
       "data_outage": true,
-      "data_outage_reason": "AMC seat rows cover under 10% of the film's theatres Friday-Sunday (flagged by the 2026-11-28 audit)"
+      "data_outage_reason": "AMC seat rows cover under 10% of the film's theatres Friday-Sunday (flagged by the 2026-11-28 audit)",
+      "actuals_verified_at": "2026-12-02"
     },
     {
       "movie": "I Play Rocky",
@@ -10318,15 +10328,15 @@
       "predicted_mid": 9.39,
       "predicted_low": 9.12,
       "predicted_high": 9.89,
-      "actual_total": 9.35,
+      "actual_total": 9.345204,
       "daily_actuals": {
-        "Thursday": 0.02,
-        "Friday": 3.8,
-        "Saturday": 3.27,
-        "Sunday": 2.26
+        "Thursday": 0.023637,
+        "Friday": 3.800292,
+        "Saturday": 3.265448,
+        "Sunday": 2.255827
       },
       "daily_predictions": {},
-      "error_pct": 0.5,
+      "error_pct": 0.48,
       "n_theatres": 0,
       "n_days": 0,
       "live_headline": {
@@ -10426,15 +10436,141 @@
         }
       },
       "live_error_pct": 0.5,
-      "actual_source": "The Numbers auto-calibrate",
-      "actual_status": "final",
+      "actual_source": "https://www.the-numbers.com/movie/I-Play-Rocky-(2026)",
+      "actual_status": "reported",
       "daily_actuals_source": "https://www.the-numbers.com/movie/I-Play-Rocky-(2026)",
-      "non_preview_thursday": true,
-      "exclude_from_calibration": true,
-      "calibration_exclusion_reason": "Regular Thursday for a non-Friday opener; not preview revenue.",
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
-      "replay_unavailable": true
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-02",
+      "actuals_revision": {
+        "as_of_date": "2026-12-02",
+        "previous": {
+          "movie": "I Play Rocky",
+          "weekend_of": "2026-11-20",
+          "date": "2026-11-28",
+          "predicted_mid": 9.39,
+          "predicted_low": 9.12,
+          "predicted_high": 9.89,
+          "actual_total": 9.35,
+          "daily_actuals": {
+            "Thursday": 0.02,
+            "Friday": 3.8,
+            "Saturday": 3.27,
+            "Sunday": 2.26
+          },
+          "daily_predictions": {},
+          "error_pct": 0.5,
+          "n_theatres": 0,
+          "n_days": 0,
+          "live_headline": {
+            "mid_m": 9.39,
+            "low_m": 9.12,
+            "high_m": 9.89,
+            "logged_at": "2026-11-23T10:47:53Z",
+            "source": "sunday-ratio",
+            "seat_days": "Friday+Saturday",
+            "rows": 30,
+            "checkpoints": {
+              "tuesday_noon_et": {
+                "mid_m": 5.1,
+                "logged_at": "2026-11-17T16:11:09Z",
+                "cutoff": "2026-11-17T17:00:00Z",
+                "source": "presale-only",
+                "model_version": "seat-regression-v31-evidence-integrity",
+                "forecast_stage": "presales",
+                "model_gross_window": "Thursday-Sunday",
+                "market_window_compatible": "1",
+                "baseline_mid_m": 5.1,
+                "low_m": 1.49,
+                "high_m": 13.44,
+                "error_pct": -45.43,
+                "baseline_error_pct": -45.43,
+                "absolute_error_improvement_pp": 0.0,
+                "in_range": true
+              },
+              "thursday_noon_et": {
+                "mid_m": 6.41,
+                "logged_at": "2026-11-19T08:14:21Z",
+                "cutoff": "2026-11-19T17:00:00Z",
+                "source": "presale-only",
+                "model_version": "seat-regression-v31-evidence-integrity",
+                "forecast_stage": "presales",
+                "model_gross_window": "Thursday-Sunday",
+                "market_window_compatible": "1",
+                "baseline_mid_m": 6.41,
+                "low_m": 1.87,
+                "high_m": 16.89,
+                "error_pct": -31.41,
+                "baseline_error_pct": -31.41,
+                "absolute_error_improvement_pp": 0.0,
+                "in_range": true
+              },
+              "friday_noon_et": {
+                "mid_m": 6.76,
+                "logged_at": "2026-11-20T16:41:01Z",
+                "cutoff": "2026-11-20T17:00:00Z",
+                "source": "presale-only",
+                "model_version": "seat-regression-v31-evidence-integrity",
+                "forecast_stage": "presales",
+                "model_gross_window": "Thursday-Sunday",
+                "market_window_compatible": "1",
+                "baseline_mid_m": 6.76,
+                "low_m": 1.97,
+                "high_m": 17.82,
+                "error_pct": -27.66,
+                "baseline_error_pct": -27.66,
+                "absolute_error_improvement_pp": 0.0,
+                "in_range": true
+              },
+              "saturday_noon_et": {
+                "mid_m": 16.64,
+                "logged_at": "2026-11-21T16:56:42Z",
+                "cutoff": "2026-11-21T17:00:00Z",
+                "source": "seat-snapshot-regression",
+                "model_version": "seat-regression-v31-evidence-integrity",
+                "forecast_stage": "after-friday",
+                "model_gross_window": "Thursday-Sunday",
+                "market_window_compatible": "1",
+                "baseline_mid_m": 16.64,
+                "low_m": 6.42,
+                "high_m": 43.13,
+                "error_pct": 78.06,
+                "baseline_error_pct": 78.06,
+                "absolute_error_improvement_pp": 0.0,
+                "in_range": true
+              },
+              "sunday_noon_et": {
+                "mid_m": 9.39,
+                "logged_at": "2026-11-22T16:57:40Z",
+                "cutoff": "2026-11-22T17:00:00Z",
+                "source": "sunday-ratio",
+                "model_version": "seat-regression-v31-evidence-integrity",
+                "forecast_stage": "after-saturday",
+                "model_gross_window": "Thursday-Sunday",
+                "market_window_compatible": "1",
+                "baseline_mid_m": 14.3,
+                "low_m": 9.12,
+                "high_m": 9.89,
+                "error_pct": 0.48,
+                "baseline_error_pct": 53.02,
+                "absolute_error_improvement_pp": 52.54,
+                "in_range": true
+              }
+            }
+          },
+          "live_error_pct": 0.5,
+          "actual_source": "The Numbers auto-calibrate",
+          "actual_status": "final",
+          "daily_actuals_source": "https://www.the-numbers.com/movie/I-Play-Rocky-(2026)",
+          "non_preview_thursday": true,
+          "exclude_from_calibration": true,
+          "calibration_exclusion_reason": "Regular Thursday for a non-Friday opener; not preview revenue.",
+          "data_outage": true,
+          "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+          "replay_unavailable": true
+        }
+      }
     }
   ],
   "calibration_factors": {
@@ -10445,35 +10581,13 @@
       "core,expansion": 425
     },
     "day_weights": {
-      "Thursday": 0.1334276138249435,
-      "Friday": 0.28512083422300677,
-      "Saturday": 0.3340363079669582,
-      "Sunday": 0.24741524398509152
+      "Thursday": 0.13250218547035306,
+      "Friday": 0.28500798786529297,
+      "Saturday": 0.33470808795694085,
+      "Sunday": 0.2477817387074131
     },
     "format_scale_factors": {},
     "historical_accuracy": [
-      {
-        "movie": "Verity",
-        "weekend_of": "2026-10-02",
-        "abs_error_pct": 1.2,
-        "n_theatres": 426,
-        "n_days": 4,
-        "coverage_ratio": 0.996,
-        "daily_coverage_ratios": {
-          "Thursday": 0.988,
-          "Friday": 1.0,
-          "Saturday": 0.998,
-          "Sunday": 1.0
-        },
-        "daily_errors": {
-          "Thursday": 23.3,
-          "Friday": 6.4,
-          "Saturday": 5.3,
-          "Sunday": 11.1
-        },
-        "model_cohort_key": "core,expansion",
-        "reference_amc_theatres": 425
-      },
       {
         "movie": "Other Mommy",
         "weekend_of": "2026-10-09",
@@ -10847,39 +10961,39 @@
         "reference_amc_theatres": 425
       }
     ],
-    "last_updated": "2026-11-27",
+    "last_updated": "2026-12-02",
     "last_snapshot_calibration_backfill": "2026-05-15",
     "snapshot_calibration_support": {
       "days": {
         "Thursday": {
-          "n": 13,
-          "support": 10.544
+          "n": 14,
+          "support": 12.26
         },
         "Friday": {
-          "n": 14,
-          "support": 9.587
+          "n": 15,
+          "support": 11.31
         },
         "Saturday": {
-          "n": 18,
-          "support": 12.273
+          "n": 19,
+          "support": 13.993
         },
         "Sunday": {
-          "n": 18,
-          "support": 15.259
+          "n": 20,
+          "support": 17.936
         }
       },
       "leads": {
         "same_day": {
-          "n": 59,
-          "support": 46.417
+          "n": 65,
+          "support": 53.032
         },
         "next_day": {
-          "n": 2,
-          "support": 0.779
+          "n": 3,
+          "support": 2.467
         },
         "multi_day": {
-          "n": 2,
-          "support": 0.467
+          "n": 0,
+          "support": 0.0
         },
         "long_lead": {
           "n": 0,
@@ -10891,10 +11005,10 @@
       "version": 1,
       "active_tier": "regression",
       "day_shares": {
-        "Thursday": 0.1334276138249435,
-        "Friday": 0.28512083422300677,
-        "Saturday": 0.3340363079669582,
-        "Sunday": 0.24741524398509152
+        "Thursday": 0.13250218547035306,
+        "Friday": 0.28500798786529297,
+        "Saturday": 0.33470808795694085,
+        "Sunday": 0.2477817387074131
       },
       "trained_on": [
         "Michael",
@@ -10994,13 +11108,13 @@
           "lead_long_lead"
         ],
         "coef": [
-          0.4552786941716087,
-          0.7671131079749509,
-          -0.07062405545517184,
-          0.28250772811294067,
-          0.13315317363947723,
-          0.03232781997465349,
-          0.237988588723719,
+          0.4704719677266005,
+          0.7504551156015676,
+          -0.09510760153415834,
+          0.27357227522879934,
+          0.14136360112586785,
+          -0.015346405830302487,
+          0.0,
           0.0
         ],
         "prior": [
@@ -11014,16 +11128,16 @@
           0.0
         ],
         "lambda": 3.0,
-        "daily_resid_sd": 0.4882182095214185
+        "daily_resid_sd": 0.4795409797660055
       },
       "weekend": {
-        "log_half_width": 0.5068,
+        "log_half_width": 0.5077,
         "resid_mean": 0.0284701075950462,
         "df": 44,
         "loo_hit_rate": 0.9333,
         "loo_hit_rate_basis": "calibration-set coverage; validate on later weekends",
-        "loo_mae_pct": 20.17,
-        "loo_median_ae_pct": 14.15,
+        "loo_mae_pct": 20.45,
+        "loo_median_ae_pct": 13.9,
         "n_movies": 45
       },
       "loo_detail": [
@@ -11035,103 +11149,103 @@
         },
         {
           "movie": "The Devil Wears Prada 2",
-          "pred_m": 46.75,
+          "pred_m": 46.77,
           "actual_m": 76.75,
           "observed_share": 0.715
         },
         {
           "movie": "Mortal Kombat II",
-          "pred_m": 36.8,
+          "pred_m": 36.35,
           "actual_m": 38.5,
           "observed_share": 1.0
         },
         {
           "movie": "The Sheep Detectives",
-          "pred_m": 17.17,
+          "pred_m": 17.02,
           "actual_m": 15.09,
           "observed_share": 0.867
         },
         {
           "movie": "Obsession",
-          "pred_m": 19.12,
+          "pred_m": 19.05,
           "actual_m": 17.2,
           "observed_share": 1.0
         },
         {
           "movie": "The Mandalorian and Grogu",
-          "pred_m": 76.62,
+          "pred_m": 73.44,
           "actual_m": 81.67,
           "observed_share": 1.0
         },
         {
           "movie": "Backrooms",
-          "pred_m": 55.63,
+          "pred_m": 55.21,
           "actual_m": 81.4,
           "observed_share": 1.0
         },
         {
           "movie": "The Breadwinner",
-          "pred_m": 6.06,
+          "pred_m": 6.05,
           "actual_m": 7.35,
           "observed_share": 1.0
         },
         {
           "movie": "Scary Movie",
-          "pred_m": 45.26,
+          "pred_m": 44.85,
           "actual_m": 54.34,
           "observed_share": 1.0
         },
         {
           "movie": "Masters of the Universe",
-          "pred_m": 23.87,
+          "pred_m": 23.78,
           "actual_m": 29.44,
           "observed_share": 1.0
         },
         {
           "movie": "Disclosure Day",
-          "pred_m": 44.11,
+          "pred_m": 43.73,
           "actual_m": 44.53,
-          "observed_share": 0.582
+          "observed_share": 0.583
         },
         {
           "movie": "Toy Story 5",
-          "pred_m": 117.3,
+          "pred_m": 115.11,
           "actual_m": 159.68,
           "observed_share": 1.0
         },
         {
           "movie": "Supergirl",
-          "pred_m": 37.87,
+          "pred_m": 37.67,
           "actual_m": 37.1,
           "observed_share": 1.0
         },
         {
           "movie": "Jackass: Best and Last",
-          "pred_m": 10.5,
+          "pred_m": 10.51,
           "actual_m": 8.46,
           "observed_share": 1.0
         },
         {
           "movie": "Young Washington",
-          "pred_m": 14.94,
+          "pred_m": 14.91,
           "actual_m": 19.37,
           "observed_share": 1.0
         },
         {
           "movie": "Moana (2026)",
-          "pred_m": 36.75,
+          "pred_m": 36.29,
           "actual_m": 43.14,
           "observed_share": 1.0
         },
         {
           "movie": "Evil Dead Burn",
-          "pred_m": 22.1,
+          "pred_m": 21.99,
           "actual_m": 13.7,
           "observed_share": 1.0
         },
         {
           "movie": "The Odyssey",
-          "pred_m": 109.48,
+          "pred_m": 108.24,
           "actual_m": 123.5,
           "observed_share": 1.0
         },
@@ -11139,31 +11253,31 @@
           "movie": "One Night Only",
           "pred_m": 4.97,
           "actual_m": 5.51,
-          "observed_share": 0.869
+          "observed_share": 0.87
         },
         {
           "movie": "The End of Oak Street",
-          "pred_m": 21.32,
+          "pred_m": 21.23,
           "actual_m": 21.01,
           "observed_share": 1.0
         },
         {
           "movie": "PAW Patrol: The Dino Movie",
-          "pred_m": 16.31,
+          "pred_m": 16.27,
           "actual_m": 20.25,
           "observed_share": 1.0
         },
         {
           "movie": "Insidious: Out of the Further",
-          "pred_m": 21.97,
+          "pred_m": 21.88,
           "actual_m": 25.11,
-          "observed_share": 0.866
+          "observed_share": 0.867
         },
         {
           "movie": "Mutiny",
-          "pred_m": 6.25,
+          "pred_m": 6.28,
           "actual_m": 7.71,
-          "observed_share": 0.866
+          "observed_share": 0.867
         },
         {
           "movie": "The Dog Stars",
@@ -11173,135 +11287,135 @@
         },
         {
           "movie": "Coyote vs. Acme",
-          "pred_m": 21.85,
+          "pred_m": 21.66,
           "actual_m": 15.91,
           "observed_share": 1.0
         },
         {
           "movie": "Practical Magic 2",
-          "pred_m": 30.56,
+          "pred_m": 30.12,
           "actual_m": 30.0,
           "observed_share": 1.0
         },
         {
           "movie": "Resident Evil",
-          "pred_m": 58.42,
+          "pred_m": 57.73,
           "actual_m": 60.15,
           "observed_share": 1.0
         },
         {
           "movie": "Primetime",
-          "pred_m": 23.02,
+          "pred_m": 22.81,
           "actual_m": 18.83,
           "observed_share": 1.0
         },
         {
           "movie": "Heart of the Beast",
-          "pred_m": 10.17,
+          "pred_m": 10.15,
           "actual_m": 20.04,
           "observed_share": 1.0
         },
         {
           "movie": "Forgotten Island",
-          "pred_m": 14.43,
+          "pred_m": 14.29,
           "actual_m": 13.01,
           "observed_share": 1.0
         },
         {
           "movie": "Digger",
-          "pred_m": 10.48,
+          "pred_m": 10.49,
           "actual_m": 8.0,
           "observed_share": 1.0
         },
         {
           "movie": "Verity",
-          "pred_m": 33.17,
+          "pred_m": 32.93,
           "actual_m": 32.03,
           "observed_share": 1.0
         },
         {
           "movie": "Other Mommy",
-          "pred_m": 24.62,
+          "pred_m": 24.49,
           "actual_m": 27.81,
           "observed_share": 1.0
         },
         {
           "movie": "The Social Reckoning",
-          "pred_m": 6.91,
+          "pred_m": 6.94,
           "actual_m": 5.02,
           "observed_share": 1.0
         },
         {
           "movie": "Street Fighter",
-          "pred_m": 32.94,
+          "pred_m": 32.72,
           "actual_m": 30.78,
           "observed_share": 1.0
         },
         {
           "movie": "Whalefall",
-          "pred_m": 7.79,
+          "pred_m": 7.81,
           "actual_m": 7.84,
           "observed_share": 1.0
         },
         {
           "movie": "Sense and Sensibility",
-          "pred_m": 4.69,
+          "pred_m": 4.73,
           "actual_m": 7.2,
-          "observed_share": 0.867
+          "observed_share": 0.868
         },
         {
           "movie": "Wildwood",
-          "pred_m": 16.0,
+          "pred_m": 15.98,
           "actual_m": 12.3,
           "observed_share": 1.0
         },
         {
           "movie": "Clayface",
-          "pred_m": 24.63,
+          "pred_m": 24.51,
           "actual_m": 24.0,
           "observed_share": 1.0
         },
         {
           "movie": "Wicker",
-          "pred_m": 10.5,
+          "pred_m": 10.51,
           "actual_m": 5.75,
           "observed_share": 1.0
         },
         {
           "movie": "Godzilla Minus Zero",
-          "pred_m": 29.26,
+          "pred_m": 29.09,
           "actual_m": 30.61,
           "observed_share": 1.0
         },
         {
           "movie": "The Cat in the Hat",
-          "pred_m": 18.62,
+          "pred_m": 18.57,
           "actual_m": 20.0,
           "observed_share": 1.0
         },
         {
           "movie": "Drummer Boy",
-          "pred_m": 10.1,
+          "pred_m": 10.12,
           "actual_m": 9.42,
           "observed_share": 1.0
         },
         {
           "movie": "How to Rob a Bank",
-          "pred_m": 5.59,
+          "pred_m": 5.63,
           "actual_m": 5.19,
           "observed_share": 1.0
         },
         {
           "movie": "Ebenezer",
-          "pred_m": 16.88,
+          "pred_m": 16.79,
           "actual_m": 19.01,
           "observed_share": 1.0
         }
       ],
       "bakeoff": {
-        "identity": 20.54,
-        "global_ratio": 21.0,
-        "regression": 20.17
+        "identity": 20.56,
+        "global_ratio": 21.03,
+        "regression": 20.45
       },
       "bakeoff_winner": "regression",
       "meets_mae_target": false
