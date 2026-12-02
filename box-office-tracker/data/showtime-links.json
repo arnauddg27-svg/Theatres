@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "weekend_of": "2026-12-04",
   "collected_local_date": "2026-12-02",
-  "collected_at": "2026-12-02T21:19:37.263151+00:00",
+  "collected_at": "2026-12-02T22:17:49.462827+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -176029,7 +176029,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304893+00:00",
+          "collected_at": "2026-12-02T22:17:49.425802+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -176103,7 +176103,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.230751+00:00",
+          "collected_at": "2026-12-02T22:17:49.425913+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -176326,7 +176326,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T09:07:24.002571+00:00",
+          "collected_at": "2026-12-02T22:17:49.425885+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -176894,7 +176894,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304937+00:00",
+          "collected_at": "2026-12-02T22:17:49.425831+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -177146,7 +177146,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231092+00:00",
+          "collected_at": "2026-12-02T22:17:49.425869+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -177488,7 +177488,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T09:04:17.686988+00:00",
+          "collected_at": "2026-12-02T22:17:49.425788+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -178243,7 +178243,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.230785+00:00",
+          "collected_at": "2026-12-02T22:17:49.425978+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -178352,93 +178352,113 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:36:00.016161+00:00",
+          "collected_at": "2026-12-02T22:17:49.425853+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-04",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148589468",
+            "showtime": "12:00pm",
+            "showtime_id": "149210957",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:45pm",
-            "showtime_id": "148589469",
-            "format": "Laser at AMC"
+            "showtime": "1:45pm",
+            "showtime_id": "148589476",
+            "format": "Dolby Cinema at AMC"
+          },
+          {
+            "showtime": "4:30pm",
+            "showtime_id": "148589475",
+            "format": "Dolby Cinema at AMC"
           },
           {
             "showtime": "7:15pm",
-            "showtime_id": "148589466",
+            "showtime_id": "148589473",
             "format": "Dolby Cinema at AMC"
           },
           {
             "showtime": "10:00pm",
-            "showtime_id": "148589467",
+            "showtime_id": "148589474",
             "format": "Dolby Cinema at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:30pm",
-            "showtime_id": "148589470",
+            "showtime": "12:15pm",
+            "showtime_id": "148589487",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:40pm",
-            "showtime_id": "148589471",
+            "showtime": "3:30pm",
+            "showtime_id": "148589486",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:45pm",
-            "showtime_id": "148589472",
+            "showtime": "6:40pm",
+            "showtime_id": "148589484",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:45pm",
+            "showtime_id": "148589485",
             "format": "Laser at AMC"
           }
         ],
         "Elsinore": [
           {
-            "showtime": "1:00pm",
-            "showtime_id": "148387241",
+            "showtime": "12:45pm",
+            "showtime_id": "149210991",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "3:40pm",
-            "showtime_id": "148387242",
+            "showtime": "4:00pm",
+            "showtime_id": "149211029",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:20pm",
-            "showtime_id": "148387243",
+            "showtime": "7:15pm",
+            "showtime_id": "149211077",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:00pm",
-            "showtime_id": "148387244",
+            "showtime": "9:30pm",
+            "showtime_id": "149210988",
             "format": "Laser at AMC"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "2:15pm",
-            "showtime_id": "149210925",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "3:40pm",
-            "showtime_id": "149210912",
-            "format": "Dolby Cinema at AMC"
-          },
-          {
-            "showtime": "6:00pm",
-            "showtime_id": "149210924",
+            "showtime": "12:00pm",
+            "showtime_id": "149210926",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:40pm",
-            "showtime_id": "149210923",
+            "showtime": "2:45pm",
+            "showtime_id": "149210949",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "3:45pm",
+            "showtime_id": "149210927",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:20pm",
+            "showtime_id": "149210948",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "7:30pm",
+            "showtime_id": "149210928",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "149210947",
             "format": "Laser at AMC"
           }
         ]
@@ -178783,76 +178803,96 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231110+00:00",
+          "collected_at": "2026-12-02T22:17:49.425973+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:15pm",
-            "showtime_id": "148589336",
+            "showtime": "11:15am",
+            "showtime_id": "149226379",
             "format": "undefined"
           },
           {
-            "showtime": "5:10pm",
-            "showtime_id": "148589337",
+            "showtime": "2:00pm",
+            "showtime_id": "148589347",
+            "format": "Open Caption (On-screen Subtitles)"
+          },
+          {
+            "showtime": "4:45pm",
+            "showtime_id": "148589348",
             "format": "undefined"
           },
           {
-            "showtime": "6:10pm",
-            "showtime_id": "149226351",
+            "showtime": "6:00pm",
+            "showtime_id": "148589342",
+            "format": "Dolby Cinema at AMC"
+          },
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "149226283",
             "format": "undefined"
           },
           {
-            "showtime": "7:30pm",
-            "showtime_id": "148589335",
+            "showtime": "9:40pm",
+            "showtime_id": "149226338",
             "format": "Dolby Cinema at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "3:40pm",
-            "showtime_id": "148590013",
+            "showtime": "12:50pm",
+            "showtime_id": "149226386",
             "format": "undefined"
           },
           {
-            "showtime": "6:45pm",
-            "showtime_id": "148590014",
+            "showtime": "3:55pm",
+            "showtime_id": "148590020",
+            "format": "Open Caption (On-screen Subtitles)"
+          },
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "148590019",
+            "format": "undefined"
+          },
+          {
+            "showtime": "9:25pm",
+            "showtime_id": "149226255",
             "format": "undefined"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "1:20pm",
-            "showtime_id": "149226250",
-            "format": "undefined"
-          },
-          {
-            "showtime": "2:25pm",
-            "showtime_id": "148184621",
-            "format": "undefined"
-          },
-          {
-            "showtime": "3:45pm",
-            "showtime_id": "149226347",
+            "showtime": "11:10am",
+            "showtime_id": "149226337",
             "format": "Dolby Cinema at AMC"
           },
           {
-            "showtime": "6:00pm",
-            "showtime_id": "148184622",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "6:40pm",
-            "showtime_id": "149226350",
+            "showtime": "1:45pm",
+            "showtime_id": "149226322",
             "format": "undefined"
           },
           {
-            "showtime": "7:00pm",
-            "showtime_id": "149338316",
+            "showtime": "3:20pm",
+            "showtime_id": "149226282",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "5:20pm",
+            "showtime_id": "149226319",
+            "format": "undefined"
+          },
+          {
+            "showtime": "7:35pm",
+            "showtime_id": "149226378",
+            "format": "undefined"
+          },
+          {
+            "showtime": "9:05pm",
+            "showtime_id": "149226320",
             "format": "undefined"
           }
         ]
@@ -178906,7 +178946,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304868+00:00",
+          "collected_at": "2026-12-02T22:17:49.425796+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -179077,7 +179117,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:36:00.016139+00:00",
+          "collected_at": "2026-12-02T22:17:49.425985+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -179321,7 +179361,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:36:00.016122+00:00",
+          "collected_at": "2026-12-02T22:17:49.425966+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -179415,7 +179455,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T09:07:24.002712+00:00",
+          "collected_at": "2026-12-02T22:17:49.425957+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -179534,113 +179574,93 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-05",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "11:20am",
-            "showtime_id": "148579031",
+            "showtime": "11:30am",
+            "showtime_id": "148579033",
             "format": "XL at AMC"
           },
           {
-            "showtime": "2:15pm",
-            "showtime_id": "149336149",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "2:20pm",
-            "showtime_id": "148579030",
+            "showtime": "2:10pm",
+            "showtime_id": "148579032",
             "format": "XL at AMC"
           },
           {
             "showtime": "7:00pm",
-            "showtime_id": "148579045",
+            "showtime_id": "148579043",
             "format": "Dolby Cinema at AMC"
           },
           {
             "showtime": "9:50pm",
-            "showtime_id": "148579046",
+            "showtime_id": "148579044",
             "format": "Dolby Cinema at AMC"
           }
         ],
         "Behemoth!": [
           {
             "showtime": "12:30pm",
-            "showtime_id": "148579075",
+            "showtime_id": "148579079",
             "format": "Laser at AMC"
           },
           {
             "showtime": "3:40pm",
-            "showtime_id": "148579074",
-            "format": "Laser at AMC"
+            "showtime_id": "148579078",
+            "format": "Open Caption (On-screen Subtitles)"
           },
           {
             "showtime": "6:45pm",
-            "showtime_id": "148579072",
+            "showtime_id": "148579076",
             "format": "Laser at AMC"
           },
           {
             "showtime": "9:50pm",
-            "showtime_id": "148579073",
+            "showtime_id": "148579077",
             "format": "Laser at AMC"
           }
         ],
         "Above the Below": [
           {
-            "showtime": "7:00pm",
-            "showtime_id": "149336012",
+            "showtime": "7:25pm",
+            "showtime_id": "149336004",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:25pm",
-            "showtime_id": "149336013",
+            "showtime": "9:50pm",
+            "showtime_id": "149336005",
             "format": "Laser at AMC"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "10:30am",
-            "showtime_id": "149336105",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "11:10am",
-            "showtime_id": "149336084",
-            "format": "XL at AMC"
-          },
-          {
-            "showtime": "11:45am",
-            "showtime_id": "149336071",
+            "showtime": "11:20am",
+            "showtime_id": "149336078",
             "format": "Dolby Cinema at AMC"
           },
           {
-            "showtime": "2:05pm",
-            "showtime_id": "149336106",
+            "showtime": "12:00pm",
+            "showtime_id": "149336115",
             "format": "RealD 3D"
           },
           {
-            "showtime": "2:45pm",
-            "showtime_id": "149336085",
-            "format": "XL at AMC"
-          },
-          {
-            "showtime": "5:40pm",
-            "showtime_id": "149336107",
+            "showtime": "3:35pm",
+            "showtime_id": "149336116",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:20pm",
-            "showtime_id": "149336086",
+            "showtime": "4:30pm",
+            "showtime_id": "149336079",
             "format": "XL at AMC"
           },
           {
-            "showtime": "9:15pm",
-            "showtime_id": "149336109",
+            "showtime": "7:10pm",
+            "showtime_id": "149336112",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:55pm",
-            "showtime_id": "149336087",
+            "showtime": "8:05pm",
+            "showtime_id": "149336080",
             "format": "XL at AMC"
           }
         ]
@@ -179923,7 +179943,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231148+00:00",
+          "collected_at": "2026-12-02T22:17:49.425893+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -180020,76 +180040,111 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231136+00:00",
+          "collected_at": "2026-12-02T22:17:49.425902+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:45pm",
-            "showtime_id": "148591713",
+            "showtime": "11:40am",
+            "showtime_id": "149214182",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:30pm",
-            "showtime_id": "148591712",
+            "showtime": "2:20pm",
+            "showtime_id": "148591726",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:30pm",
-            "showtime_id": "148591709",
+            "showtime": "5:10pm",
+            "showtime_id": "148591729",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:00pm",
+            "showtime_id": "148591727",
             "format": "Dolby Cinema at AMC"
           },
           {
-            "showtime": "8:15pm",
-            "showtime_id": "148591711",
+            "showtime": "8:00pm",
+            "showtime_id": "148591731",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:30pm",
-            "showtime_id": "148591710",
+            "showtime": "8:50pm",
+            "showtime_id": "148591728",
             "format": "Dolby Cinema at AMC"
+          },
+          {
+            "showtime": "9:40pm",
+            "showtime_id": "149214192",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "148591730",
+            "format": "Laser at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148589948",
+            "showtime": "1:00pm",
+            "showtime_id": "148589974",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:00pm",
-            "showtime_id": "148589949",
+            "showtime": "4:00pm",
+            "showtime_id": "148589971",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:00pm",
-            "showtime_id": "148589950",
+            "showtime": "7:00pm",
+            "showtime_id": "148589972",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "148589973",
             "format": "Laser at AMC"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "2:45pm",
-            "showtime_id": "149009430",
+            "showtime": "11:30am",
+            "showtime_id": "149214171",
+            "format": "Dolby Cinema at AMC"
+          },
+          {
+            "showtime": "12:45pm",
+            "showtime_id": "149214183",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:15pm",
-            "showtime_id": "148137034",
+            "showtime": "2:30pm",
+            "showtime_id": "149214181",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:15pm",
-            "showtime_id": "148137045",
+            "showtime": "5:00pm",
+            "showtime_id": "149214185",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:00pm",
+            "showtime_id": "149214193",
             "format": "RealD 3D"
           },
           {
-            "showtime": "9:00pm",
-            "showtime_id": "148137033",
+            "showtime": "8:30pm",
+            "showtime_id": "149214184",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:30pm",
+            "showtime_id": "149214188",
             "format": "Laser at AMC"
           }
         ]
@@ -180192,7 +180247,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304919+00:00",
+          "collected_at": "2026-12-02T22:17:49.425730+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -180422,7 +180477,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231153+00:00",
+          "collected_at": "2026-12-02T22:17:49.425919+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -180745,7 +180800,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304901+00:00",
+          "collected_at": "2026-12-02T22:17:49.425776+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -181249,7 +181304,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:36:00.016092+00:00",
+          "collected_at": "2026-12-02T22:17:49.425876+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -181467,7 +181522,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231096+00:00",
+          "collected_at": "2026-12-02T22:17:49.425861+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -181601,103 +181656,113 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148428760",
+            "showtime": "12:05pm",
+            "showtime_id": "148428791",
             "format": "undefined"
           },
           {
-            "showtime": "4:45pm",
-            "showtime_id": "148428761",
+            "showtime": "1:00pm",
+            "showtime_id": "149335037",
             "format": "undefined"
           },
           {
-            "showtime": "6:30pm",
-            "showtime_id": "148428867",
-            "format": "PRIME at AMC"
+            "showtime": "1:30pm",
+            "showtime_id": "148428790",
+            "format": "Open Caption (On-screen Subtitles)"
+          },
+          {
+            "showtime": "4:15pm",
+            "showtime_id": "148428789",
+            "format": "undefined"
+          },
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "148428788",
+            "format": "undefined"
           },
           {
             "showtime": "7:30pm",
-            "showtime_id": "148428762",
-            "format": "undefined"
+            "showtime_id": "148428863",
+            "format": "PRIME at AMC"
           },
           {
-            "showtime": "9:15pm",
-            "showtime_id": "148428868",
+            "showtime": "10:15pm",
+            "showtime_id": "148428864",
             "format": "PRIME at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148428832",
+            "showtime": "1:15pm",
+            "showtime_id": "148428846",
             "format": "undefined"
           },
           {
-            "showtime": "5:05pm",
-            "showtime_id": "148428833",
+            "showtime": "4:20pm",
+            "showtime_id": "148428845",
             "format": "undefined"
           },
           {
-            "showtime": "8:10pm",
-            "showtime_id": "148428834",
+            "showtime": "7:25pm",
+            "showtime_id": "148428843",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:30pm",
+            "showtime_id": "148428844",
             "format": "undefined"
           }
         ],
         "Josephine": [
           {
-            "showtime": "5:00pm",
-            "showtime_id": "148669315",
-            "format": "AMC Artisan Films"
-          },
-          {
-            "showtime": "7:45pm",
-            "showtime_id": "148669316",
+            "showtime": "7:05pm",
+            "showtime_id": "149214877",
             "format": "AMC Artisan Films"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
             "showtime": "12:50pm",
-            "showtime_id": "149335015",
-            "format": "undefined"
-          },
-          {
-            "showtime": "1:55pm",
-            "showtime_id": "148987265",
+            "showtime_id": "149214857",
             "format": "undefined"
           },
           {
             "showtime": "3:25pm",
-            "showtime_id": "147978435",
+            "showtime_id": "149214816",
+            "format": "undefined"
+          },
+          {
+            "showtime": "3:55pm",
+            "showtime_id": "149335035",
             "format": "undefined"
           },
           {
             "showtime": "4:25pm",
-            "showtime_id": "149335013",
-            "format": "undefined"
-          },
-          {
-            "showtime": "5:30pm",
-            "showtime_id": "148987263",
+            "showtime_id": "149214856",
             "format": "undefined"
           },
           {
             "showtime": "7:00pm",
-            "showtime_id": "147978433",
+            "showtime_id": "149214815",
+            "format": "undefined"
+          },
+          {
+            "showtime": "7:30pm",
+            "showtime_id": "149335034",
             "format": "undefined"
           },
           {
             "showtime": "8:00pm",
-            "showtime_id": "149335011",
+            "showtime_id": "149214855",
             "format": "undefined"
           },
           {
-            "showtime": "9:05pm",
-            "showtime_id": "148987261",
+            "showtime": "9:45pm",
+            "showtime_id": "149214880",
             "format": "undefined"
           }
         ]
@@ -182426,7 +182491,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304913+00:00",
+          "collected_at": "2026-12-02T22:17:49.425808+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -182535,7 +182600,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231106+00:00",
+          "collected_at": "2026-12-02T22:17:49.425845+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -183139,7 +183204,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.231099+00:00",
+          "collected_at": "2026-12-02T22:17:49.425936+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -183283,139 +183348,139 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-06",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148555252",
-            "format": "PRIME at AMC"
-          },
-          {
-            "showtime": "3:15pm",
-            "showtime_id": "149300955",
+            "showtime": "12:15pm",
+            "showtime_id": "149282682",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:30pm",
-            "showtime_id": "149300957",
-            "format": "English Spoken with Spanish Subtitles"
+            "showtime": "1:00pm",
+            "showtime_id": "148555255",
+            "format": "PRIME at AMC"
+          },
+          {
+            "showtime": "2:00pm",
+            "showtime_id": "149282692",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "3:45pm",
+            "showtime_id": "148555256",
+            "format": "PRIME at AMC"
           },
           {
             "showtime": "4:45pm",
-            "showtime_id": "148555253",
-            "format": "PRIME at AMC"
-          },
-          {
-            "showtime": "6:00pm",
-            "showtime_id": "149300954",
+            "showtime_id": "149282691",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:00pm",
-            "showtime_id": "148555128",
+            "showtime": "6:45pm",
+            "showtime_id": "149282680",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "7:30pm",
+            "showtime_id": "148555134",
             "format": "Dolby Cinema at AMC"
-          },
-          {
-            "showtime": "7:45pm",
-            "showtime_id": "149300967",
-            "format": "Laser at AMC"
           },
           {
             "showtime": "8:45pm",
-            "showtime_id": "149300953",
+            "showtime_id": "149282708",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:45pm",
-            "showtime_id": "148555129",
+            "showtime": "9:30pm",
+            "showtime_id": "149282679",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:15pm",
+            "showtime_id": "148555135",
             "format": "Dolby Cinema at AMC"
-          },
-          {
-            "showtime": "10:30pm",
-            "showtime_id": "149300966",
-            "format": "Laser at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148555210",
+            "showtime": "11:15am",
+            "showtime_id": "149282685",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "2:15pm",
+            "showtime_id": "148555137",
             "format": "Laser at AMC"
           },
           {
             "showtime": "5:15pm",
-            "showtime_id": "148555211",
+            "showtime_id": "148555136",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:30pm",
-            "showtime_id": "148555209",
+            "showtime": "7:15pm",
+            "showtime_id": "148555206",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:30pm",
-            "showtime_id": "149300959",
+            "showtime": "10:15pm",
+            "showtime_id": "148555205",
             "format": "Laser at AMC"
           }
         ],
         "Josephine": [
           {
-            "showtime": "5:00pm",
-            "showtime_id": "148555250",
+            "showtime": "7:00pm",
+            "showtime_id": "148555249",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:45pm",
-            "showtime_id": "148555251",
+            "showtime": "10:00pm",
+            "showtime_id": "149282701",
             "format": "Laser at AMC"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "12:45pm",
-            "showtime_id": "149300969",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "1:30pm",
-            "showtime_id": "149300941",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "3:15pm",
-            "showtime_id": "149300943",
+            "showtime": "11:15am",
+            "showtime_id": "149282683",
             "format": "Dolby Cinema at AMC"
           },
           {
-            "showtime": "4:15pm",
-            "showtime_id": "149300968",
+            "showtime": "1:30pm",
+            "showtime_id": "149282706",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:00pm",
-            "showtime_id": "149300940",
+            "showtime": "3:00pm",
+            "showtime_id": "149282681",
             "format": "RealD 3D"
           },
           {
-            "showtime": "6:30pm",
-            "showtime_id": "149300933",
+            "showtime": "5:00pm",
+            "showtime_id": "149282707",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:30pm",
-            "showtime_id": "149300965",
+            "showtime": "6:30pm",
+            "showtime_id": "149282704",
             "format": "PRIME 3D"
           },
           {
+            "showtime": "7:30pm",
+            "showtime_id": "149282693",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "8:30pm",
-            "showtime_id": "149300939",
+            "showtime_id": "149282686",
             "format": "Laser at AMC"
           },
           {
             "showtime": "10:00pm",
-            "showtime_id": "149300934",
-            "format": "Laser at AMC"
+            "showtime_id": "149282705",
+            "format": "PRIME at AMC"
           }
         ]
       }
@@ -183585,7 +183650,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304950+00:00",
+          "collected_at": "2026-12-02T22:17:49.425822+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -228942,126 +229007,149 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T16:30:15.230829+00:00",
+          "collected_at": "2026-12-02T22:17:49.425925+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-03",
+      "show_date": "2026-12-05",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "148594337",
+            "showtime": "10:00am",
+            "showtime_id": "149300911",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "11:00am",
+            "showtime_id": "148594349",
             "format": "PRIME at AMC"
           },
           {
-            "showtime": "4:30pm",
-            "showtime_id": "149317998",
-            "format": "Dolby Cinema at AMC"
+            "showtime": "2:00pm",
+            "showtime_id": "148594345",
+            "format": "PRIME at AMC"
+          },
+          {
+            "showtime": "3:00pm",
+            "showtime_id": "149300897",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:45pm",
+            "showtime_id": "149300929",
+            "format": "PRIME at AMC"
           },
           {
             "showtime": "5:00pm",
-            "showtime_id": "148594338",
+            "showtime_id": "148594346",
             "format": "PRIME at AMC"
           },
           {
-            "showtime": "6:00pm",
-            "showtime_id": "149318046",
+            "showtime": "6:15pm",
+            "showtime_id": "149300902",
             "format": "Laser at AMC"
           },
           {
             "showtime": "7:15pm",
-            "showtime_id": "148594339",
+            "showtime_id": "148594347",
             "format": "Dolby Cinema at AMC"
           },
           {
-            "showtime": "8:45pm",
-            "showtime_id": "149318047",
+            "showtime": "9:45pm",
+            "showtime_id": "149300896",
             "format": "Laser at AMC"
           },
           {
             "showtime": "10:15pm",
-            "showtime_id": "148594340",
+            "showtime_id": "148594348",
             "format": "Dolby Cinema at AMC"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "3:45pm",
-            "showtime_id": "148594388",
+            "showtime": "12:30pm",
+            "showtime_id": "148594397",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:45pm",
-            "showtime_id": "148594389",
+            "showtime": "3:30pm",
+            "showtime_id": "148594394",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:45pm",
-            "showtime_id": "148594390",
+            "showtime": "6:30pm",
+            "showtime_id": "148594395",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:30pm",
+            "showtime_id": "148594396",
             "format": "Laser at AMC"
           }
         ],
         "Josephine": [
           {
+            "showtime": "11:00am",
+            "showtime_id": "149300928",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "2:00pm",
+            "showtime_id": "149300927",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "5:00pm",
-            "showtime_id": "148742318",
+            "showtime_id": "149300926",
             "format": "Laser at AMC"
           },
           {
             "showtime": "8:00pm",
-            "showtime_id": "148742320",
+            "showtime_id": "148742323",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "11:00pm",
+            "showtime_id": "149300925",
             "format": "Laser at AMC"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "2:00pm",
-            "showtime_id": "149318049",
+            "showtime": "11:15am",
+            "showtime_id": "149300898",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "1:00pm",
+            "showtime_id": "148742286",
             "format": "Laser at AMC"
           },
           {
             "showtime": "3:15pm",
-            "showtime_id": "148175111",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "6:15pm",
-            "showtime_id": "148175114",
+            "showtime_id": "148742307",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:00pm",
-            "showtime_id": "149318132",
-            "format": "PRIME at AMC"
-          },
-          {
-            "showtime": "9:45pm",
-            "showtime_id": "148175151",
-            "format": "Laser at AMC"
-          }
-        ],
-        "Elsinore": [
-          {
-            "showtime": "2:00pm",
-            "showtime_id": "149318015",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "4:45pm",
-            "showtime_id": "149318016",
+            "showtime": "6:00pm",
+            "showtime_id": "149300895",
             "format": "Laser at AMC"
           },
           {
             "showtime": "7:30pm",
-            "showtime_id": "149318017",
+            "showtime_id": "148742288",
+            "format": "PRIME at AMC"
+          },
+          {
+            "showtime": "9:30pm",
+            "showtime_id": "148742306",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:15pm",
-            "showtime_id": "149318018",
-            "format": "Laser at AMC"
+            "showtime": "11:00pm",
+            "showtime_id": "149300930",
+            "format": "PRIME at AMC"
           }
         ]
       }
@@ -229176,7 +229264,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T09:06:47.501007+00:00",
+          "collected_at": "2026-12-02T22:17:49.425945+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -229285,7 +229373,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:36:00.016084+00:00",
+          "collected_at": "2026-12-02T22:17:49.425951+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -229389,7 +229477,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T09:07:24.002686+00:00",
+          "collected_at": "2026-12-02T22:17:49.425907+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-03": {
@@ -229473,7 +229561,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T18:34:09.304984+00:00",
+          "collected_at": "2026-12-02T22:17:49.425814+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -234768,8 +234856,8 @@
   },
   "link_coverage": {
     "ratio": 1.0,
-    "fresh": 460,
-    "expected": 460,
+    "fresh": 72,
+    "expected": 72,
     "min_ratio": 0.9,
     "degraded": false
   }
