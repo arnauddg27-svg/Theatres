@@ -22,6 +22,19 @@ class SourceTests(unittest.TestCase):
             urls=C.numbers_movie_urls('X','2026-08-21')
         self.assertNotIn('https://www.the-numbers.com/movie/X-(1990)',urls)
 
+    def test_an_owner_put_in_front_of_the_title_still_resolves(self):
+        # 2026-12-01: The Numbers renamed 'Hexed' to 'Disney\u2019s Hexed'; every guessed address went 404.
+        page='<a href="/movie/Disneys-Hexed-(2026)#tab=box-office">Disney&rsquo;s Hexed</a><a href="/movie/Hershey-(2026)">Hershey</a>'
+        with patch.object(C.requests,'get',return_value=SimpleNamespace(status_code=200,text=page)):
+            self.assertEqual('https://www.the-numbers.com/movie/Disneys-Hexed-(2026)',C.numbers_movie_urls('Hexed','2026-11-27')[0])
+            self.assertEqual('https://www.the-numbers.com/movie/Hershey-(2026)',C.numbers_movie_urls('Hershey','2026-11-27')[0])
+        both=page+'<a href="/movie/Hexed-(2026)">Hexed</a>'
+        with patch.object(C.requests,'get',return_value=SimpleNamespace(status_code=200,text=both)):
+            self.assertEqual('https://www.the-numbers.com/movie/Hexed-(2026)',C.numbers_movie_urls('Hexed','2026-11-27')[0])
+        two=page+'<a href="/movie/Tyler-Perrys-Hexed-(2026)">Tyler Perry\u2019s Hexed</a>'
+        with patch.object(C.requests,'get',return_value=SimpleNamespace(status_code=200,text=two)):
+            self.assertNotIn('Disneys',C.numbers_movie_urls('Hexed','2026-11-27')[0])
+
     def test_article_moves_to_end_even_if_chart_unavailable(self):
         with patch.object(C.requests,'get',return_value=SimpleNamespace(status_code=403,text='')):
             self.assertEqual('https://www.the-numbers.com/movie/Sheep-Detectives-The-(2026)',C.numbers_movie_urls('The Sheep Detectives','2026-05-08')[0])

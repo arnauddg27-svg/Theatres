@@ -27,6 +27,21 @@ ensemble_forecast.py records the estimate beside each pre-release forecast
 
 The features table (data/chain-presale-features.csv) is appended by
 update_table() on every finalize run; nothing is entered by hand.
+
+Theatre count not published yet (2026-12-02). The fit needs the film's
+national theatre count, and for a new opening that is on file from Wednesday
+evening at the earliest (the trade's weekend post; Box Office Mojo on
+Thursday). Until then no estimate came out, so on 2026-12-01..02 every new
+opener of the 12-04 weekend had no forecast row at all. Now the count comes
+from the trade post as soon as it is out, a row built without one is filled
+when it arrives (national_known_at says when), and before that the count is
+imputed from the film's footprint at the chains: the typical count of a wide
+opening x its widest share of a chain's theatres. Leave-one-weekend-out
+(scripts/chain_presales_backtest.py --no-count) that misses by more than the
+real count does (Tuesday 57% against 36%, n=21; 26% on openings of $10M+;
+Forgotten Island's Monday call was $1.8M against $13.0M), so such a row is
+marked "chain-presales-est", still carries no weight in the combined forecast,
+and is not read by the small-film gate.
 """
 import csv
 import gzip
@@ -42,7 +57,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
 FEATURES_CSV = os.path.join(DATA_DIR, "chain-presale-features.csv")
 FIELDS = ["weekend_of", "movie", "chain", "cutoff", "theatres", "showings", "reserved",
-          "capacity", "scaled_reserved", "res_per_theatre", "national_theatres", "built_at"]
+          "capacity", "scaled_reserved", "res_per_theatre", "national_theatres", "built_at",
+          "national_known_at"]        # set when the count arrived after the row was built
+TRADE_CSV_NAME = "trade-forecasts.csv"
 CHAINS = ("REGL", "CNMK", "HARK", "ALMO")
 LANES = {  # chain -> (live file stem, archive directory)
     "REGL": ("fandango-pre-reservation-snapshots", "fandango-archive"),
@@ -54,6 +71,11 @@ CUTOFFS = {"mon": -4, "tue": -3, "wed": -2, "thu": -1}     # days from the openi
 CUTOFF_UTC = time(21, 0)                                    # 16:00 ET
 MIN_THEATRES = 5
 MIN_TRAIN = 10
+# No theatre count on file yet: a film read in this share of a chain's theatres
+# is taken as a full wide release, and "wide" earlier openings are those above
+# WIDE_TRAIN_SHARE.
+WIDE_SHARE = 0.9
+WIDE_TRAIN_SHARE = 0.8
 # A cutoff's row is written once. The pre lanes that read just before the
 # cutoff (Alamo 20:40Z, Harkins 20:50Z, 27-32 min a pass, retried when cut)
 # commit after it, so the row is built only once they have had time to land.
@@ -71,6 +93,12 @@ def _f(value):
     except (TypeError, ValueError):
         return None
     return out if math.isfinite(out) else None
+
+
+def _stamp(when):
+    if isinstance(when, datetime):
+        return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") if when.tzinfo else when.strftime("%Y-%m-%dT%H:%M:%S")
+    return str(when or "")[:19]
 
 
 def cutoff_time(weekend_of, name):
@@ -192,33 +220,70 @@ def load_table(path=None):
         return list(csv.DictReader(fh))
 
 
+def trade_locations(weekend_of, path=None, aliases=None):
+    """{movie_key: theatre count} from the trade's weekend forecast post of
+    opening week (scripts/fetch_trade_forecasts.py, "Locations" column,
+    published on Wednesday): the first public count for a new opening."""
+    try:
+        friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
+        with open(path or os.path.join(DATA_DIR, TRADE_CSV_NAME), newline="") as fh:
+            rows = list(csv.DictReader(fh))
+    except (OSError, ValueError):
+        return {}
+    lo, hi = (friday - timedelta(days=6)).isoformat(), (friday + timedelta(days=3)).isoformat()
+    aliases = aliases or {}
+    found = {}
+    for r in rows:
+        published = r.get("published_gmt") or ""
+        count = _f(r.get("locations"))
+        if r.get("kind") != "weekend" or not (lo <= published[:10] < hi) or not count or count < 1:
+            continue
+        mk = movie_key(r.get("film"))
+        mk = movie_key(aliases[mk]) if mk in aliases else mk
+        if mk and (mk not in found or published > found[mk][0]):
+            found[mk] = (published, int(count))
+    return {mk: count for mk, (_published, count) in found.items()}
+
+
 def update_table(weekend_of, now=None, national=None, path=None, data_dir=None, aliases=None):
     """Append the features of every cutoff of `weekend_of` that has passed and
-    is not on file yet. `national`: {movie_key: national theatre count}.
+    is not on file yet, and fill the theatre count of this weekend's rows that
+    were built before it was published. `national`: {movie_key: national
+    theatre count}; the trade post's count stands in where it has none.
     Returns the number of rows added."""
     path = path or FEATURES_CSV
     now = now or datetime.now(timezone.utc)
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     existing = load_table(path)
+    aliases = load_aliases(weekend_of) if aliases is None else aliases
+    counts = trade_locations(weekend_of, os.path.join(data_dir, TRADE_CSV_NAME) if data_dir else None, aliases)
+    counts.update({mk: count for mk, count in (national or {}).items() if count})
+    filled = 0
+    for r in existing:
+        if r.get("weekend_of") == weekend_of and not (r.get("national_theatres") or "").strip():
+            count = counts.get(movie_key(r.get("movie")))
+            if count:
+                r["national_theatres"], r["national_known_at"] = count, stamp
+                filled += 1
     have = {(r["weekend_of"], movie_key(r["movie"]), r["chain"], r["cutoff"]) for r in existing}
     due = [n for n in CUTOFFS if cutoff_time(weekend_of, n) + timedelta(minutes=SETTLE_MINUTES) <= now]
-    if not due:
-        return 0
     rows = []
-    aliases = load_aliases(weekend_of) if aliases is None else aliases
-    for (mk, chain, name), feat in lane_features(weekend_of, due, data_dir=data_dir, aliases=aliases).items():
-        if (weekend_of, mk, chain, name) in have or feat["theatres"] < 1:
-            continue
-        rows.append(dict(feat, weekend_of=weekend_of, chain=chain, cutoff=name,
-                         national_theatres=(national or {}).get(mk) or "",
-                         built_at=now.strftime("%Y-%m-%dT%H:%M:%SZ")))
-    if not rows:
+    if due:
+        for (mk, chain, name), feat in lane_features(weekend_of, due, data_dir=data_dir, aliases=aliases).items():
+            if (weekend_of, mk, chain, name) in have or feat["theatres"] < 1:
+                continue
+            rows.append(dict(feat, weekend_of=weekend_of, chain=chain, cutoff=name,
+                             national_theatres=counts.get(mk) or "", built_at=stamp))
+    if not rows and not filled:
         return 0
-    new = not os.path.exists(path) or os.path.getsize(path) == 0
-    with open(path, "a", newline="") as fh:
+    if filled:
+        print(f"  chain pre-sales: theatre count filled on {filled} row(s) of {weekend_of}")
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
-        if new:
-            writer.writeheader()
-        writer.writerows(sorted(rows, key=lambda r: (r["movie"], r["chain"], r["cutoff"])))
+        writer.writeheader()
+        writer.writerows(existing + sorted(rows, key=lambda r: (r["movie"], r["chain"], r["cutoff"])))
+    os.replace(tmp, path)
     return len(rows)
 
 
@@ -252,11 +317,48 @@ def load_actuals(path=None):
             for e in history if _f(e.get("actual_total")) and not e.get("non_preview_thursday")}
 
 
-def _usable(row):
-    rpt, theatres, national = _f(row.get("res_per_theatre")), _f(row.get("theatres")), _f(row.get("national_theatres"))
-    if not rpt or rpt <= 0 or not theatres or theatres < MIN_THEATRES or not national or national <= 0:
+def _rpt(row):
+    rpt, theatres = _f(row.get("res_per_theatre")), _f(row.get("theatres"))
+    if not rpt or rpt <= 0 or not theatres or theatres < MIN_THEATRES:
         return None
-    return math.log(rpt), math.log(national)
+    return math.log(rpt)
+
+
+def _count(row, when=None):
+    """The row's national theatre count; None when there is none, or when it
+    was only filled in after `when`."""
+    national = _f(row.get("national_theatres"))
+    if not national or national <= 0:
+        return None
+    known_at = (row.get("national_known_at") or "")[:19]
+    if when and known_at and known_at > _stamp(when):
+        return None
+    return national
+
+
+def _usable(row):
+    rpt, national = _rpt(row), _count(row)
+    if rpt is None or not national:
+        return None
+    return rpt, math.log(national)
+
+
+def footprint_shares(table, cutoff):
+    """{(weekend_of, movie_key): share}: the film's widest footprint among the
+    chains at this cutoff -- theatres read with it over the most theatres read
+    with any film that weekend at the same chain."""
+    most, out = {}, {}
+    for r in table:
+        if r.get("cutoff") == cutoff:
+            key = (r.get("weekend_of"), r.get("chain"))
+            most[key] = max(most.get(key, 0.0), _f(r.get("theatres")) or 0.0)
+    for r in table:
+        theatres = _f(r.get("theatres")) or 0.0
+        if r.get("cutoff") != cutoff or theatres < MIN_THEATRES:
+            continue
+        key = (r.get("weekend_of"), movie_key(r.get("movie")))
+        out[key] = max(out.get(key, 0.0), theatres / most[(r.get("weekend_of"), r.get("chain"))])
+    return out
 
 
 def latest_estimate(movie, weekend_of, when, table, actuals):
@@ -268,23 +370,33 @@ def latest_estimate(movie, weekend_of, when, table, actuals):
         return None
     names = [n for n in CUTOFFS if CUTOFFS[n] <= CUTOFFS[newest]]
     for name in sorted(names, key=lambda n: CUTOFFS[n], reverse=True):
-        found = estimate(movie, weekend_of, name, table, actuals)
+        found = estimate(movie, weekend_of, name, table, actuals, when=when)
         if found:
             return found
     return None
 
 
-def estimate(movie, weekend_of, cutoff, table, actuals, exclude_weekends=None):
-    """{mid_m, sigma, chains, n_train} or None. Trains on openings strictly
-    before `weekend_of` (or, for a backtest, on every weekend not in
-    `exclude_weekends`)."""
+def estimate(movie, weekend_of, cutoff, table, actuals, exclude_weekends=None, when=None, assume_no_count=False):
+    """{mid_m, sigma, chains, n_train, cutoff, theatre_count} or None. Trains
+    on openings strictly before `weekend_of` (or, for a backtest, on every
+    weekend not in `exclude_weekends`).
+
+    theatre_count is "known", or "imputed" when the film's national count was
+    not on file at `when` (or `assume_no_count`): the count is then the typical
+    one of earlier wide openings x the film's footprint share, and the error
+    band is measured with the same imputation on the earlier openings."""
     mk = movie_key(movie)
     target = {r["chain"]: r for r in table
               if r.get("weekend_of") == weekend_of and movie_key(r.get("movie")) == mk and r.get("cutoff") == cutoff}
+    known = None if assume_no_count else next(
+        (n for n in (_count(target[c], when) for c in CHAINS if c in target) if n), None)
+    shares = {} if known else footprint_shares(table, cutoff)
+    if not known and not shares.get((weekend_of, mk)):
+        return None
     parts = []
     for chain in CHAINS:
-        x = _usable(target.get(chain) or {})
-        if not x:
+        rpt = _rpt(target.get(chain) or {})
+        if rpt is None:
             continue
         train = []
         for r in table:
@@ -295,15 +407,26 @@ def estimate(movie, weekend_of, cutoff, table, actuals, exclude_weekends=None):
                 continue
             xr, actual = _usable(r), actuals.get((w, movie_key(r.get("movie"))))
             if xr and actual and actual > 0:
-                train.append((xr, math.log(actual)))
+                train.append((xr, math.log(actual), shares.get((w, movie_key(r.get("movie"))))))
         if len(train) < MIN_TRAIN:
             continue
-        coef = _ols([[1.0, xr[0], xr[1]] for xr, _y in train], [y for _xr, y in train])
-        resid = [y - (coef[0] + coef[1] * xr[0] + coef[2] * xr[1]) for xr, y in train]
+        coef = _ols([[1.0, xr[0], xr[1]] for xr, _y, _s in train], [y for _xr, y, _s in train])
+        if known:
+            national = math.log(known)
+            fitted = [xr[1] for xr, _y, _s in train]
+        else:
+            wide = [math.exp(xr[1]) for xr, _y, s in train if s and s >= WIDE_TRAIN_SHARE]
+            typical = _median(wide or [math.exp(xr[1]) for xr, _y, _s in train])
+
+            def imputed(share):
+                return math.log(typical * min(1.0, (share or 1.0) / WIDE_SHARE))
+            national = imputed(shares[(weekend_of, mk)])
+            fitted = [imputed(s) for _xr, _y, s in train]
+        resid = [y - (coef[0] + coef[1] * xr[0] + coef[2] * n) for (xr, y, _s), n in zip(train, fitted)]
         var = sum(e * e for e in resid) / max(1, len(train) - 3)
         if var <= 0:
             continue
-        parts.append((coef[0] + coef[1] * x[0] + coef[2] * x[1], var, chain, len(train)))
+        parts.append((coef[0] + coef[1] * rpt + coef[2] * national, var, chain, len(train)))
     if not parts:
         return None
     weight = sum(1.0 / v for _p, v, _c, _n in parts)
@@ -311,4 +434,10 @@ def estimate(movie, weekend_of, cutoff, table, actuals, exclude_weekends=None):
             "sigma": math.sqrt(max(v for _p, v, _c, _n in parts)) if len(parts) == 1 else math.sqrt(
                 sum(v for _p, v, _c, _n in parts) / len(parts)),
             "chains": "+".join(c for _p, _v, c, _n in parts), "n_train": min(n for *_x, n in parts),
-            "cutoff": cutoff}
+            "cutoff": cutoff, "theatre_count": "known" if known else "imputed"}
+
+
+def _median(values):
+    values = sorted(values)
+    mid = len(values) // 2
+    return values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2.0

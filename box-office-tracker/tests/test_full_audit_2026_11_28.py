@@ -538,7 +538,7 @@ class ThirdReviewTest(unittest.TestCase):
 
     def test_no_bet_is_placed_off_the_pre_sales_fallback(self):
         source = open(os.path.join(ROOT, "scripts", "paper_trade.py")).read()
-        gate = source.index('== "chain-presales"')
+        gate = source.index('.startswith("chain-presales")')
         self.assertLess(gate, source.index("for side, label, srow, p, price, cost, basis, edge in candidate_bets"))
 
     def test_a_quoted_young_market_keeps_its_figure_an_empty_one_does_not(self):

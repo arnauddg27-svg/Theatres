@@ -163,7 +163,7 @@ def place_bets(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG, trades=None, ratios
     for r in rows:
         if not r.get("poly_logged_at") or not r.get("poly_event"):
             continue
-        if (r.get("source") or "").strip() == "chain-presales":
+        if (r.get("source") or "").strip().startswith("chain-presales"):      # also "chain-presales-est"
             # The pre-release fallback while AMC is unreadable. It keeps the
             # row alive and carries no weight in the combined forecast; its
             # error band is not the graded sources' (a $83M row was about to

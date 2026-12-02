@@ -287,7 +287,7 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
     # chains' pre-sales estimate. It keeps the row alive, but it gets the
     # pre-sales weight (0), not the AMC-era model's: the market or the trade
     # forecast stands, and only without either does it stand in.
-    presale_headline = (pred.get("source") or "").strip() == "chain-presales"
+    presale_headline = (pred.get("source") or "").strip().startswith("chain-presales")   # also "-est": count imputed
     if presale_headline:
         headline, model_mid = model_mid, None
     compatible = (pred.get("market_window_compatible") or "").strip()
@@ -336,7 +336,8 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
         "ensemble_mid_m": round(mid, 2) if mid else "",
         "ensemble_source": source, "w_model": w, "note": note, "frame": frame,
         "seats_mid_m": round(seats["mid_m"], 2) if seats else "",
-        "seats_chains": f"{seats['chains']} @{seats['cutoff']}".rstrip(" @") if seats else "",
+        "seats_chains": (f"{seats['chains']} @{seats['cutoff']}".rstrip(" @")
+                         + (" est-theatres" if seats.get("theatre_count") == "imputed" else "")) if seats else "",
     }
 
 

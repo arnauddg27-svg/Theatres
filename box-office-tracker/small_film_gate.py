@@ -27,6 +27,10 @@ LINKS_JSON = Path(__file__).resolve().parent / "data" / "showtime-links.json"
 # A links file for the weekend with at least this many theatres counts as
 # collect-links evidence that a title really is not booked anywhere on AMC.
 MIN_LINKED_THEATRES_FOR_EVIDENCE = 50
+# A pre-release call made before the film's theatre count was published
+# (chain_presales.py imputes it): it has run as low as $1.8M for a $13.0M
+# opening, so it never counts toward dropping a film.
+NO_COUNT_SOURCE = "chain-presales-est"
 _REPORTED = set()
 
 
@@ -146,6 +150,8 @@ def dropped_titles(weekend_of, path=None, metadata_path=None, links_path=None):
         with open(path or PREDICTION_LOG, newline="") as f:
             for row in csv.DictReader(f):
                 if (row.get("weekend_of") or "").strip() != weekend_of:
+                    continue
+                if (row.get("source") or "").strip() == NO_COUNT_SOURCE:
                     continue
                 try:
                     mid = float(row.get("headline_mid_m") or 0)

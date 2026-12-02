@@ -5995,6 +5995,13 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
     basis = (f"no usable AMC rows; other chains' pre-sales at the {cutoff} 16:00 ET cutoff "
              f"({estimate['chains']}, {estimate['n_train']} earlier openings); not weighed against "
              f"a market or trade forecast")
+    # The film's national theatre count is not published yet: it is imputed
+    # from the footprint at the chains, the miss is about half again as large
+    # (chain_presales.py), and the row says so in its source.
+    imputed = estimate.get("theatre_count") == "imputed"
+    if imputed:
+        sigma = max(0.45, sigma)
+        basis += "; national theatre count not published yet, imputed from the chains' footprint"
     if early:
         # A film that opens before Friday: the estimate is fitted on Friday
         # openers, so it is a Friday-Sunday figure and not this film's opening.
@@ -6012,7 +6019,8 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
         pred[f"{prefix}_mid_m"] = mid
         pred[f"{prefix}_low_m"] = mid * exp(-1.2816 * sigma)
         pred[f"{prefix}_high_m"] = mid * exp(1.2816 * sigma)
-        pred[f"{prefix}_source"], pred[f"{prefix}_basis"] = "chain-presales", basis
+        pred[f"{prefix}_source"] = "chain-presales-est" if imputed else "chain-presales"
+        pred[f"{prefix}_basis"] = basis
     pred.update(window_profile(movie, weekend_of, poly_data, early_opening=early))
     return pred
 
@@ -6027,9 +6035,11 @@ def print_chain_only_prediction(pred):
           f"({fmt_m(pred['regression_low_m'])} - {fmt_m(pred['regression_high_m'])})")
     label = (pred.get("regression_source") or "chain-evidence").replace("-", " ")
     print(f"    Source: {label}, basis {pred['regression_basis']}; Polymarket excluded from model")
-    if pred.get("regression_source") == "chain-presales":
+    if (pred.get("regression_source") or "").startswith("chain-presales"):
+        off = "over half off on average, no theatre count yet" if pred["regression_source"].endswith("-est") \
+            else "about a third off on average"
         print("    ⚠️  AMC NOT READABLE: pre-release number from the other chains' pre-sales alone "
-              "(about a third off on average); the combined forecast uses the market or trade number")
+              f"({off}); the combined forecast uses the market or trade number")
     else:
         print("    ⚠️  AMC NOT READABLE: no AMC rows for this film; the headline is built from reported "
               "days, the other chains' counted seats and the day shape of earlier openings")

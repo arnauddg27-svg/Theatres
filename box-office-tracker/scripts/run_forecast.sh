@@ -32,11 +32,12 @@ forecast() {
     python3 scripts/refresh_theatre_counts.py || echo "::warning::theatre-count refresh failed — sync uses the last fetched chart"
     python3 scripts/sync_opening_theatre_counts.py --write || echo "::warning::opening theatre-count sync failed — metadata keeps the pre-release count"
     if [ "${HAS_PROXY:-false}" = "true" ]; then export SNAPSHOT_TOP_THEATRE_CAP=1000; else export SNAPSHOT_TOP_THEATRE_CAP=120; fi
+    # Before the forecast: the trade's Wednesday post carries the first public theatre counts (chain_presales.py).
+    python3 scripts/fetch_trade_forecasts.py || echo "::warning::trade forecast fetch crashed — the combined forecast uses what is on file"
     python3 predict.py || exit 1          # the forecast itself: a crash fails the job, the scheduler retries the slot
     python3 holdover_forecast.py || echo "::warning::holdover forecast crashed — no holdover rows this run"
     python3 holdover_forecast.py --grade || echo "::warning::holdover grading crashed — data/holdover-grades.csv not refreshed"
     python3 scripts/log_polymarket_odds.py || echo "::warning::Polymarket odds not logged this run"
-    python3 scripts/fetch_trade_forecasts.py || echo "::warning::trade forecast fetch crashed — the combined forecast uses what is on file"
     python3 scripts/ensemble_forecast.py || echo "::warning::combined forecast crashed — data/ensemble-log.csv not refreshed"
     python3 scripts/paper_trade.py || echo "::warning::paper trading crashed — no bets placed or settled this run"
   )

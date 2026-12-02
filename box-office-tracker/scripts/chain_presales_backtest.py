@@ -2,7 +2,11 @@
 """Backtest chain_presales.py: the pre-release estimate from the other chains'
 pre-sales, leave-one-weekend-out, at each cutoff of opening week.
 
-    python3 scripts/chain_presales_backtest.py [--films]
+    python3 scripts/chain_presales_backtest.py [--films] [--no-count]
+
+--no-count grades the estimate a film gets before its national theatre count
+is published (the count imputed from its footprint at the chains), beside the
+estimate with the count, on the same films.
 
 Beside it, on the films that have one: the published trade forecast on file at
 the cutoff and a candidate mix. This trains on every OTHER weekend, later ones
@@ -35,12 +39,13 @@ def line(label, rows):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--films", action="store_true")
+    ap.add_argument("--no-count", action="store_true")
     args = ap.parse_args(argv)
     table, actuals = CP.load_table(), CP.load_actuals()
     trade_rows, aliases = E.load_trade_rows(), E.load_aliases()
     films = sorted({(r["weekend_of"], r["movie"]) for r in table})
     for cutoff in ("mon", "tue", "wed", "thu"):
-        seats, with_trade, detail = [], [], []
+        seats, with_trade, detail, blind = [], [], [], []
         for weekend, movie in films:
             actual = actuals.get((weekend, CP.movie_key(movie)))
             if not actual:
@@ -49,6 +54,11 @@ def main(argv=None):
             if not est:
                 continue
             seats.append((est["mid_m"], actual))
+            if args.no_count:
+                est_blind = CP.estimate(movie, weekend, cutoff, table, actuals, exclude_weekends={weekend},
+                                        assume_no_count=True)
+                if est_blind:
+                    blind.append((est_blind["mid_m"], actual, est["mid_m"], weekend, movie))
             as_of = CP.cutoff_time(weekend, cutoff).strftime("%Y-%m-%dT%H:%M:%SZ")
             trade = E.trade_forecast(movie, weekend, as_of, trade_rows, aliases)
             if trade:
@@ -56,6 +66,13 @@ def main(argv=None):
             detail.append((weekend, movie, actual, est, trade))
         print(f"{cutoff} 16:00 ET")
         print(line("chains' pre-sales alone", seats))
+        if blind:
+            print(line("  same films, with the count", [(k, a) for _b, a, k, _w, _m in blind]))
+            print(line("  theatre count imputed", [(b, a) for b, a, _k, _w, _m in blind]))
+            big = [row for row in blind if row[1] >= 10]
+            print(line("  imputed, openings of $10M+", [(b, a) for b, a, _k, _w, _m in big]))
+            worst = min(blind, key=lambda row: row[0] / row[1])
+            print(f"    lowest imputed call: {worst[4]} ({worst[3]}) {worst[0]:.2f} against {worst[1]:.2f}")
         if with_trade:
             print(line("trade forecast, same films", [(t, a) for _s, t, a in with_trade]))
             w = CANDIDATE_WEIGHT

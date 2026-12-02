@@ -468,6 +468,10 @@ def fetch_opening_weekend_daily(movie_title, friday_date):
     return None
 
 
+# "Disney's ", "Tyler Perry's ": one or two words and a possessive, at the start.
+OWNER_PREFIX = re.compile(r"^(?:[\w.]+\s)?[\w.]+['\u2019]s\s+")
+
+
 def numbers_chart_movie_urls(movie_title, friday_date):
     """Canonical /movie/ links for an unambiguous title match on the Friday
     daily chart (country/director suffixes like 'Fjord-(2026-Norway)')."""
@@ -487,10 +491,16 @@ def numbers_chart_movie_urls(movie_title, friday_date):
                 for href, label in re.findall(r'<a[^>]+href=[\"\']([^\"\']+)[\"\'][^>]*>(.*?)</a>', chart.text, re.DOTALL):
                     if not href.startswith("/movie/"):
                         continue
-                    key = title_key(re.sub(r'<[^>]+>', '', label))
+                    text = html.unescape(re.sub(r'<[^>]+>', '', label)).strip()
+                    key = title_key(text)
                     link = "https://www.the-numbers.com" + href.split("#")[0]
                     if key == wanted:
                         matches.add(link)
+                    elif title_key(OWNER_PREFIX.sub("", text)) == wanted:
+                        # An owner's name put in front after release: 'Hexed'
+                        # became 'Disney's Hexed' on 2026-12-01, every guessed
+                        # address went 404 and its days stopped being read.
+                        prefixed.add(link)
                     elif len(wanted) >= 2 and key[-len(wanted):] == wanted:
                         # A franchise prefix on the chart only ('Star Wars: The
                         # Mandalorian and Grogu' for 'The Mandalorian and
@@ -1077,6 +1087,14 @@ def _last_friday():
 # headline was the outage fallback, then reported days), the live headline
 # stands in for the replay.
 NO_SEAT_ROWS_REASON = "No AMC seat-count rows; graded on the live headline, not a fit input."
+# 2026-12-02: Focker In-Law, Hexed and Hershey (weekend of 11-27) had AMC rows
+# on file -- bridge reads, enough not to count as dark -- that the model could
+# not turn into a replay. The stand-in was offered only to films already
+# flagged above, so the three printed "No prediction possible" and were never
+# recorded: no grade, and no actual for the tables trained on this history
+# (chain_presales, chain_pace). Any film without a replay now takes its live
+# headline, flagged like the others.
+NO_REPLAY_REASON = "No replay possible from the AMC rows on file; graded on the live headline, not a fit input."
 
 
 def live_headline_stand_in(live):
@@ -1104,6 +1122,21 @@ def calibration_movie_names(seat_data, snapshot_data, weekend_of):
     # A 2nd/3rd-weekend film is not an opening (holdover.py, 2026-10-31).
     kept &= set(holdover.without_holdovers(names, weekend_of, "calibrate"))
     return [m for m in names if m in kept]
+
+
+def missed_films(weekend_of, cal=None):
+    """Films with a live headline for `weekend_of` and no recorded actual: a
+    run could not grade them (no page for the film that day, a crash). The
+    scheduled run comes back for the weekend before, so nothing waits on
+    someone running --weekend by hand (2026-12-02: three films of 11-27)."""
+    from predict import logged_forecast_movies
+    cal = cal or load_calibration()
+    done = {_movie_weekend_key(e.get("movie"), e.get("weekend_of")) for e in cal.get("history") or []}
+    titles = logged_forecast_movies(weekend_of)
+    kept = set(small_film_gate.filter_titles(titles, weekend_of, "calibrate catch-up"))
+    kept &= set(holdover.without_holdovers(titles, weekend_of, "calibrate catch-up"))
+    return [t for t in titles if t in kept and _movie_weekend_key(t, weekend_of) not in done
+            and (_live_headline(t, weekend_of) or {}).get("mid_m")]
 
 
 def auto_calibrate(weekend_of=None):
@@ -1234,9 +1267,12 @@ def auto_calibrate(weekend_of=None):
             showtime_link_profiles=movie_mapping_get(showtime_link_profiles, movie, {}),
         )
         stand_in = None
-        if not pred and graded_only_reason:
+        if not pred:
             stand_in = live_headline_stand_in(_live_headline(movie, last_fri))
         if stand_in:
+            if not graded_only_reason:
+                graded_only_reason = NO_REPLAY_REASON
+                print(f"    {graded_only_reason}")
             pred, (predicted, predicted_low, predicted_high) = stand_in
             print(f"    No replay possible; live headline ${predicted:.1f}M stands in")
         elif not pred:
@@ -1597,3 +1633,12 @@ if __name__ == "__main__":
         auto_calibrate(weekend_of=args[idx + 1])
     else:
         auto_calibrate()
+        previous = (datetime.strptime(_last_friday(), "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
+        try:
+            missed = missed_films(previous)
+        except Exception as exc:          # the catch-up must never fail the weekly run
+            missed = []
+            print(f"  (catch-up check for {previous} failed: {type(exc).__name__}: {exc})")
+        if missed:
+            print(f"\n  Catch-up: {', '.join(missed)} of {previous} have a live headline and no recorded actual")
+            auto_calibrate(weekend_of=previous)
