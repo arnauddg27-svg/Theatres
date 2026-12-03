@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "weekend_of": "2026-12-04",
   "collected_local_date": "2026-12-03",
-  "collected_at": "2026-12-03T16:16:57.433498+00:00",
+  "collected_at": "2026-12-03T17:10:36.835269+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -236790,7 +236790,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099774+00:00",
+          "collected_at": "2026-12-03T17:10:36.798794+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -239704,7 +239704,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099570+00:00",
+          "collected_at": "2026-12-03T17:10:36.798687+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -240325,7 +240325,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099583+00:00",
+          "collected_at": "2026-12-03T17:10:36.798717+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -247250,7 +247250,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099631+00:00",
+          "collected_at": "2026-12-03T17:10:36.798733+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -249307,7 +249307,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099651+00:00",
+          "collected_at": "2026-12-03T17:10:36.798742+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -266706,7 +266706,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099792+00:00",
+          "collected_at": "2026-12-03T17:10:36.798769+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -280360,7 +280360,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099911+00:00",
+          "collected_at": "2026-12-03T17:10:36.798810+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -282072,7 +282072,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099810+00:00",
+          "collected_at": "2026-12-03T17:10:36.798778+00:00",
           "showtime_window_version": "sat-sun-10-23-v1",
           "empty": false
         },
@@ -290541,7 +290541,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-03T00:18:47.099916+00:00",
+          "collected_at": "2026-12-03T17:10:36.798816+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-05": {
@@ -291926,8 +291926,8 @@
   },
   "link_coverage": {
     "ratio": 1.0,
-    "fresh": 72,
-    "expected": 72,
+    "fresh": 264,
+    "expected": 264,
     "min_ratio": 0.9,
     "degraded": false
   }
