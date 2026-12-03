@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "weekend_of": "2026-12-04",
   "collected_local_date": "2026-12-03",
-  "collected_at": "2026-12-03T13:17:10.713975+00:00",
+  "collected_at": "2026-12-03T15:57:59.528411+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -141945,7 +141945,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.278845+00:00",
+          "collected_at": "2026-12-03T15:57:59.490549+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -147818,7 +147818,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.278895+00:00",
+          "collected_at": "2026-12-03T15:57:59.490365+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -159064,7 +159064,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279027+00:00",
+          "collected_at": "2026-12-03T15:57:59.490427+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -160493,7 +160493,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279034+00:00",
+          "collected_at": "2026-12-03T15:57:59.490414+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -163273,7 +163273,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279100+00:00",
+          "collected_at": "2026-12-03T15:57:59.490441+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -169987,7 +169987,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279155+00:00",
+          "collected_at": "2026-12-03T15:57:59.490455+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -172659,7 +172659,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279236+00:00",
+          "collected_at": "2026-12-03T15:57:59.490466+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -178814,7 +178814,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279284+00:00",
+          "collected_at": "2026-12-03T15:57:59.490478+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -180992,7 +180992,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279300+00:00",
+          "collected_at": "2026-12-03T15:57:59.490489+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -195202,9 +195202,31 @@
                 "showtime_id": "148795472",
                 "format": "RealD 3D"
               }
+            ],
+            "Hexed": [
+              {
+                "showtime": "1:30pm",
+                "showtime_id": "148795366",
+                "format": "undefined"
+              },
+              {
+                "showtime": "3:00pm",
+                "showtime_id": "147899028",
+                "format": "RealD 3D"
+              },
+              {
+                "showtime": "5:45pm",
+                "showtime_id": "147899031",
+                "format": "undefined"
+              },
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "147899033",
+                "format": "undefined"
+              }
             ]
           },
-          "collected_at": "2026-12-02T21:19:37.199586+00:00",
+          "collected_at": "2026-12-03T15:57:59.490521+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-04": {
@@ -195655,6 +195677,28 @@
             "showtime": "8:30pm",
             "showtime_id": "148795472",
             "format": "RealD 3D"
+          }
+        ],
+        "Hexed": [
+          {
+            "showtime": "1:30pm",
+            "showtime_id": "148795366",
+            "format": "undefined"
+          },
+          {
+            "showtime": "3:00pm",
+            "showtime_id": "147899028",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "5:45pm",
+            "showtime_id": "147899031",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:30pm",
+            "showtime_id": "147899033",
+            "format": "undefined"
           }
         ]
       }
@@ -220423,7 +220467,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-02T23:27:26.279386+00:00",
+          "collected_at": "2026-12-03T15:57:59.490507+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-06": {
@@ -220635,105 +220679,100 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-05",
+      "show_date": "2026-12-03",
       "movies": {
         "Violent Night 2": [
           {
-            "showtime": "12:10pm",
-            "showtime_id": "148591640",
-            "format": "Open Caption (On-screen Subtitles)"
-          },
-          {
-            "showtime": "3:05pm",
-            "showtime_id": "148591641",
+            "showtime": "3:10pm",
+            "showtime_id": "148591634",
             "format": "undefined"
           },
           {
-            "showtime": "6:05pm",
-            "showtime_id": "148591642",
-            "format": "undefined"
-          },
-          {
-            "showtime": "9:05pm",
-            "showtime_id": "148591643",
+            "showtime": "7:45pm",
+            "showtime_id": "148591635",
             "format": "undefined"
           }
         ],
         "Behemoth!": [
           {
-            "showtime": "12:30pm",
-            "showtime_id": "148591614",
+            "showtime": "3:05pm",
+            "showtime_id": "148591607",
             "format": "undefined"
           },
           {
-            "showtime": "3:40pm",
-            "showtime_id": "148591615",
-            "format": "Open Caption (On-screen Subtitles)"
-          },
-          {
             "showtime": "7:00pm",
-            "showtime_id": "148591616",
+            "showtime_id": "148591608",
             "format": "undefined"
           },
           {
             "showtime": "9:00pm",
-            "showtime_id": "148591617",
+            "showtime_id": "148591609",
             "format": "undefined"
           }
         ],
         "Above the Below": [
           {
-            "showtime": "4:45pm",
-            "showtime_id": "149281894",
-            "format": "undefined"
-          },
-          {
-            "showtime": "6:35pm",
-            "showtime_id": "148949758",
+            "showtime": "4:00pm",
+            "showtime_id": "148949756",
             "format": "undefined"
           }
         ],
         "The Hunger Games: Sunrise on the Reaping": [
           {
-            "showtime": "12:55pm",
-            "showtime_id": "149281823",
+            "showtime": "12:20pm",
+            "showtime_id": "149030755",
             "format": "undefined"
           },
           {
-            "showtime": "4:40pm",
-            "showtime_id": "149281822",
+            "showtime": "1:00pm",
+            "showtime_id": "148170043",
             "format": "undefined"
           },
           {
-            "showtime": "8:25pm",
-            "showtime_id": "149281821",
-            "format": "undefined"
-          },
-          {
-            "showtime": "9:10pm",
-            "showtime_id": "149281840",
+            "showtime": "4:45pm",
+            "showtime_id": "148170044",
             "format": "RealD 3D"
+          },
+          {
+            "showtime": "6:10pm",
+            "showtime_id": "149030924",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "7:40pm",
+            "showtime_id": "149030867",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:30pm",
+            "showtime_id": "148170045",
+            "format": "undefined"
           }
         ],
         "Hexed": [
           {
-            "showtime": "12:00pm",
-            "showtime_id": "149281785",
+            "showtime": "12:05pm",
+            "showtime_id": "149030832",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "1:10pm",
+            "showtime_id": "149030873",
             "format": "undefined"
           },
           {
-            "showtime": "5:45pm",
-            "showtime_id": "149281784",
-            "format": "undefined"
+            "showtime": "3:20pm",
+            "showtime_id": "147903601",
+            "format": "RealD 3D"
           },
           {
-            "showtime": "8:35pm",
-            "showtime_id": "149281783",
-            "format": "undefined"
+            "showtime": "5:55pm",
+            "showtime_id": "147903567",
+            "format": "Open Caption (On-screen Subtitles)"
           },
           {
-            "showtime": "10:15pm",
-            "showtime_id": "149281750",
+            "showtime": "8:50pm",
+            "showtime_id": "147903568",
             "format": "undefined"
           }
         ]
@@ -291993,8 +292032,8 @@
   },
   "link_coverage": {
     "ratio": 1.0,
-    "fresh": 792,
-    "expected": 792,
+    "fresh": 460,
+    "expected": 460,
     "min_ratio": 0.9,
     "degraded": false
   }
