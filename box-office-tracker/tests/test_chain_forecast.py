@@ -207,6 +207,47 @@ class AuditFixesTest(unittest.TestCase):
         reported = CF.weekend_forecast({"Thursday": 2.0, "Friday": 5.0}, {}, SHARES, RATIOS, pace_friday=pace)
         self.assertEqual(reported["days"]["Friday"]["value_m"], 5.0)
 
+    def test_sunday_pace_is_weighed_into_a_day_shape_sunday_only(self):
+        pace = {"multiple": 0.9, "chains": "CNMK+HARK"}
+        rep = {"Thursday": 2.0, "Friday": 5.0, "Saturday": 6.0}
+        base = CF.weekend_forecast(rep, {}, SHARES, RATIOS)
+        fc = CF.weekend_forecast(rep, {}, SHARES, RATIOS, pace_sunday=pace)
+        self.assertAlmostEqual(base["days"]["Sunday"]["value_m"], 6.0 * 0.75)
+        self.assertAlmostEqual(fc["days"]["Sunday"]["value_m"],
+                               6.0 * 0.75 * (0.9 / 0.75) ** CF.SUNDAY_PACE_WEIGHT, places=6)
+        self.assertIn("Sunday pre-sales pace CNMK+HARK", fc["days"]["Sunday"]["how"])
+        self.assertEqual(fc["stage"], base["stage"])
+        # Saturday still an estimate: the read scales that estimate the same way
+        est = CF.weekend_forecast({"Thursday": 2.0, "Friday": 5.0}, {}, SHARES, RATIOS, pace_sunday=pace)
+        self.assertAlmostEqual(est["days"]["Sunday"]["value_m"],
+                               5.0 * 1.2 * 0.75 * (0.9 / 0.75) ** CF.SUNDAY_PACE_WEIGHT, places=6)
+        # a far read is held at the clamp, not dropped
+        far = CF.weekend_forecast(rep, {}, SHARES, RATIOS, pace_sunday={"multiple": 3.0, "chains": "HARK"})
+        self.assertAlmostEqual(far["days"]["Sunday"]["value_m"],
+                               6.0 * 0.75 * CF.SUNDAY_PACE_CLAMP[1] ** CF.SUNDAY_PACE_WEIGHT, places=6)
+        # a reported Sunday stands; so does a Sunday the chains have counted
+        done = CF.weekend_forecast(dict(rep, Sunday=4.0), {}, SHARES, RATIOS, pace_sunday=pace)
+        self.assertEqual(done["days"]["Sunday"]["value_m"], 4.0)
+        counted = CF.weekend_forecast(rep, {"Saturday": cells(6.0), "Sunday": cells(4.8)}, SHARES, RATIOS,
+                                      pace_sunday=pace)
+        self.assertAlmostEqual(counted["days"]["Sunday"]["value_m"], 4.8, places=6)
+        self.assertNotIn("pre-sales pace", counted["days"]["Sunday"]["how"])
+        with mock.patch.object(CF, "SUNDAY_PACE_WEIGHT", 0.0):
+            off = CF.weekend_forecast(rep, {}, SHARES, RATIOS, pace_sunday=pace)
+        self.assertAlmostEqual(off["days"]["Sunday"]["value_m"], 6.0 * 0.75)
+
+    def test_sunday_pace_lookup_skips_reported_sundays_and_earlier_replays(self):
+        with mock.patch("chain_pace.sunday_multiple", return_value={"multiple": 0.8, "chains": "HARK"}) as fn:
+            CF._PACE_CACHE.pop("sunday", None)
+            self.assertIsNone(CF.sunday_pace_for_movie("X", "2026-11-20", {"Sunday": 3.0}))
+            self.assertIsNone(CF.sunday_pace_for_movie("X", "2026-11-20", {}, through_date="2026-11-20"))
+            self.assertEqual(fn.call_count, 0)
+            got = CF.sunday_pace_for_movie("X", "2026-11-20", {}, through_date="2026-11-21")
+            self.assertEqual(got["multiple"], 0.8)
+        with mock.patch("chain_pace.sunday_multiple", side_effect=RuntimeError("boom")):
+            self.assertIsNone(CF.sunday_pace_for_movie("X", "2026-11-20", {}, through_date="2026-11-21"))
+        CF._PACE_CACHE.pop("sunday", None)
+
     def test_a_pre_friday_opener_never_takes_the_chain_headline(self):
         pred = {"movie": "X", "weekend_of": "2026-11-27", "midweek_opening": {"run": {"opening_date": "2026-11-25"}},
                 "daily_details": HeadlineGateTest.DETAILS_DARK}

@@ -76,6 +76,7 @@ def main(argv=None):
     ap.add_argument("--films", action="store_true")
     ap.add_argument("--no-groups", action="store_true", help="all-film day ratios only (no audience type)")
     ap.add_argument("--no-pace", action="store_true", help="leave the pre-sales pace read of Friday out")
+    ap.add_argument("--no-sunday-pace", action="store_true", help="leave the pre-sales pace read of Sunday out")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
                     help="override a chain_forecast constant for this run, e.g. SATURDAY_CARRY_WEIGHT=0.8")
     ap.add_argument("--snapshots", help="CSV of market snapshots (movie, snapshot, implied_median_m, definition_match)")
@@ -105,6 +106,7 @@ def main(argv=None):
     samples = CC.share_samples(weekends, dollars, actuals)
     library = CF.load_library()
     pace_table, openers = chain_pace.load_table(), set(chain_presales.load_actuals())
+    sunday_table = chain_pace.load_table(chain_pace.SUNDAY_TABLE_CSV)
     metadata = CC.P.load_movie_metadata()
 
     with open(os.path.join(CF.DATA_DIR, "prediction-log.csv"), newline="") as fh:
@@ -124,6 +126,7 @@ def main(argv=None):
     res = defaultdict(list)          # label -> [(value, actual)]
     reached = defaultdict(lambda: defaultdict(int))     # state -> evidence stage actually reached
     paced = defaultdict(int)                            # state -> forecasts that had a pace read
+    sunday_paced = defaultdict(int)                     # state -> forecasts whose Sunday used its pace read
     paired = defaultdict(list)       # state -> [(ours, market, actual)]
     per_film = []
     for w in weekends:
@@ -147,9 +150,15 @@ def main(argv=None):
                     pace = chain_pace.friday_estimate(
                         movie, w, a["Thursday"], pace_table, actuals, openers,
                         exclude_weekends={x for x in weekends if x >= w} if args.prior else {w})
+                sunday = None                 # the table row is cut on Sunday morning: Saturday's seats are in
+                if not args.no_sunday_pace and "Saturday" in seat_days:
+                    sunday = chain_pace.sunday_multiple(
+                        movie, w, sunday_table, actuals, openers,
+                        exclude_weekends={x for x in weekends if x >= w} if args.prior else {w})
                 fc = CF.weekend_forecast({d: a[d] for d in rep_days if d in a},
                                          {d: cells[d] for d in seat_days if d in cells}, shares, ratios,
-                                         pace_friday=pace)
+                                         pace_friday=pace, pace_sunday=sunday)
+                sunday_paced[name] += bool(fc and "Sunday pre-sales pace" in fc["days"]["Sunday"]["how"])
                 paced[name] += bool(pace)
                 if not fc:
                     continue
@@ -168,7 +177,8 @@ def main(argv=None):
           f"pool {'+'.join(CF.POOL)} (no AMC)\n")
     for name, *_ in STATES:
         print(line(name, res[name]) + "  [" + ", ".join(f"{k} {v}" for k, v in sorted(reached[name].items()))
-              + (f"; pace read {paced[name]}" if paced[name] else "") + "]")
+              + (f"; pace read {paced[name]}" if paced[name] else "")
+              + (f"; Sunday pace {sunday_paced[name]}" if sunday_paced[name] else "") + "]")
         print(line(f"  live headline at {LIVE_STAGE[name]}", res[f"  live headline at {LIVE_STAGE[name]} | {name}"]))
         rows = paired[name]
         if rows:

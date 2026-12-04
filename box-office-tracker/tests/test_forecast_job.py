@@ -128,11 +128,13 @@ class ForecastStagingTest(unittest.TestCase):
             for name in ("prediction-log.csv", "seat-counts.csv", "calibration.json"):
                 (data / name).write_text("a\nb\n")
             (data / "chain-pace.csv").write_text("new\n")
+            (data / "chain-pace-sunday.csv").write_text("new\n")
             done = subprocess.run([sys.executable, str(SCRIPTS / "stage_finalize_outputs.py"), "--repo-root", str(repo),
                                    "--forecast"], text=True, capture_output=True)
             self.assertEqual(done.returncode, 0, done.stderr)
             staged = git("diff", "--cached", "--name-only", cwd=repo).stdout.split()
-            self.assertEqual(sorted(staged), ["box-office-tracker/data/chain-pace.csv",
+            self.assertEqual(sorted(staged), ["box-office-tracker/data/chain-pace-sunday.csv",
+                                              "box-office-tracker/data/chain-pace.csv",
                                               "box-office-tracker/data/prediction-log.csv"])
 
     def test_finalize_mode_still_needs_its_summary(self):

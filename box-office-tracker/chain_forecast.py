@@ -55,6 +55,15 @@ CARRY_VS_SHAPE = (0.5, 2.0)
 # carry (3.4% against 3.9%). Friday's reads are averaged with equal weights
 # (0.3 / 0.5 / 0.7 / 1.0 on the seat read: flat within half a point).
 SATURDAY_CARRY_WEIGHT = 0.75
+# Sunday from the film's Sunday pre-sales pace (chain_pace.sunday_multiple),
+# log-averaged with the day-shape Sunday until Sunday's seats are counted.
+# Backtest 2026-12-04 (scripts/chain_forecast_backtest.py, 27 openings, 22
+# with the read), Saturday reported: weekend miss 3.2% -> 2.9% leaving one
+# weekend out, 3.2% -> 2.6% with the multiple from earlier weekends only;
+# flat over 0.15-0.35, worse at 0.5 (alone the read misses Sunday by 27%
+# against 9% for the day shape). Other stages unchanged. 0 turns it off.
+SUNDAY_PACE_WEIGHT = 0.25
+SUNDAY_PACE_CLAMP = (0.5, 2.0)        # the read against the day-shape Sunday; beyond it the bound stands
 CARRY_POOL_EXTRA = ()
 # A chain's count of the day being carried must hold at least this share of
 # the showings it counted the day before: a lane that missed part of the day
@@ -237,14 +246,19 @@ def complete_cells(cells_by_day):
     return out
 
 
-def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_friday=None):
+def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_friday=None,
+                     pace_sunday=None):
     """{mid_m, low_m, high_m, stage, days, basis} or None when no day is
     reported or counted (pre-release: not this module's stage).
 
     reported: {day: $M}; a Friday reported without a Thursday row holds its
     previews. cells_by_day: {day: {chain: cell}} from chain_census.
     pace_friday: chain_pace.friday_estimate() -- Friday from the film's own
-    pre-sales pace, averaged with the other Friday reads."""
+    pre-sales pace, averaged with the other Friday reads.
+    pace_sunday: chain_pace.sunday_multiple() -- Sunday / Saturday from the
+    film's Sunday pre-sales pace, weighed into a Sunday that still rests on
+    the day shape. Never into a reported Sunday, and not once any chain has
+    counted Sunday's seats (Monday on: the carry decides, or the shape)."""
     reported = {d: v for d, v in ((d, _f((reported or {}).get(d))) for d in DAYS) if v is not None and v >= 0}
     cells_by_day = complete_cells(cells_by_day or {})
     shares = shares or {}
@@ -337,12 +351,21 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
         stage = "complete" if {"Friday", "Saturday"} <= set(reported) else stage
     else:
         value, how = shape_sun, f"Saturday x{ratios['sun_per_sat']:.2f}"
+        counted = False
         if "Saturday" in reported:
             est, note = carried(cells_by_day, shares, "Sunday", "Saturday", reported["Saturday"], pool)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sun <= CARRY_VS_SHAPE[1]:
-                value, how = est, f"seats {note} carried from Saturday"
+                value, how, counted = est, f"seats {note} carried from Saturday", True
                 if "Friday" in reported:
                     stage = "sunday-seats"
+        multiple = _f((pace_sunday or {}).get("multiple"))
+        if (not counted and not cells_by_day.get("Sunday") and multiple and multiple > 0
+                and SUNDAY_PACE_WEIGHT > 0 and shape_sun > 0):
+            # Held within SUNDAY_PACE_CLAMP of the day shape, not dropped: the
+            # far reads point the right way (Drummer Boy, a faith film, x2.05).
+            vs_shape = min(max(multiple / ratios["sun_per_sat"], SUNDAY_PACE_CLAMP[0]), SUNDAY_PACE_CLAMP[1])
+            value = shape_sun * vs_shape ** SUNDAY_PACE_WEIGHT
+            how += f", weighed with Sunday pre-sales pace {pace_sunday.get('chains', '')}".rstrip()
         days["Sunday"] = (value, how)
 
     mid = sum(v for v, _ in days.values())
@@ -386,7 +409,8 @@ def for_movie(movie, weekend_of, reported, chain_data=None, through_date=None, l
     shares = CC.shares_for(weekend_of, exclude_movie=movie) if cells else {}
     pool = POOL + (("REGL",) if cells and CC.regal_pool_ok(weekend_of) else ())
     forecast = weekend_forecast(reported, cells, shares, ratios, pool=pool,
-                                pace_friday=pace_for_movie(movie, weekend_of, reported))
+                                pace_friday=pace_for_movie(movie, weekend_of, reported),
+                                pace_sunday=sunday_pace_for_movie(movie, weekend_of, reported, through_date))
     if forecast:
         # Each chain's own national read per counted day, for chain-census-log.csv.
         usable = complete_cells(cells)
@@ -413,5 +437,28 @@ def pace_for_movie(movie, weekend_of, reported):
                                      set(chain_presales.load_actuals()))
         table, history, openers = _PACE_CACHE["inputs"]
         return chain_pace.friday_estimate(movie, weekend_of, previews, table, history, openers)
+    except Exception:
+        return None
+
+
+def sunday_pace_for_movie(movie, weekend_of, reported, through_date=None):
+    """chain_pace.sunday_multiple() for a film whose Sunday is not reported,
+    or None. The table row is cut at Sunday 10:00 UTC, so a dated replay of
+    an earlier moment (`through_date` before Saturday) does not see it.
+    Never raises: the pace read is an extra."""
+    if _f((reported or {}).get("Sunday")) is not None:
+        return None
+    try:
+        saturday = CC.weekend_dates(weekend_of)
+        saturday = next((date for date, day in saturday.items() if day == "Saturday"), None)
+        if through_date and saturday and through_date < saturday:
+            return None
+        import chain_pace
+        import chain_presales
+        if "sunday" not in _PACE_CACHE:
+            _PACE_CACHE["sunday"] = (chain_pace.load_table(chain_pace.SUNDAY_TABLE_CSV), CC.reported_daily(),
+                                     set(chain_presales.load_actuals()))
+        table, history, openers = _PACE_CACHE["sunday"]
+        return chain_pace.sunday_multiple(movie, weekend_of, table, history, openers)
     except Exception:
         return None

@@ -200,3 +200,193 @@ def friday_estimate(movie, weekend_of, previews_m, table, reported, openers, exc
         return None
     return {"friday_m": math.exp(sum(math.log(e) for e in estimates) / len(estimates)),
             "chains": "+".join(used), "n_train": min(n_train)}
+
+
+# ---------------------------------------------------------------------------
+# Sunday from the film's own pre-sales pace (2026-12-04)
+#
+# Until Sunday's seats are counted (Monday morning), Sunday was Saturday x the
+# median Sunday/Saturday ratio of earlier openings. On Sunday morning the
+# lanes hold a film-specific read of that ratio, per chain:
+#
+#     pace = (seats reserved per Sunday showing) / (seats counted per Saturday showing)
+#
+# and Sunday / Saturday runs at a multiple k of it over earlier openings. Per
+# showing, not totals: the pre lanes read a sample of the showings, the post
+# census reads all of them. Alone it is a poor read of Sunday (27% day miss
+# against 9% for the day ratio), so it only gets SUNDAY_PACE_WEIGHT in
+# chain_forecast.py; there, with Saturday reported, the weekend miss falls
+# from 3.2% to 2.9% leaving one weekend out (27 openings 09-25..11-20, 22
+# with the read) and to 2.6% with k from earlier weekends only, flat over
+# weights 0.15-0.35. The same read of SATURDAY from Friday was tested the
+# same day and refuted (weekend miss 5.5% -> 6.4% at 0.25, far worse above).
+# ---------------------------------------------------------------------------
+SUNDAY_TABLE_CSV = os.path.join(DATA_DIR, "chain-pace-sunday.csv")
+SUNDAY_FIELDS = ["weekend_of", "movie", "chain", "sun_pre", "sun_pre_n", "sat_final", "sat_n", "sat_post_n",
+                 "built_at"]
+MIN_SUN_PRE, MIN_SUN_SHOWINGS = 200, 10
+MIN_SAT_FINAL, MIN_SAT_SHOWINGS = 100, 5
+MIN_SAT_POST_SHARE = 0.5             # Saturday must be a post-show count, not pre-sale reads
+
+
+def sunday_cutoff_time(weekend_of):
+    """Sunday 10:00 UTC: Saturday's shows are over everywhere."""
+    return cutoff_time(weekend_of) + timedelta(days=2)
+
+
+def build_sunday(weekend_of, lane_rows=None):
+    """{(movie_title, chain): {sun_pre, sun_pre_n, sat_final, sat_n, sat_post_n}} at Sunday 10:00 UTC.
+
+    Sunday: each showing's last pre-sale read at or before the cutoff.
+    Saturday: each showing's last read at or before it, the post-show count
+    when there is one (sat_post_n counts those)."""
+    if lane_rows is None:
+        import chain_census
+        lane_rows = chain_census._lane_rows
+    friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
+    sat, sun = (friday + timedelta(days=1)).isoformat(), (friday + timedelta(days=2)).isoformat()
+    cut = sunday_cutoff_time(weekend_of).strftime("%Y-%m-%dT%H:%M:%S")
+    out, titles = {}, {}
+    for chain in CHAINS:
+        sun_pre, sat_last = {}, {}
+        for r in lane_rows(chain, weekend_of):
+            show_date = r.get("show_date")
+            if show_date not in (sat, sun):
+                continue
+            stamp = (r.get("snapshot_time") or "")[:19]
+            if not stamp or stamp > cut:
+                continue
+            post = (r.get("row_kind") or "") == "post-show-census"
+            mk = movie_key(r.get("movie_title"))
+            titles.setdefault(mk, r.get("movie_title"))
+            key = (mk, r.get("theatre_name"), r.get("showtime_id"))
+            if show_date == sun:
+                if not post and (key not in sun_pre or stamp > sun_pre[key][0]):
+                    sun_pre[key] = (stamp, r)
+            else:
+                held = sat_last.get(key)
+                held_post = bool(held) and (held[1].get("row_kind") or "") == "post-show-census"
+                if not held or (post and not held_post) or (post == held_post and stamp > held[0]):
+                    sat_last[key] = (stamp, r)
+        for store, field, count in ((sun_pre, "sun_pre", "sun_pre_n"), (sat_last, "sat_final", "sat_n")):
+            for (mk, _theatre, _sid), (_stamp, r) in store.items():
+                seats = _f(r.get("reserved_seats"))
+                if seats is None or seats < 0 or not mk:
+                    continue
+                cell = out.setdefault((titles[mk], chain), defaultdict(float))
+                cell[field] += seats
+                cell[count] += 1
+                if field == "sat_final" and (r.get("row_kind") or "") == "post-show-census":
+                    cell["sat_post_n"] += 1
+    return {k: dict(v) for k, v in out.items()}
+
+
+def _sunday_rows(weekend_of, stamp, lane_rows=None):
+    return [dict(weekend_of=weekend_of, movie=movie, chain=chain, built_at=stamp,
+                 sun_pre=round(cell.get("sun_pre", 0)), sun_pre_n=int(cell.get("sun_pre_n", 0)),
+                 sat_final=round(cell.get("sat_final", 0)), sat_n=int(cell.get("sat_n", 0)),
+                 sat_post_n=int(cell.get("sat_post_n", 0)))
+            for (movie, chain), cell in sorted(build_sunday(weekend_of, lane_rows).items())]
+
+
+def _append_sunday(rows, path):
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
+    with open(path, "a", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=SUNDAY_FIELDS)
+        if new:
+            writer.writeheader()
+        writer.writerows(rows)
+
+
+def update_sunday_table(weekend_of, now=None, path=None, lane_rows=None):
+    """Append this weekend's Sunday rows once Sunday 10:00 UTC (plus the
+    settle time) has passed and none are on file. Returns the rows added."""
+    path = path or SUNDAY_TABLE_CSV
+    now = now or datetime.now(timezone.utc)
+    if not weekend_of or now < sunday_cutoff_time(weekend_of) + timedelta(minutes=SETTLE_MINUTES):
+        return 0
+    if any(r.get("weekend_of") == weekend_of for r in load_table(path)):
+        return 0
+    rows = _sunday_rows(weekend_of, now.strftime("%Y-%m-%dT%H:%M:%SZ"), lane_rows)
+    if rows:
+        _append_sunday(rows, path)
+    return len(rows)
+
+
+def sunday_pace(row):
+    """Sunday reserved per showing / Saturday counted per showing for one
+    table row, or None when either side is too thin or Saturday is not a
+    post-show count."""
+    pre, pre_n = _f(row.get("sun_pre")) or 0, _f(row.get("sun_pre_n")) or 0
+    final, final_n = _f(row.get("sat_final")) or 0, _f(row.get("sat_n")) or 0
+    if (pre < MIN_SUN_PRE or pre_n < MIN_SUN_SHOWINGS or final < MIN_SAT_FINAL or final_n < MIN_SAT_SHOWINGS
+            or (_f(row.get("sat_post_n")) or 0) < MIN_SAT_POST_SHARE * final_n):
+        return None
+    return (pre / pre_n) / (final / final_n)
+
+
+def sunday_multiple(movie, weekend_of, table, reported, openers, exclude_weekends=None):
+    """{multiple, chains, n_train} or None: the film's Sunday / Saturday read
+    off its pre-sales pace (chains geo-averaged). Trains on the reported
+    Sunday / Saturday of openings strictly before `weekend_of` (a backtest
+    passes `exclude_weekends` instead); holdovers never train it."""
+    mk = movie_key(movie)
+    mine = {}
+    for r in table:
+        if r.get("weekend_of") == weekend_of and movie_key(r.get("movie")) == mk:
+            held = mine.get(r["chain"])
+            if not held or (_f(r.get("sat_n")) or 0) > held[0]:
+                mine[r["chain"]] = ((_f(r.get("sat_n")) or 0), sunday_pace(r))
+    mine = {chain: value for chain, (_n, value) in mine.items()}
+    estimates, used, n_train = [], [], []
+    for chain in CHAINS:
+        if not mine.get(chain):
+            continue
+        logs = {}
+        for r in table:
+            w = r.get("weekend_of") or ""
+            if r.get("chain") != chain:
+                continue
+            if (w in exclude_weekends) if exclude_weekends is not None else not (w < weekend_of):
+                continue
+            key = (w, movie_key(r.get("movie")))
+            days = reported.get(key) or {}
+            p = sunday_pace(r)
+            if key in openers and p and _f(days.get("Saturday")) and _f(days.get("Sunday")):
+                held = logs.get(key)
+                if not held or (_f(r.get("sat_n")) or 0) > held[0]:      # one film, two spellings: fuller read
+                    logs[key] = ((_f(r.get("sat_n")) or 0), math.log(days["Sunday"] / days["Saturday"] / p))
+        if len(logs) < MIN_TRAIN:
+            continue
+        estimates.append(mine[chain] * math.exp(statistics.median(v for _n, v in logs.values())))
+        used.append(chain)
+        n_train.append(len(logs))
+    if not estimates:
+        return None
+    return {"multiple": math.exp(sum(math.log(e) for e in estimates) / len(estimates)),
+            "chains": "+".join(used), "n_train": min(n_train)}
+
+
+def backfill_sunday(weekends, path=None, lane_rows=None):
+    """Rows for past weekends missing from the Sunday table (the table started
+    2026-12-04; the multiple needs earlier openings). Returns the rows added."""
+    path = path or SUNDAY_TABLE_CSV
+    have = {r.get("weekend_of") for r in load_table(path)}
+    added = 0
+    for weekend_of in sorted(set(weekends) - have):
+        cut = sunday_cutoff_time(weekend_of)
+        if datetime.now(timezone.utc) < cut + timedelta(minutes=SETTLE_MINUTES):
+            continue
+        rows = _sunday_rows(weekend_of, "backfill " + cut.strftime("%Y-%m-%dT%H:%M:%SZ"), lane_rows)
+        if rows:
+            _append_sunday(rows, path)
+            added += len(rows)
+    return added
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["--backfill-sunday"] and len(sys.argv) > 2:
+        print(f"chain pace (Sunday): {backfill_sunday(sys.argv[2:])} row(s) added")
+    else:
+        print("usage: python3 chain_pace.py --backfill-sunday WEEKEND [WEEKEND ...]")

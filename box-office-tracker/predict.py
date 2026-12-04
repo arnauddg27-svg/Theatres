@@ -12258,6 +12258,10 @@ def main():
             added = _pace.update_table(replay_weekend)
             if added:
                 print(f"  chain pace: {added} row(s) recorded for {replay_weekend}")
+            # Sunday pre-sales pace: once, by the first live run after Sunday 10:00 UTC.
+            added = _pace.update_sunday_table(replay_weekend)
+            if added:
+                print(f"  chain pace (Sunday): {added} row(s) recorded for {replay_weekend}")
         except Exception as exc:
             print(f"  (chain pace not recorded: {type(exc).__name__}: {exc})")
         # Pre-sale features at each Monday-Thursday cutoff that has passed

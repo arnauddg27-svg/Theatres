@@ -35,6 +35,7 @@ OUTPUT_FILES = [
     "box-office-tracker/data/chain-listing-features.csv",
     # Friday pre-sales pace per film and chain (chain_pace.py, appended by predict.py).
     "box-office-tracker/data/chain-pace.csv",
+    "box-office-tracker/data/chain-pace-sunday.csv",
     "box-office-tracker/data/paper-trades.csv",
     "box-office-tracker/data/bracket-probabilities.csv",
     "box-office-tracker/data/chain-census-log.csv",
@@ -65,6 +66,7 @@ FORECAST_OUTPUT_FILES = [
     "box-office-tracker/data/chain-presale-features.csv",
     "box-office-tracker/data/chain-listing-features.csv",
     "box-office-tracker/data/chain-pace.csv",
+    "box-office-tracker/data/chain-pace-sunday.csv",
     "box-office-tracker/data/paper-trades.csv",
     "box-office-tracker/data/bracket-probabilities.csv",
     "box-office-tracker/data/chain-census-log.csv",
