@@ -1474,7 +1474,7 @@ jobs:
     # Same pre/post design as Alamo; sold = capacity - open seats.
     if: github.event.inputs.phase == 'scrape-harkins'
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -1490,7 +1490,9 @@ jobs:
         run: pip install -r requirements.txt
       - name: Harkins collect
         working-directory: box-office-tracker
-        timeout-minutes: 45
+        # 65 min since 2026-12-04: the collector stops itself at 55 min
+        # (HARKINS_DEADLINE_SEC 3300, was 2100 under a 45-min step).
+        timeout-minutes: 65
         env:
           HARKINS_MODE: ${{ github.event.inputs.cinemark_mode }}
         run: python -u harkins_collect.py

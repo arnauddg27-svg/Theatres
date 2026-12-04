@@ -40,12 +40,16 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleW
 SLEEP = float(os.environ.get("HARKINS_SLEEP_SEC", "0.25"))
 POST_WINDOW_MIN = int(os.environ.get("HARKINS_POST_WINDOW_MIN", "90"))
 BUSINESS_DAY_ROLLOVER_HOUR = 5
-# The step is killed at 45 min, losing every row read so far (pre 12:50Z
+# A killed step loses every row read so far (at 45 min then; pre 12:50Z
 # 2026-10-28: one request stalled for 45 min with no output). urlopen's
 # timeout is per socket read, so a trickling reply never trips it: cap each
 # request's total time, and stop the walk at a deadline so partial rows land.
 REQUEST_MAX_SEC = float(os.environ.get("HARKINS_REQUEST_MAX_SEC", "60"))
-DEADLINE_SEC = float(os.environ.get("HARKINS_DEADLINE_SEC", "2100"))
+# 3300 s since 2026-12-04 (owner's decision; was 2100): every pre pass of
+# 12-03/04 ran into the 35-minute mark with 23-26 of the 32 theatres read
+# (about 90 s a theatre, so a full walk needs ~48 min), and 4 of 8 slots
+# failed their first attempt. The step timeout in the workflow is 65 min.
+DEADLINE_SEC = float(os.environ.get("HARKINS_DEADLINE_SEC", "3300"))
 # Resume (2026-11-28, same fix as the Alamo lane): a pre pass cut at the
 # deadline fails so the slot is retried, but each retry reshuffled and walked
 # from zero. In the holiday week of 2026-11-23 a pass read 25-26 of the 32
