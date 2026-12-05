@@ -1681,7 +1681,10 @@ jobs:
           [ -f "$links" ] && cp "$links" /tmp/cinemark-links-ours.csv
           [ -f box-office-tracker/data/theatres-cinemark.json ] && cp box-office-tracker/data/theatres-cinemark.json /tmp/theatres-cinemark.json
           git reset -q --soft HEAD 2>/dev/null || true
-          for i in 1 2 3 4 5; do
+          # 8 attempts (5 until 2026-12-05): the census is 24 slices, up to
+          # 8 dispatched in one scheduler tick, and slices stopped by the
+          # deadline all finish together. One attempt takes ~8 s.
+          for i in 1 2 3 4 5 6 7 8; do
             git fetch -q origin main
             git reset -q --hard origin/main
             [ -f /tmp/theatres-cinemark.json ] && cp /tmp/theatres-cinemark.json box-office-tracker/data/theatres-cinemark.json
@@ -1717,7 +1720,7 @@ jobs:
             git commit -q -m "data: box office cinemark direct lane"
             git push -q origin HEAD:main && exit 0
             echo "Push attempt $i lost a race, re-applying on the new main..."
-            sleep $((i * 7))
+            sleep $((i * 5 + RANDOM % 10))
           done
           exit 1
 

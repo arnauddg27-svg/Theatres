@@ -248,6 +248,8 @@ def theatre_from_url(url):
 # 10 showings per theatre-film-day, so 6 left ~39% of showings (3,234 of
 # 8,363) uncounted. Cost ~36 KB/proxy read; post runs as 12 slices so each
 # stays ~700 reads (~55 min, ~23 MB) inside the 90-min deadline / 40 MB cap.
+# 24 slices since 2026-12-05 (schedule_box_office_pipeline.CINEMARK_POST_SLICES):
+# holdovers had pushed a slice to 820-1,050 reads and up to 37.8 MB.
 CINEMARK_POST_PER_FILM = _env_int("CINEMARK_POST_PER_FILM", 0)
 _CINEMARK_WINDOW_RAW = _env_int("CINEMARK_POST_SHOW_WINDOW_MIN", 1080)
 CINEMARK_POST_SHOW_WINDOW_MIN = min(_CINEMARK_WINDOW_RAW, 1350)

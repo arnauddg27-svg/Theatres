@@ -71,9 +71,32 @@ class CinemarkCollectTest(unittest.TestCase):
             self.assertEqual({(str(i), str(n)) for i in range(n)},
                              {(s.inputs["cinemark_shard"], s.inputs["cinemark_num_shards"]) for s in at})
         self.assertEqual(len(pre), len({s.name for s in pre}))       # distinct slot names = distinct queues
-        # post census: 12 parallel slices, every showing (2026-09-27)
+        # post census: parallel slices, every showing (2026-09-27)
         self.assertEqual({(str(i), str(n_post)) for i in range(n_post)},
                          {(s.inputs["cinemark_shard"], s.inputs["cinemark_num_shards"]) for s in post})
+        # 24 slices since 2026-12-05, all started inside the 06:20-06:53Z
+        # window the 12 used, at most 2 per 3-minute step, one queue each.
+        self.assertEqual(24, n_post)
+        self.assertEqual(n_post, len({s.name for s in post}))
+        starts = [(s.hour, s.minute) for s in sorted(post, key=lambda s: int(s.inputs["cinemark_shard"]))]
+        self.assertEqual((6, 20), starts[0])
+        self.assertEqual((6, 53), starts[-1])
+        self.assertEqual(starts, sorted(starts))
+        self.assertLessEqual(max(starts.count(t) for t in set(starts)), 2)
+
+    def test_post_slice_start_rolls_over_the_hour(self):
+        import importlib.util
+        from unittest import mock
+        sched_path = (Path(__file__).resolve().parents[1] /
+                      "scripts" / "schedule_box_office_pipeline.py")
+        spec = importlib.util.spec_from_file_location("sched_cin_start_test", sched_path)
+        sched = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = sched
+        spec.loader.exec_module(sched)
+        with mock.patch.object(sched, "CINEMARK_POST_SLICES_PER_STEP", 1):
+            self.assertEqual((6, 59), sched.cinemark_post_start(13))
+            self.assertEqual((7, 2), sched.cinemark_post_start(14))
+            self.assertEqual((7, 29), sched.cinemark_post_start(23))
 
 
 class PerFilmCapTest(unittest.TestCase):

@@ -127,7 +127,27 @@ def pipeline_inputs(
 CINEMARK_PRE_SLICES = 6
 # Post census reads EVERY stored showing (2026-09-27, ~8.4k/day on a
 # weekend) -> twice the pre slicing so each runner stays ~700 reads.
-CINEMARK_POST_SLICES = 12
+# 12 -> 24 on 2026-12-05: with holdovers tracked a slice now carries
+# 820-1,050 showings (26.9-37.8 MB of its 40 MB proxy budget, 55-67 min of
+# its 90), so a two-tentpole weekend (Avengers + Dune, 12-18) would stop
+# every slice at the cap and take Cinemark's count out of the forecast.
+# Half the theatres per runner halves each slice's reads; the per-slice cap
+# and deadline stay as they are. Each runner address also reads ~88 maps
+# directly before Cinemark's per-address cap sends it to the proxy, so more
+# runners means fewer metered reads for the same census.
+CINEMARK_POST_SLICES = 24
+# Slices started per 3-minute step: 24 slices still all start in the
+# 06:20-06:53Z window the 12 used (a later start would read the eastern
+# theatres later in their night than has ever been measured).
+CINEMARK_POST_SLICES_PER_STEP = 2
+CINEMARK_POST_START = (6, 20)
+
+
+def cinemark_post_start(shard: int) -> tuple[int, int]:
+    """(hour, minute) UTC at which a post-census slice is dispatched."""
+    hour, minute = CINEMARK_POST_START
+    minute += 3 * (shard // CINEMARK_POST_SLICES_PER_STEP)
+    return hour + minute // 60, minute % 60
 
 
 def cinemark_slot_inputs(mode: str = "", shard: int | None = None,
@@ -541,11 +561,12 @@ SLOTS: tuple[Slot, ...] = (
              frozenset({0, 1, 2, 3, 4, 5, 6}), h, 15, webedia_slot_inputs())
         for h in (14, 18, 21, 0, 2, 4, 6, 8)
     ],
-    # Post-show census in 12 parallel slices (2026-09-27): EVERY stored
-    # showing of the day, each slice ~1/12 of the pool on its own runner.
+    # Post-show census in parallel slices (2026-09-27; 24 since 2026-12-05):
+    # EVERY stored showing of the day, each slice 1/CINEMARK_POST_SLICES of
+    # the pool on its own runner.
     *[
         Slot(f"cinemark post 06:20Z s{s}", "box office scrape-cinemark ALL",
-             frozenset({0, 1, 5, 6}), 6, 20 + 3 * s,
+             frozenset({0, 1, 5, 6}), *cinemark_post_start(s),
              cinemark_slot_inputs("post", shard=s, num_shards=CINEMARK_POST_SLICES))
         for s in range(CINEMARK_POST_SLICES)
     ],
