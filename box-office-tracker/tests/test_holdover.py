@@ -331,6 +331,84 @@ class CensusBaseTest(unittest.TestCase):
             self.assertIsNone(F.theatre_counts("other", "2026-10-16", meta, counts))
 
 
+class WeekdayForecastTest(unittest.TestCase):
+    """2026-12-05: before the weekend, the week's own Thursday (Wednesday
+    before it is out) replaces 'base weekend x the median drop'."""
+    FIT = {"1-2": {"school": {"Thursday": {"a": 0.9, "b": 0.6, "n": 100, "band_q10_q90": [0.8, 1.25]}},
+                   "all": {"Thursday": {"a": 0.4, "b": 0.45, "n": 170, "band_q10_q90": [0.78, 1.25]},
+                           "Wednesday": {"a": 0.4, "b": 0.47, "n": 170, "band_q10_q90": [0.77, 1.3]}}},
+           "2-3": {"all": {"Thursday": {"a": 0.25, "b": 0.35, "n": 170, "band_q10_q90": [0.78, 1.28]}}}}
+
+    def test_thursday_first_then_wednesday_season_line_then_all(self):
+        import math
+        daily = {date(2026, 10, 21): ("2", 0.9), date(2026, 10, 22): ("2", 0.7)}
+        mid, low, high, stage, day, gross = F.weekday_forecast(20.0, daily, "2026-10-23", "1-2", self.FIT)
+        self.assertEqual((stage, day, gross), ("thu_known", "Thursday", 0.7))
+        self.assertAlmostEqual(mid, 20.0 * math.exp(0.9 + 0.6 * math.log(0.7 / 20.0)))          # the school line
+        self.assertAlmostEqual((low / mid, high / mid), (0.8, 1.25))
+        del daily[date(2026, 10, 22)]                                                            # Thursday not out yet
+        mid, _, _, stage, day, _ = F.weekday_forecast(20.0, daily, "2026-10-23", "1-2", self.FIT)
+        self.assertEqual((stage, day), ("wed_known", "Wednesday"))
+        self.assertAlmostEqual(mid, 20.0 * math.exp(0.4 + 0.47 * math.log(0.9 / 20.0)))         # no school line: all
+        # no line for Wednesday before a 3rd weekend, no pair, no weekday: the old prior stands
+        self.assertIsNone(F.weekday_forecast(20.0, daily, "2026-10-23", "2-3", self.FIT))
+        self.assertIsNone(F.weekday_forecast(20.0, daily, "2026-10-23", "1-3", self.FIT))
+        self.assertIsNone(F.weekday_forecast(20.0, {}, "2026-10-23", "1-2", self.FIT))
+        self.assertEqual(["school", "summer", "summer", "holiday", "holiday", "school"],
+                         [F.weekday_season(d) for d in ("2026-10-23", "2026-05-22", "2026-08-14", "2026-11-27",
+                                                        "2026-12-18", "2027-01-08")])
+
+    def _row(self, daily, entry, fit=None):
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch.object(F, "fetch_daily", return_value=daily), \
+                mock.patch.object(F, "load_weekday", return_value=self.FIT if fit is None else fit), \
+                mock.patch.object(F, "census_by_theatre", return_value={}), \
+                mock.patch.object(F, "theatre_counts", return_value=None):
+            path = os.path.join(td, "actuals.csv")
+            with open(path, "w") as f:
+                f.write("weekend_of,movie_title,day,gross_m\n")
+            return F.film_forecast(entry, {"1-2": SHAPE, "2-3": SHAPE}, actuals_path=path)
+
+    OPENING = {date(2026, 10, 15): ("P", 1.0), date(2026, 10, 16): ("1", 6.0),
+               date(2026, 10, 17): ("1", 6.0), date(2026, 10, 18): ("1", 4.0)}
+    ENTRY = {"weekend_of": "2026-10-23", "movie": "Film", "weekend_num": "2", "opening_weekend_of": "2026-10-16"}
+
+    def test_film_forecast_uses_the_weekday_until_a_day_of_the_weekend_is_known(self):
+        import math
+        prior = self._row(dict(self.OPENING), self.ENTRY)
+        self.assertEqual((prior["forecast_stage"], prior["headline_mid_m"]), ("prior", 8.0))      # 16.0 x 0.5
+        held = self._row({**self.OPENING, date(2026, 10, 22): ("2", 0.7)}, self.ENTRY)
+        self.assertEqual(held["forecast_stage"], "thu_known")
+        self.assertAlmostEqual(held["headline_mid_m"], 16.0 * math.exp(0.9 + 0.6 * math.log(0.7 / 16.0)), places=3)
+        self.assertIn("held to this Thursday's $0.70M", held["base"])
+        self.assertLess(held["headline_low_m"], held["headline_mid_m"])
+        # once Friday is reported the day shape takes over
+        friday = self._row({**self.OPENING, date(2026, 10, 22): ("2", 0.7), date(2026, 10, 23): ("2", 2.5)}, self.ENTRY)
+        self.assertEqual(friday["forecast_stage"], "fri_known")
+        # no fitted lines on file: the old prior
+        self.assertEqual(self._row({**self.OPENING, date(2026, 10, 22): ("2", 0.7)}, self.ENTRY, fit={})["forecast_stage"],
+                         "prior")
+
+    def test_backtest_line_recovers_a_known_relation_and_drops_one_that_adds_nothing(self):
+        import math
+        rows = [{"film": i, "friday": f"2025-03-{1 + i % 28:02d}", "season": "school", "base": 10.0 + i,
+                 "Thursday": 0.2 + 0.01 * i, "target": (10.0 + i) * math.exp(0.5 + 0.6 * math.log((0.2 + 0.01 * i) / (10.0 + i)))}
+                for i in range(40)]
+        line = B.weekday_line(rows, "Thursday")
+        self.assertAlmostEqual(line["a"], 0.5, places=6)
+        self.assertAlmostEqual(line["b"], 0.6, places=6)
+        self.assertAlmostEqual(B.weekday_estimate(line, 20.0, 0.5), 20.0 * math.exp(0.5 + 0.6 * math.log(0.5 / 20.0)))
+        self.assertIsNone(B.weekday_line(rows[:10], "Thursday"))            # too few films
+        self.assertIsNone(B.weekday_line(rows, "Wednesday"))                # no such day
+        with mock.patch.object(B, "weekday_rows", side_effect=lambda films, n, b: rows if (b, n) == (1, 2) else []):
+            fitted = B.weekday_fit([])
+        self.assertEqual(list(fitted), ["1-2"])
+        self.assertEqual(fitted["1-2"]["school"]["Thursday"]["n"], 40)
+        flat = [dict(r, target=r["base"] * 0.5) for r in rows]             # the weekday says nothing the drop does not
+        with mock.patch.object(B, "weekday_rows", side_effect=lambda films, n, b: flat if (b, n) == (1, 2) else []):
+            self.assertEqual(B.weekday_fit([]), {})
+
+
 class GradeLogTest(unittest.TestCase):
     def test_bracket_bounds(self):
         self.assertEqual(F.bracket_bounds("10m-12m"), (10.0, 12.0))

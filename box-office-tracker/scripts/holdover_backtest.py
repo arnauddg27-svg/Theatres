@@ -107,9 +107,17 @@ def fetch_all(cache_path=None, log=print, comps_csv=None):
         w = film_weekends(daily, opening_m)
         if w:
             first = min(daily)
+            fri = first + timedelta(days=(4 - first.weekday()) % 7)
+            weekdays = {}
+            for n in (2, 3):
+                target = fri + timedelta(days=7 * (n - 1))
+                got = {day: daily[target - timedelta(days=off)][1] for day, off in (("Thursday", 1), ("Wednesday", 2))
+                       if daily.get(target - timedelta(days=off)) and daily[target - timedelta(days=off)][1] > 0}
+                if got:
+                    weekdays[n] = got
             films.append({"movie": r["movie"], "year": r["release_year"],
                           "genre": r.get("genre", ""), "audience": r.get("audience_type", ""), "w": w,
-                          "opening_friday": first + timedelta(days=(4 - first.weekday()) % 7)})
+                          "opening_friday": fri, "weekdays": weekdays})
     return films
 
 
@@ -322,6 +330,101 @@ def calendar_fit(films, extras):
     return out
 
 
+# ─── The week's own weekdays (holdover_forecast.weekday_forecast) ──────────
+WEEKDAY_DAYS = ("Thursday", "Wednesday")
+WEEKDAY_MIN_FILMS = 25
+WEEKDAY_MIN_GAIN_PCT = 1.0       # a line is kept only if it beats the median drop by this, leave-one-film-out
+WEEKDAY_SEASONS = ("all", "school", "summer", "holiday")
+
+
+def weekday_rows(films, n, b):
+    """One row per film with weekends b and n and a weekday before weekend n,
+    ordinary weekends only (the holiday multipliers keep their own path)."""
+    import holdover_forecast as HF
+    rows = []
+    for idx, f in enumerate(films):
+        w, fri = f["w"], f.get("opening_friday")
+        got = (f.get("weekdays") or {}).get(n) or {}
+        if not fri or b not in w or n not in w or not got:
+            continue
+        base_fri, target_fri = fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))
+        if holiday_role(base_fri, target_fri) or calendar_key(base_fri, target_fri):
+            continue
+        rows.append(dict(got, film=idx, friday=target_fri.isoformat(), season=HF.weekday_season(target_fri.isoformat()),
+                         base=_total(w[b]) + w[b].get("previews", 0), target=_total(w[n])))
+    return rows
+
+
+def weekday_line(rows, day):
+    """Least squares of ln(target / base) on ln(weekday / base), or None."""
+    pts = [(math.log(r[day] / r["base"]), math.log(r["target"] / r["base"])) for r in rows if r.get(day)]
+    if len(pts) < WEEKDAY_MIN_FILMS:
+        return None
+    mx, my = statistics.mean(x for x, _ in pts), statistics.mean(y for _, y in pts)
+    var = sum((x - mx) ** 2 for x, _ in pts)
+    if var <= 0:
+        return None
+    slope = sum((x - mx) * (y - my) for x, y in pts) / var
+    return {"a": my - slope * mx, "b": slope, "n": len(pts)}
+
+
+def weekday_estimate(line, base, weekday):
+    return base * math.exp(line["a"] + line["b"] * math.log(weekday / base))
+
+
+def weekday_fit(films, prior_only=False):
+    """{pair: {season: {day: {a, b, n, band_q10_q90, backtest_mean_abs_pct}}}}.
+    The band and the backtest are leave-one-film-out (prior_only: from films
+    that opened earlier); 'prior' in the backtest is base x the median drop
+    of the same other films."""
+    out = {}
+    for b, n in ((1, 2), (1, 3), (2, 3)):
+        rows = weekday_rows(films, n, b)
+        by_season = {}
+        for season in WEEKDAY_SEASONS:
+            sel = rows if season == "all" else [r for r in rows if r["season"] == season]
+            for day in WEEKDAY_DAYS:
+                line = weekday_line(sel, day)
+                if not line:
+                    continue
+                ratios, errs, prior_errs = [], [], []
+                for r in sel:
+                    if not r.get(day):
+                        continue
+                    keep = (lambda x: x["film"] != r["film"] and (not prior_only or x["friday"] < r["friday"]))
+                    rest, rest_all = [x for x in sel if keep(x)], [x for x in rows if keep(x)]
+                    other = weekday_line(rest, day)
+                    if not other or not rest_all:
+                        continue
+                    est = weekday_estimate(other, r["base"], r[day])
+                    ratios.append(r["target"] / est)
+                    errs.append(abs(est / r["target"] - 1) * 100)
+                    drop = statistics.median(x["target"] / x["base"] for x in rest_all)
+                    prior_errs.append(abs(r["base"] * drop / r["target"] - 1) * 100)
+                if len(ratios) < WEEKDAY_MIN_FILMS:
+                    continue
+                if statistics.mean(prior_errs) - statistics.mean(errs) < WEEKDAY_MIN_GAIN_PCT:
+                    continue          # no better than the median drop: Wednesday before a 3rd weekend
+                by_season.setdefault(season, {})[day] = {
+                    "a": round(line["a"], 4), "b": round(line["b"], 4), "n": line["n"],
+                    "band_q10_q90": [round(_quantile(ratios, 0.1), 4), round(_quantile(ratios, 0.9), 4)],
+                    "backtest_mean_abs_pct": {"weekday": round(statistics.mean(errs), 2),
+                                              "prior": round(statistics.mean(prior_errs), 2), "n": len(errs)}}
+        if by_season:
+            out[f"{b}-{n}"] = by_season
+    return out
+
+
+def print_weekday(fitted, label):
+    print(f"\nBefore the weekend, from the week's own weekday ({label}; ordinary weekends):")
+    for pair, by_season in fitted.items():
+        for season, days in by_season.items():
+            for day, got in days.items():
+                bt = got["backtest_mean_abs_pct"]
+                print(f"  {pair} {season:8s} {day:9s} n={bt['n']:3d}  median drop {bt['prior']:5.1f}%  ->  weekday {bt['weekday']:5.1f}%"
+                      f"   (a {got['a']:+.3f}, b {got['b']:.3f}, band {got['band_q10_q90']})")
+
+
 def _quantile(xs, q):
     xs = sorted(xs)
     pos = q * (len(xs) - 1)
@@ -370,9 +473,24 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true", help=f"write {os.path.relpath(OUT_JSON)}")
     ap.add_argument("--write-holiday", action="store_true",
                     help="add or refresh only the holiday multipliers in the file, leaving the fitted shapes")
+    ap.add_argument("--write-weekday", action="store_true",
+                    help="add or refresh only the weekday lines in the file, leaving everything else")
     args = ap.parse_args(argv)
     films = fetch_all(args.cache)
     print(f"holdover backtest: {len(films)} films with a matched opening weekend")
+    weekday = weekday_fit(films)
+    print_weekday(weekday, "leave-one-film-out")
+    print_weekday(weekday_fit(films, prior_only=True), "films that opened earlier only")
+    if args.write_weekday:
+        with open(OUT_JSON) as f:
+            current = json.load(f)
+        current["weekday"] = weekday
+        current["weekday_fitted_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with open(OUT_JSON, "w") as f:
+            json.dump(current, f, indent=2)
+            f.write("\n")
+        print(f"\nwrote the weekday lines to {OUT_JSON}")
+        return 0
     holiday = {"thanksgiving": holiday_fit(films)}
     extras = fetch_all(args.cache, comps_csv=HOLIDAY_COMPS_CSV) if os.path.exists(HOLIDAY_COMPS_CSV) else []
     holiday["calendar"] = calendar_fit(films, extras)
@@ -410,7 +528,7 @@ def main(argv=None):
         return 0
     out = {"fitted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "source": "scripts/holdover_backtest.py over data/historical-comps.csv (The Numbers dailies)",
-           "weekends": {}, "holiday": holiday}
+           "weekends": {}, "holiday": holiday, "weekday": weekday}
     for b, n in ((1, 2), (1, 3), (2, 3)):
         p = fit(films, n, b)
         if not p:

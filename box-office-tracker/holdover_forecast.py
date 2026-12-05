@@ -87,6 +87,70 @@ def load_shape(path=SHAPE_JSON):
         return json.load(f)["weekends"]
 
 
+# ─── The week's own weekdays, before the weekend starts ────────────────────
+# Until Friday is reported the forecast was "base weekend x the median drop",
+# the same drop for every film. The film's Thursday (Wednesday before it is
+# out) says how it is holding this week:
+#     ln(weekend / base) = a + b * ln(weekday / base)
+# fitted per base -> target pair and season by scripts/holdover_backtest.py.
+# 2026-12-05, The Numbers dailies of 2021-26 openings, leave-one-film-out,
+# ordinary weekends: weekend 1->2 22.2% -> 14.4% from Thursday (14.9% from
+# Wednesday), 2->3 23.2% -> 19.3% (21.8%); from earlier weekends only, all
+# pairs, 23.6% -> 17.9% (19.9%). A line is on file only where it beat the
+# median drop by a point (not Wednesday before a 3rd weekend). Around
+# Thanksgiving the same lines beat the holiday prior too (target weekend
+# 24.3% -> 9.0%, n=10; the weekend after 17.5% -> 13.4%, n=7). Not used when
+# Christmas Day or New Year's Day is the Friday of either weekend: the
+# Thursday before is Christmas Eve or New Year's Eve, and no fitted year has one.
+WEEKDAY_STAGE = {"Thursday": "thu_known", "Wednesday": "wed_known"}
+WEEKDAY_OFFSET = {"Thursday": 1, "Wednesday": 2}
+
+
+def weekday_season(friday):
+    """'summer' (Memorial Day weekend to mid-August), 'holiday' (Thanksgiving
+    weekend, 15 December to 2 January), 'school' otherwise. Same calendar as
+    chain_forecast.season_of."""
+    month, day = int(str(friday)[5:7]), int(str(friday)[8:10])
+    if month in (6, 7) or (month == 8 and day <= 15) or (month == 5 and day >= 22):
+        return "summer"
+    if (month == 12 and day >= 15) or (month == 1 and day <= 2) or (month == 11 and 22 <= day <= 28):
+        return "holiday"
+    return "school"
+
+
+def load_weekday(path=SHAPE_JSON):
+    """{pair: {season: {day: {a, b, n, band_q10_q90}}}} or {}."""
+    try:
+        with open(path) as f:
+            return json.load(f).get("weekday") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def weekday_forecast(base_total, daily, weekend, pair, fitted):
+    """(mid, low, high, stage, day, gross_m) from the latest reported weekday
+    before `weekend`, or None. daily: {date: (rank, gross_m)}."""
+    import math
+    by_pair = (fitted or {}).get(pair) or {}
+    if not by_pair or not daily or not base_total or base_total <= 0:
+        return None
+    friday = datetime.strptime(weekend, "%Y-%m-%d").date()
+    season = weekday_season(weekend)
+    for day in ("Thursday", "Wednesday"):
+        got = daily.get(friday - timedelta(days=WEEKDAY_OFFSET[day]))
+        try:
+            gross = float(got[1]) if got else 0.0
+        except (TypeError, ValueError, IndexError):
+            gross = 0.0
+        line = (by_pair.get(season) or {}).get(day) or (by_pair.get("all") or {}).get(day)
+        if gross <= 0 or not line:
+            continue
+        mid = base_total * math.exp(line["a"] + line["b"] * math.log(gross / base_total))
+        q10, q90 = line["band_q10_q90"]
+        return mid, mid * q10, mid * q90, WEEKDAY_STAGE[day], day, gross
+    return None
+
+
 def load_holiday(path=SHAPE_JSON):
     """{'thanksgiving': {'target': {...}, 'base': {...}}} or {} (scripts/holdover_backtest.py)."""
     try:
@@ -374,6 +438,12 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
     if not res:
         return None
     mid, low, high, stage, day_m = res
+    if stage == "prior" and (not holiday_label or holiday_label.startswith("thanksgiving")):
+        base_total = sum(base[d] for d in DAYS) + (base.get("Thursday") or 0)
+        from_weekday = weekday_forecast(base_total, daily, weekend, pair, load_weekday())
+        if from_weekday:
+            mid, low, high, stage, weekday, gross = from_weekday
+            base_label = f"{base_label}, held to this {weekday}'s ${gross:.2f}M"
     latest = max((d for d in known), key=DAYS.index, default=None)
     return {"weekend_of": weekend, "movie": movie, "weekend_num": n, "opening_weekend_of": opening,
             "opening_m": (round(sum(o[d] for d in DAYS) + (o.get("Thursday") or 0), 3)

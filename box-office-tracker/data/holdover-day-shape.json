@@ -451,5 +451,242 @@
       }
     }
   },
-  "holiday_fitted_at": "2026-12-02T20:02:36Z"
+  "holiday_fitted_at": "2026-12-02T20:02:36Z",
+  "weekday": {
+    "1-2": {
+      "all": {
+        "Thursday": {
+          "a": 0.4152,
+          "b": 0.4592,
+          "n": 178,
+          "band_q10_q90": [
+            0.7782,
+            1.252
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 15.12,
+            "prior": 20.51,
+            "n": 178
+          }
+        },
+        "Wednesday": {
+          "a": 0.3947,
+          "b": 0.4662,
+          "n": 176,
+          "band_q10_q90": [
+            0.7671,
+            1.2955
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 15.68,
+            "prior": 20.14,
+            "n": 176
+          }
+        }
+      },
+      "school": {
+        "Thursday": {
+          "a": 0.9337,
+          "b": 0.6211,
+          "n": 102,
+          "band_q10_q90": [
+            0.7978,
+            1.2566
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 14.75,
+            "prior": 21.01,
+            "n": 102
+          }
+        },
+        "Wednesday": {
+          "a": 0.6571,
+          "b": 0.5416,
+          "n": 100,
+          "band_q10_q90": [
+            0.7913,
+            1.3093
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 16.34,
+            "prior": 20.36,
+            "n": 100
+          }
+        }
+      },
+      "summer": {
+        "Thursday": {
+          "a": 0.4383,
+          "b": 0.5002,
+          "n": 63,
+          "band_q10_q90": [
+            0.8256,
+            1.1721
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 10.95,
+            "prior": 16.28,
+            "n": 63
+          }
+        },
+        "Wednesday": {
+          "a": 0.4974,
+          "b": 0.5428,
+          "n": 63,
+          "band_q10_q90": [
+            0.831,
+            1.1793
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 10.93,
+            "prior": 16.28,
+            "n": 63
+          }
+        }
+      }
+    },
+    "1-3": {
+      "all": {
+        "Thursday": {
+          "a": 0.8321,
+          "b": 0.6891,
+          "n": 180,
+          "band_q10_q90": [
+            0.7304,
+            1.4165
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 24.76,
+            "prior": 40.07,
+            "n": 180
+          }
+        },
+        "Wednesday": {
+          "a": 0.4532,
+          "b": 0.5961,
+          "n": 178,
+          "band_q10_q90": [
+            0.6879,
+            1.4394
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 28.83,
+            "prior": 39.18,
+            "n": 178
+          }
+        }
+      },
+      "school": {
+        "Thursday": {
+          "a": 1.3001,
+          "b": 0.7983,
+          "n": 113,
+          "band_q10_q90": [
+            0.7486,
+            1.3286
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 22.82,
+            "prior": 41.66,
+            "n": 113
+          }
+        },
+        "Wednesday": {
+          "a": 0.7795,
+          "b": 0.6685,
+          "n": 112,
+          "band_q10_q90": [
+            0.7619,
+            1.4395
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 30.27,
+            "prior": 41.57,
+            "n": 112
+          }
+        }
+      },
+      "summer": {
+        "Thursday": {
+          "a": 1.2386,
+          "b": 0.8679,
+          "n": 58,
+          "band_q10_q90": [
+            0.7803,
+            1.2479
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 16.18,
+            "prior": 34.71,
+            "n": 58
+          }
+        },
+        "Wednesday": {
+          "a": 0.8327,
+          "b": 0.7787,
+          "n": 58,
+          "band_q10_q90": [
+            0.7557,
+            1.2734
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 20.97,
+            "prior": 34.71,
+            "n": 58
+          }
+        }
+      }
+    },
+    "2-3": {
+      "all": {
+        "Thursday": {
+          "a": 0.2504,
+          "b": 0.3526,
+          "n": 173,
+          "band_q10_q90": [
+            0.7832,
+            1.2773
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 19.72,
+            "prior": 22.25,
+            "n": 173
+          }
+        }
+      },
+      "school": {
+        "Thursday": {
+          "a": 0.5798,
+          "b": 0.4605,
+          "n": 106,
+          "band_q10_q90": [
+            0.8084,
+            1.2791
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 21.79,
+            "prior": 24.3,
+            "n": 106
+          }
+        }
+      },
+      "summer": {
+        "Thursday": {
+          "a": 0.4163,
+          "b": 0.4624,
+          "n": 58,
+          "band_q10_q90": [
+            0.8197,
+            1.2044
+          ],
+          "backtest_mean_abs_pct": {
+            "weekday": 14.94,
+            "prior": 17.59,
+            "n": 58
+          }
+        }
+      }
+    }
+  },
+  "weekday_fitted_at": "2026-12-05T18:55:36Z"
 }
