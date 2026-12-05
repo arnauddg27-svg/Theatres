@@ -57,8 +57,19 @@ W_MODEL_WITH_MARKET = {
     "presales": 0.0, "after-previews": 0.0, "after-friday": 0.4,
     "after-saturday": 0.85, "after-sunday": 1.0, "complete": 1.0,
 }
+# Re-fitted 2026-12-05 against the chain model (the 0.5 / 0.85 before it were
+# fitted against the AMC-era headline, which missed by twice as much). 23
+# openings 09-25..11-20 with a trade number, weekend miss by weight on the model:
+#   Thursday reported   0.5: 17.8%   0.85: 15.6%   1.0: 17.5%
+#   Friday's seats in   0.5: 17.5%   0.85: 14.8%   1.0: 16.2%
+#   Friday reported     0.85: 8.1%   1.0: 6.7%     (worst 20% both)
+#   Saturday's seats in 0.85: 6.5%   1.0: 5.3%
+# Same order with shares fitted on earlier weekends only. Once a full day is
+# reported the trade number is stale and only adds error; before that a
+# small weight still helps. Pre-sales is not the chain model's stage and is
+# left as it was.
 W_MODEL_WITH_TRADE = {
-    "presales": 0.35, "after-previews": 0.5, "after-friday": 0.85,
+    "presales": 0.35, "after-previews": 0.85, "after-friday": 1.0,
     "after-saturday": 1.0, "after-sunday": 1.0, "complete": 1.0,
 }
 # Weight on the other chains' pre-sales estimate before release
