@@ -34,7 +34,13 @@ class WeekendForecastTest(unittest.TestCase):
     def test_friday_seats_are_averaged_with_the_previews_read(self):
         fc = CF.weekend_forecast({"Thursday": 2.0}, {"Friday": cells(6.0)}, SHARES, RATIOS)
         self.assertEqual(fc["stage"], "friday-seats")
-        self.assertAlmostEqual(fc["days"]["Friday"]["value_m"], math.sqrt(6.0 * 4.8), places=6)
+        # 2026-12-05: Friday's own seat count weighs FRIDAY_SEATS_WEIGHT, each other read 1.
+        w = CF.FRIDAY_SEATS_WEIGHT
+        self.assertEqual(w, 2.0)
+        self.assertAlmostEqual(fc["days"]["Friday"]["value_m"], (6.0 ** w * 4.8) ** (1 / (w + 1)), places=6)
+        with mock.patch.object(CF, "FRIDAY_SEATS_WEIGHT", 1.0):
+            flat = CF.weekend_forecast({"Thursday": 2.0}, {"Friday": cells(6.0)}, SHARES, RATIOS)
+        self.assertAlmostEqual(flat["days"]["Friday"]["value_m"], math.sqrt(6.0 * 4.8), places=6)
 
     def test_friday_reported_without_a_thursday_row_holds_its_previews(self):
         fc = CF.weekend_forecast({"Friday": 3.8}, {}, SHARES, RATIOS)
@@ -240,7 +246,8 @@ class AuditFixesTest(unittest.TestCase):
         self.assertAlmostEqual(fc["days"]["Friday"]["value_m"], math.sqrt(4.8 * 3.0), places=6)
         self.assertIn("pre-sales pace CNMK+HARK", fc["days"]["Friday"]["how"])
         with_seats = CF.weekend_forecast({"Thursday": 2.0}, {"Friday": cells(6.0)}, SHARES, RATIOS, pace_friday=pace)
-        self.assertAlmostEqual(with_seats["days"]["Friday"]["value_m"], (6.0 * 4.8 * 3.0) ** (1 / 3), places=6)
+        w = CF.FRIDAY_SEATS_WEIGHT            # the seat count against two other reads
+        self.assertAlmostEqual(with_seats["days"]["Friday"]["value_m"], (6.0 ** w * 4.8 * 3.0) ** (1 / (w + 2)), places=6)
         reported = CF.weekend_forecast({"Thursday": 2.0, "Friday": 5.0}, {}, SHARES, RATIOS, pace_friday=pace)
         self.assertEqual(reported["days"]["Friday"]["value_m"], 5.0)
 

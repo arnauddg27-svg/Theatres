@@ -55,6 +55,12 @@ CARRY_VS_SHAPE = (0.5, 2.0)
 # carry (3.4% against 3.9%). Friday's reads are averaged with equal weights
 # (0.3 / 0.5 / 0.7 / 1.0 on the seat read: flat within half a point).
 SATURDAY_CARRY_WEIGHT = 0.75
+# Weight of Friday's own seat count among the Friday reads (the others 1
+# each). On the 13 openings with a count it misses Friday by 11% alone,
+# against 19% for previews x ratio and 26% for the pace. friday-seats stage,
+# 25 openings: 16.9 -> 16.6% (median 15.5 -> 13.8), earlier weekends only
+# 15.7 -> 15.3%; flat from 2 to 5, worse at 20.
+FRIDAY_SEATS_WEIGHT = 2.0
 # Sunday from the film's Sunday pre-sales pace (chain_pace.sunday_multiple),
 # log-averaged with the day-shape Sunday until Sunday's seats are counted.
 # Backtest 2026-12-04 (scripts/chain_forecast_backtest.py, 27 openings, 22
@@ -110,16 +116,21 @@ GROUP_SHRINK_K = 10
 # previews by season was worse still (19.7% / 18.4%).
 SEASON_GROUPS = True
 
-# Evidence stage -> log-sd of (forecast / actual) in the backtest, n in the
-# comment. Used for the band only; refit with scripts/chain_forecast_backtest.py.
+# Evidence stage -> log-sd of (forecast / actual), used for the band only.
+# Measured by the stage the forecast itself reports (scratch cover.py over
+# the backtest weekends, 2026-12-05), not by the moment of the weekend: the
+# old 0.24 / 0.10 / 0.045 for the three seat-count stages came from backtest
+# states in which half the films had no count, and the band held 100% of
+# the actuals where a count existed. New values carry a margin over the
+# measured sd (n is 14-19 and a replay flatters).
 STAGE_SIGMA = {
     "thursday-seats": 0.35,        # previews themselves estimated from seats; not backtested as a stage
-    "previews-reported": 0.25,     # n=24, mean miss 18.5% (live AMC-era headline 24%)
-    "friday-seats": 0.24,          # n=24, mean miss 17%
-    "friday-reported": 0.11,       # n=26, mean miss 8% (live 10%)
-    "saturday-seats": 0.10,        # n=26, mean miss 7%
-    "saturday-reported": 0.05,     # n=26, mean miss 3% (live 4%)
-    "sunday-seats": 0.045,         # n=26, mean miss 2%
+    "previews-reported": 0.25,     # n=29, measured 0.25, 79% inside the band
+    "friday-seats": 0.16,          # n=14, measured 0.14 (0.11 on earlier weekends only); was 0.24
+    "friday-reported": 0.11,       # n=40, measured 0.11, 82% inside
+    "saturday-seats": 0.055,       # n=14, measured 0.04; was 0.10
+    "saturday-reported": 0.05,     # n=35, measured 0.055, 89% inside
+    "sunday-seats": 0.025,         # n=19, measured 0.015; was 0.045
 }
 
 
@@ -361,6 +372,11 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
             how.append(f"Saturday / {ratios['sat_per_fri']:.2f}")
             stage = "previews-reported"
         friday = _geo(candidates)             # equal log-weights (swept: flat)
+        if count and FRIDAY_SEATS_WEIGHT != 1 and len(candidates) > 1:
+            # candidates[0] is the seat count of Friday itself.
+            others = _geo(candidates[1:])
+            friday = math.exp((FRIDAY_SEATS_WEIGHT * math.log(candidates[0]) + (len(candidates) - 1) * math.log(others))
+                              / (FRIDAY_SEATS_WEIGHT + len(candidates) - 1))
         if not friday:
             return None
         days["Friday"] = (friday, " and ".join(how))
