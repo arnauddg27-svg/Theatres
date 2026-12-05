@@ -82,6 +82,17 @@ MIN_TARGET_SHOWINGS = 0.85
 # would read the day 6% low. Theatres catch it: over 110 chain-days the lowest
 # day-over-day theatre ratio is 0.96 (Cinemark never under 0.98).
 MIN_TARGET_THEATRES = 0.95
+# The carry compares each chain's two days per theatre counted. Until
+# 2026-12-05 it compared totals and wanted the later day at 0.95 of the
+# earlier day's theatres: two failed census slices of 24 (0.92) threw the
+# day's count away, and a count short on the EARLIER day passed and
+# inflated the carry by the missing share (0.83 of the theatres on Friday
+# -> Saturday read 20% high). Coverage of either day down to
+# MIN_CARRY_COVERAGE of the other is carried per theatre; showings are
+# compared per theatre too, so a day read only through its matinees is
+# still refused.
+CARRY_PER_THEATRE = True
+MIN_CARRY_COVERAGE = 0.6
 # For a chain's count standing on its own (no carry), against the most
 # theatres the same chain counted on an earlier day of the weekend.
 MIN_STANDALONE_THEATRES = 0.85
@@ -259,27 +270,50 @@ def pooled(cells, day, shares, pool=POOL, chains=None):
 
 def carried(cells_by_day, shares, day, prev, prev_reported, pool=POOL):
     """reported(prev) x pooled(day) / pooled(prev) over the chains counted on
-    both days, or (None, reason) when the counts cannot be trusted."""
+    both days, or (None, reason) when the counts cannot be trusted.
+
+    With CARRY_PER_THEATRE each chain's two days are compared per theatre
+    counted, so a count that is missing some theatres on either day (census
+    slices that failed: the slices interleave the pool, so what is missing is
+    a random sample) still carries without bias."""
     a, b = cells_by_day.get(day) or {}, cells_by_day.get(prev) or {}
     pool = tuple(pool) + tuple(c for c in CARRY_POOL_EXTRA if c not in pool)
-    chains = [c for c in _usable(a, day, shares, pool) if c in _usable(b, prev, shares, pool)
-              and a[c].get("showings", 0) >= MIN_TARGET_SHOWINGS * b[c].get("showings", 0)
-              and a[c].get("theatres", 0) >= MIN_TARGET_THEATRES * b[c].get("theatres", 0)]
+    chains, scale_a, scale_b = [], {}, {}
+    for c in _usable(a, day, shares, pool):
+        if c not in _usable(b, prev, shares, pool):
+            continue
+        ta, tb = a[c].get("theatres", 0), b[c].get("theatres", 0)
+        sa, sb = a[c].get("showings", 0), b[c].get("showings", 0)
+        if CARRY_PER_THEATRE and ta > 0 and tb > 0:
+            most = max(ta, tb)
+            if min(ta, tb) < MIN_CARRY_COVERAGE * most or sa / ta < MIN_TARGET_SHOWINGS * sb / tb:
+                continue
+            if min(ta, tb) < MIN_TARGET_THEATRES * most:
+                # A real gap in one day's count. Within MIN_TARGET_THEATRES the two
+                # days are the same footprint (a house or two differ) and compare as totals.
+                scale_a[c], scale_b[c] = most / ta, most / tb
+        elif sa < MIN_TARGET_SHOWINGS * sb or ta < MIN_TARGET_THEATRES * tb:
+            continue
+        chains.append(c)
     if not chains or not prev_reported or prev_reported <= 0:
         return None, "no chain counted on both days"
-    now, _ = pooled(a, day, shares, chains=chains)
-    before, _ = pooled(b, prev, shares, chains=chains)
+    den_a, den_b = sum(shares[c][day] for c in chains), sum(shares[c][prev] for c in chains)
+    if den_a < MIN_POOLED_SHARE or den_b < MIN_POOLED_SHARE:
+        return None, "no chain counted on both days"
+    now = sum(a[c]["dollars"] * scale_a.get(c, 1.0) for c in chains) / den_a / 1e6
+    before = sum(b[c]["dollars"] * scale_b.get(c, 1.0) for c in chains) / den_b / 1e6
     if not now or not before:
         return None, "no chain counted on both days"
     check = before / prev_reported
     if not CONSISTENCY[0] <= check <= CONSISTENCY[1]:
         return None, (f"{prev} seat count is {check:.2f}x its reported gross "
                       f"(outside {CONSISTENCY[0]:g}-{CONSISTENCY[1]:g}): lane gap")
-    return prev_reported * now / before, "+".join(chains)
+    partial = [c for c in chains if abs(scale_a.get(c, 1.0) - scale_b.get(c, 1.0)) > 0.05]
+    return prev_reported * now / before, "+".join(chains) + (" (per theatre: " + "+".join(partial) + " partly read)" if partial else "")
 
 
 # ─── The forecast ───────────────────────────────────────────────────────────
-def complete_cells(cells_by_day):
+def complete_cells(cells_by_day, floor=None):
     """cells_by_day without the chain cells that hold far fewer theatres than
     the same chain counted on an earlier day of the weekend. A film keeps its
     houses from Thursday to Sunday, so such a cell is a lane that read part of
@@ -291,7 +325,7 @@ def complete_cells(cells_by_day):
         kept = {}
         for chain, cell in (cells_by_day.get(day) or {}).items():
             theatres = cell.get("theatres", 0)
-            if theatres >= MIN_STANDALONE_THEATRES * most.get(chain, 0):
+            if theatres >= (MIN_STANDALONE_THEATRES if floor is None else floor) * most.get(chain, 0):
                 kept[chain] = cell
             most[chain] = max(most.get(chain, 0), theatres)
         if kept:
@@ -313,6 +347,9 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     the day shape. Never into a reported Sunday, and not once any chain has
     counted Sunday's seats (Monday on: the carry decides, or the shape)."""
     reported = {d: v for d, v in ((d, _f((reported or {}).get(d))) for d in DAYS) if v is not None and v >= 0}
+    # A day read on its own needs nearly all of its theatres; the carry
+    # compares per theatre and takes a count down to MIN_CARRY_COVERAGE.
+    carry_cells = complete_cells(cells_by_day or {}, floor=MIN_CARRY_COVERAGE if CARRY_PER_THEATRE else None)
     cells_by_day = complete_cells(cells_by_day or {})
     shares = shares or {}
     if not ratios:
@@ -392,7 +429,7 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     else:
         value, how = shape_sat, f"Friday x{ratios['sat_per_fri']:.2f}"
         if "Friday" in reported:
-            est, note = carried(cells_by_day, shares, "Saturday", "Friday", friday, pool)
+            est, note = carried(carry_cells, shares, "Saturday", "Friday", friday, pool)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sat <= CARRY_VS_SHAPE[1]:
                 value = math.exp(SATURDAY_CARRY_WEIGHT * math.log(est)
                                  + (1 - SATURDAY_CARRY_WEIGHT) * math.log(shape_sat))
@@ -413,7 +450,7 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
         value, how = shape_sun, f"Saturday x{ratios['sun_per_sat']:.2f}"
         counted = False
         if "Saturday" in reported:
-            est, note = carried(cells_by_day, shares, "Sunday", "Saturday", reported["Saturday"], pool)
+            est, note = carried(carry_cells, shares, "Sunday", "Saturday", reported["Saturday"], pool)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sun <= CARRY_VS_SHAPE[1]:
                 value, how, counted = est, f"seats {note} carried from Saturday", True
                 if "Friday" in reported:

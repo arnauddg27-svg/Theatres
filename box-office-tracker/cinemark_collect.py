@@ -329,6 +329,7 @@ class HttpSeatReader:
         self.error_kinds = {}
         self.proxy_session = None
         self.next_at = 0.0
+        self.last = ""          # outcome of the latest read(): ok / gone / not_found / throttled / error / empty / cap / budget
         self.stats = {"http_ok": 0, "http_empty": 0, "http_throttled": 0, "http_error": 0,
                       "http_gone": 0, "proxy_ok": 0, "proxy_mb": 0.0}
 
@@ -372,6 +373,7 @@ class HttpSeatReader:
         for attempt in range(2):
             use_proxy = self.via_proxy and self.proxy_available()
             if self.via_proxy and not use_proxy:
+                self.last = "budget"
                 return None          # direct cap reached and the proxy budget is spent
             wait = self.next_at - time.monotonic()
             if wait > 0:
@@ -394,6 +396,7 @@ class HttpSeatReader:
                         print(f"    {self.streak_error} consecutive direct HTTP errors — "
                               f"switching to the residential proxy", flush=True)
                         continue
+                self.last = "error"
                 return None
             if not use_proxy:
                 self.streak_error = 0
@@ -410,6 +413,8 @@ class HttpSeatReader:
                               f"{self.stats['http_ok']} maps — switching to the residential proxy "
                               f"(budget {self.proxy_budget / 1048576:.0f} MB)", flush=True)
                         continue
+                # Through the proxy the map is gone; direct it may be the address cap.
+                self.last = "gone" if use_proxy else "cap"
                 return None
             if r.status_code == 429 or "Just a moment" in r.text[:3000]:
                 self.stats["http_throttled"] += 1
@@ -421,7 +426,9 @@ class HttpSeatReader:
                               f"switching to the residential proxy", flush=True)
                         continue
                     self.next_at = time.monotonic() + 30 + self.pace      # let the bucket refill
+                    self.last = "throttled"
                     continue
+                self.last = "throttled"
                 return None          # fresh address per read — a throttle here is not ours to wait out
             if not use_proxy:
                 self.streak_throttle = 0
@@ -430,6 +437,7 @@ class HttpSeatReader:
                 self.stats["proxy_ok" if use_proxy else "http_ok"] += 1
                 if not use_proxy:
                     self.streak_404 = 0
+                self.last = "ok"
                 return seats
             # Empty page: in production (run 36293422503) 171 of 249 reads came
             # back empty while stored links read 25/25 from a quiet address —
@@ -437,6 +445,8 @@ class HttpSeatReader:
             # traffic. Back off and retry over HTTP instead of piling a browser
             # load on top. First few samples are logged for diagnosis.
             self.stats["http_empty"] += 1
+            # Cinemark's own "Showtime Not Found" page: the showing is no longer on sale, nothing to retry.
+            self.last = "not_found" if "Showtime Not Found" in (r.text or "")[:6000] else "empty"
             if use_proxy:
                 return None          # fresh address per read — waiting does not help
             if self.stats["http_empty"] <= 3:
@@ -802,6 +812,63 @@ def post_candidates(sources, weekend_of, titles, now_utc, pool_names=None,
     return out
 
 
+# ─── A census that finishes (2026-12-05) ─────────────────────────────────
+# Nights of 12-03 and 12-04: 80-83% of the listed showings got a post-show
+# count. A slice read each stored showing once; a read that met a throttled
+# proxy exit (8% of them) or a transport error was dropped, rows sat in
+# memory until the end of the pass, a slice stopped by its deadline or
+# budget exited green, and a slice re-run later re-read everything inside a
+# window that had moved on. Now: a re-run reads only what has no post-show
+# row yet, failed reads get one more attempt at the end of the pass, rows
+# are written every CENSUS_FLUSH_EVERY captures, a late run still reaches
+# back to the start of the day it is counting, and a slice that leaves more
+# than CENSUS_MAX_UNREAD_SHARE of its showings unread fails so the scheduler
+# runs it again (it resumes).
+CENSUS_FLUSH_EVERY = 50
+CENSUS_MAX_UNREAD_SHARE = 0.10
+CENSUS_MIN_CANDIDATES = 40
+CENSUS_SLOT_UTC = (6, 20)             # the nightly census slot (schedule_box_office_pipeline)
+CENSUS_LATE_MAX_MIN = 420             # a run up to this late still counts the same day
+CENSUS_FINAL = ("gone", "not_found")  # outcomes no later read can change
+
+
+def post_window_minutes(now_utc, base=None):
+    """How far back a census run looks. The nightly slot looks back `base`
+    minutes; a run that starts late looks back that much further, so it
+    counts the same shows the on-time run would have."""
+    base = CINEMARK_POST_SHOW_WINDOW_MIN if base is None else base
+    slot = now_utc.replace(hour=CENSUS_SLOT_UTC[0], minute=CENSUS_SLOT_UTC[1], second=0, microsecond=0)
+    late = (now_utc - slot).total_seconds() / 60.0
+    return base + int(late) if 0 < late <= CENSUS_LATE_MAX_MIN else base
+
+
+def post_read_urls(sources, weekend_of):
+    """Seat-map URLs that already have a post-show count for this weekend."""
+    done = set()
+    for r in sources:
+        if (r.get("weekend_of") or "").strip() != weekend_of:
+            continue
+        if r.get("row_kind") == "post-show-census" or "post-show-census" in (r.get("notes") or ""):
+            url = (r.get("amc_seat_map_url") or "").strip()
+            if url:
+                done.add(url)
+    return done
+
+
+def _absolute(href):
+    return href if str(href).startswith("http") else BASE + str(href)
+
+
+def census_verdict(totals, mode="post"):
+    """'red' when a census slice left too much unread to count as done (pure)."""
+    if mode != "post" or not totals:
+        return "ok"
+    todo = totals.get("revisit_candidates", 0) - totals.get("revisit_gone", 0)
+    if totals.get("revisit_candidates", 0) < CENSUS_MIN_CANDIDATES or todo <= 0:
+        return "ok"
+    return "red" if totals.get("revisit_unread", 0) > CENSUS_MAX_UNREAD_SHARE * todo else "ok"
+
+
 def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
             mode="pre"):
     from playwright.sync_api import sync_playwright
@@ -894,11 +961,16 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
             with open(CINEMARK_LINKS_CSV, newline="") as f:
                 sources += list(csv.DictReader(f))
         pool_names = {t.get("name", "") for t in pool} if CINEMARK_NUM_SHARDS > 1 else None
+        window = post_window_minutes(now_utc)
         revisit = post_candidates(sources, weekend_of, set(target_slugs.values()), now_utc,
-                                  pool_names=pool_names)
-        print(f"  post-show revisit candidates from stored rows: {len(revisit)}",
-              flush=True)
+                                  pool_names=pool_names, window_min=window)
+        already = post_read_urls(sources, weekend_of)
+        listed = len(revisit)
+        revisit = [it for it in revisit if _absolute(it["pick"]["href"]) not in already]
+        print(f"  post-show revisit candidates from stored rows: {len(revisit)}"
+              f" ({listed - len(revisit)} already counted; window {window} min)", flush=True)
         totals["revisit_candidates"] = len(revisit)
+        totals["revisit_already_read"] = listed - len(revisit)
 
     # Per-theatre flush (the Fandango lane's lesson): rows already captured
     # must survive a mid-run death — one uncaught surprise at theatre 200
@@ -918,14 +990,12 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
         page = ctx.new_page()
         proxy_egress.attach_meter(ctx, page, budget)
         proxy_egress.trim_page(page, budget)
-        for item in revisit:
-            if time.monotonic() > deadline or budget.exhausted():
-                break
+        def read_one(item):
+            """(seats, 'ok') or (None, why)."""
             seats = http_reader.read(item["pick"]["href"]) if http_reader else None
             if http_reader and not CINEMARK_BROWSER_FALLBACK and (
                     not seats or int(seats.get("total") or 0) < CINEMARK_MIN_SEATS):
-                totals["incomplete"] += 1
-                continue
+                return None, (http_reader.last if not seats else "empty") or "empty"
             if not seats or int(seats.get("total") or 0) < CINEMARK_MIN_SEATS:
                 try:
                     page.goto(item["pick"]["href"], wait_until="domcontentloaded",
@@ -940,17 +1010,63 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                     seats = page.evaluate(SEAT_COUNT_JS)
                 except Exception as e:
                     print(f"    revisit ERROR {str(e)[:60]}", flush=True)
-                    continue
+                    return None, "error"
             if not seats or int(seats.get("total") or 0) < CINEMARK_MIN_SEATS:
-                totals["incomplete"] += 1
                 print(f"    revisit incomplete (map gone post-start?): "
                       f"total={(seats or {}).get('total')} "
                       f"{item['pick']['sdate']}", flush=True)
-                continue
+                return None, "empty"
+            return seats, "ok"
+
+        def out_of_room():
+            return time.monotonic() > deadline or budget.exhausted()
+
+        def keep(item, seats):
             totals["captured"] += 1
             rows.append(build_row(item["theatre"], item["pick"], seats,
                                   weekend_of, run_id, check_time))
+            if len(rows) >= CENSUS_FLUSH_EVERY:
+                _flush()
+
+        again, attempted, why = [], 0, ""
+        for item in revisit:
+            if out_of_room() or why == "budget":
+                break
+            attempted += 1
+            seats, why = read_one(item)
+            if why == "budget":
+                attempted -= 1          # nothing was read: the proxy budget is spent
+                break
+            if not seats:
+                totals["incomplete"] += 1
+                if why in CENSUS_FINAL:
+                    totals["revisit_gone"] = totals.get("revisit_gone", 0) + 1
+                else:
+                    again.append(item)
+                continue
+            keep(item, seats)
             time.sleep(random.uniform(*CINEMARK_POLITE_SEC))
+        # One more attempt at what failed for a reason that can pass (a
+        # throttled exit, a transport error), while time and budget last.
+        unread = len(revisit) - attempted
+        for n_left, item in enumerate(again):
+            if out_of_room() or why == "budget":
+                unread += len(again) - n_left
+                break
+            seats, why = read_one(item)
+            if seats:
+                totals["incomplete"] -= 1
+                totals["revisit_retried_ok"] = totals.get("revisit_retried_ok", 0) + 1
+                keep(item, seats)
+                time.sleep(random.uniform(*CINEMARK_POLITE_SEC))
+            elif why in CENSUS_FINAL:
+                totals["revisit_gone"] = totals.get("revisit_gone", 0) + 1
+            else:
+                unread += 1
+        totals["revisit_unread"] = unread
+        if mode == "post":
+            print(f"  census pass: {totals['captured']} read ({totals.get('revisit_retried_ok', 0)} on the second attempt), "
+                  f"{totals.get('revisit_gone', 0)} no longer on sale, {unread} unread of {len(revisit)}", flush=True)
         _flush()
         # Tarpit breaker: after ~150 pages cinemark.com stops serving this
         # runner — every subsequent goto times out 30s apart (run
@@ -1188,7 +1304,9 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
           f"{totals['date_nav_empty']}/{totals['date_nav_failed']} "
           f"http ok/empty/throttled/error={totals.get('http_ok', 0)}/{totals.get('http_empty', 0)}/"
           f"{totals.get('http_throttled', 0)}/{totals.get('http_error', 0)} gone={totals.get('http_gone', 0)} "
-          f"proxy ok={totals.get('proxy_ok', 0)} proxy_mb={totals.get('proxy_mb', 0)} links={totals.get('links_stored', 0)}\n"
+          f"proxy ok={totals.get('proxy_ok', 0)} proxy_mb={totals.get('proxy_mb', 0)} links={totals.get('links_stored', 0)} "
+          f"census todo/already/unread/off-sale={totals.get('revisit_candidates', 0)}/{totals.get('revisit_already_read', 0)}/"
+          f"{totals.get('revisit_unread', 0)}/{totals.get('revisit_gone', 0)}\n"
           f"  -> {CINEMARK_CSV}", flush=True)
     return totals
 
@@ -1369,6 +1487,12 @@ def main():
         print("::warning::cinemark tarpit stopped the pool walk early — "
               f"captured={totals.get('captured', 0)} before the wall; the "
               "shard tail is lost until the next pass.")
+    if census_verdict(totals, mode) == "red":
+        print(f"❌ Census slice left {totals.get('revisit_unread', 0)} of "
+              f"{totals.get('revisit_candidates', 0)} showings unread (more than "
+              f"{CENSUS_MAX_UNREAD_SHARE:.0%}). What was read is saved; failing so the "
+              "scheduler runs the slice again, which reads only what is missing.")
+        return 1
     if harvest_verdict(totals, mode) == "red":
         print(f"❌ Pre pass visited {totals.get('visited', 0)} theatres and matched "
               "ZERO tracked showtimes — the site layout or link format changed "
@@ -1380,9 +1504,12 @@ def main():
     # Revisit captures never increment `matched` (page-harvest picks do), so
     # an all-incomplete post census — e.g. seat-map render decay after start —
     # would otherwise exit green with zero rows.
+    # A re-run that found only showings no longer on sale is done, not broken.
+    all_final = (totals.get("revisit_already_read", 0) > 0
+                 and totals.get("revisit_gone", 0) >= totals.get("revisit_candidates", 0)) if totals else False
     if (totals and mode == "post"
             and totals.get("revisit_candidates", 0) > 0
-            and totals.get("captured", 0) == 0):
+            and totals.get("captured", 0) == 0 and not all_final):
         print("❌ Post census: every stored-URL revisit came back incomplete "
               "— seat maps may no longer render post-start. Failing loudly.")
         return 1

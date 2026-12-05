@@ -71,6 +71,45 @@ class WeekendForecastTest(unittest.TestCase):
         self.assertEqual(fc["stage"], "friday-reported")
         self.assertAlmostEqual(fc["days"]["Saturday"]["value_m"], 6.0)
 
+    @staticmethod
+    def _partly_read(day_cells, keep):
+        """The same day with only `keep` of Cinemark's theatres counted (failed census slices)."""
+        out = {c: dict(v) for c, v in day_cells.items()}
+        for k in ("dollars", "seats", "showings", "theatres"):
+            out["CNMK"][k] = out["CNMK"][k] * keep
+        return out
+
+    def test_a_count_missing_some_theatres_on_either_day_still_carries_without_bias(self):
+        # 2026-12-05: totals were compared. Two failed slices of 24 on the
+        # later day threw the count away; the same gap on the EARLIER day
+        # passed and read the later day high by the missing share.
+        full = {"Friday": cells(5.0), "Saturday": cells(7.0)}
+        for keep in (0.92, 0.8, 0.62):
+            for day in ("Friday", "Saturday"):
+                by_day = dict(full, **{day: self._partly_read(full[day], keep)})
+                est, note = CF.carried(by_day, SHARES, "Saturday", "Friday", 5.0)
+                self.assertAlmostEqual(est, 7.0, places=6, msg=f"{day} at {keep}")
+                self.assertIn("CNMK partly read", note)
+                fc = CF.weekend_forecast({"Thursday": 1.0, "Friday": 5.0}, by_day, SHARES, RATIOS)
+                self.assertEqual(fc["stage"], "saturday-seats", msg=f"{day} at {keep}")
+        with mock.patch.object(CF, "CARRY_PER_THEATRE", False):          # the old comparison of totals
+            late = dict(full, Saturday=self._partly_read(full["Saturday"], 0.92))
+            est, note = CF.carried(late, SHARES, "Saturday", "Friday", 5.0)
+            self.assertNotIn("CNMK", note)                                # Cinemark's day refused
+            early = dict(full, Friday=self._partly_read(full["Friday"], 0.8))
+            self.assertGreater(CF.carried(early, SHARES, "Saturday", "Friday", 5.0)[0], 7.0 * 1.1)   # read high
+
+    def test_too_little_of_a_day_or_a_day_read_only_through_its_matinees_is_refused(self):
+        full = {"Friday": cells(5.0), "Saturday": cells(7.0)}
+        thin = dict(full, Saturday=self._partly_read(full["Saturday"], 0.5))        # below MIN_CARRY_COVERAGE
+        self.assertNotIn("CNMK", CF.carried(thin, SHARES, "Saturday", "Friday", 5.0)[1])
+        matinees = {c: dict(v) for c, v in full["Saturday"].items()}
+        matinees["CNMK"]["showings"] = int(matinees["CNMK"]["showings"] * 0.5)      # every theatre, half its showings
+        matinees["CNMK"]["dollars"] *= 0.4
+        est, note = CF.carried(dict(full, Saturday=matinees), SHARES, "Saturday", "Friday", 5.0)
+        self.assertNotIn("CNMK", note)
+        self.assertEqual(0.6, CF.MIN_CARRY_COVERAGE)
+
     def test_sunday_seats_carry_from_the_reported_saturday(self):
         by_day = {"Saturday": cells(6.0, skew=0.8), "Sunday": cells(4.2, skew=0.8)}
         fc = CF.weekend_forecast({"Thursday": 1.0, "Friday": 5.0, "Saturday": 6.0}, by_day, SHARES, RATIOS)
@@ -234,8 +273,14 @@ class AuditFixesTest(unittest.TestCase):
     def test_a_carry_needs_nearly_all_of_the_days_theatres(self):
         # One Cinemark shard still out: 46 of 50 theatres, showings barely down.
         short = {c: dict(v, theatres=46, showings=195) if c == "CNMK" else v for c, v in cells(7.0).items()}
-        est, note = CF.carried({"Friday": cells(5.0), "Saturday": short}, SHARES, "Saturday", "Friday", 5.0)
+        with mock.patch.object(CF, "CARRY_PER_THEATRE", False):          # the rule until 2026-12-05
+            est, note = CF.carried({"Friday": cells(5.0), "Saturday": short}, SHARES, "Saturday", "Friday", 5.0)
         self.assertIsNone(est)              # Alamo + Harkins alone are under the pooled-share floor
+        # Per theatre, the same shard-short day carries: 46 of 50 theatres hold 46/50 of the dollars.
+        short = {c: dict(v, theatres=46, showings=184, dollars=v["dollars"] * 46 / 50) if c == "CNMK" else v
+                 for c, v in cells(7.0).items()}
+        est, note = CF.carried({"Friday": cells(5.0), "Saturday": short}, SHARES, "Saturday", "Friday", 5.0)
+        self.assertAlmostEqual(est, 7.0, places=6)
         full = {c: dict(v, theatres=49) for c, v in cells(7.0).items()}
         est, note = CF.carried({"Friday": cells(5.0), "Saturday": full}, SHARES, "Saturday", "Friday", 5.0)
         self.assertAlmostEqual(est, 7.0, places=6)

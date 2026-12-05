@@ -67,6 +67,42 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
             [slot.name for _, slot in due],
         )
 
+    def test_a_census_slice_stays_due_for_six_hours(self):
+        # 2026-12-05: a slice was due for 75 minutes; the night of 11-07 had
+        # three scheduler ticks and Friday's Cinemark count was lost.
+        self.assertEqual(360, schedule.CINEMARK_POST_LOOKBACK_MINUTES)
+        names = {f"cinemark post 06:20Z s{s}" for s in range(schedule.CINEMARK_POST_SLICES)}
+        self.assertEqual(names, {n for n in schedule.SLOT_MIN_LOOKBACK_MINUTES if n.startswith("cinemark post")})
+        import datetime as dt
+        due = lambda h, m: {s.name for _, s in schedule.candidate_due_slots(
+            now=dt.datetime(2026, 12, 12, h, m, tzinfo=dt.timezone.utc), lookback_minutes=75,
+            mode="primary", fallback_grace_minutes=0)}
+        self.assertTrue(names <= due(11, 30))                  # five hours after: every slice still due
+        self.assertIn("cinemark post 06:20Z s23", due(12, 50))
+        self.assertNotIn("cinemark post 06:20Z s0", due(12, 30))
+        self.assertFalse(names & due(13, 0))
+        self.assertNotIn("webedia 06:15Z", due(8, 0))           # other slots keep the general lookback
+
+    def test_one_run_listing_serves_every_slot_of_a_tick(self):
+        import datetime as dt
+        calls = []
+
+        class Client:
+            repo = "o/r"
+            def request_json(self, method, path, body=None):
+                calls.append(path)
+                return {"workflow_runs": []}
+
+        client = Client()
+        t0 = dt.datetime(2026, 12, 12, 6, 0, tzinfo=dt.timezone.utc)
+        schedule.list_recent_dispatch_runs(client=client, workflow="w.yml", since=t0)
+        schedule.list_recent_dispatch_runs(client=client, workflow="w.yml", since=t0 + dt.timedelta(minutes=30))
+        self.assertEqual(1, len(calls))                          # the earlier listing covers the later window
+        schedule.list_recent_dispatch_runs(client=client, workflow="w.yml", since=t0 - dt.timedelta(hours=2))
+        self.assertEqual(2, len(calls))                          # an older window needs its own
+        schedule.list_recent_dispatch_runs(client=Client(), workflow="w.yml", since=t0)
+        self.assertEqual(3, len(calls))                          # another tick's client starts fresh
+
     def test_fandango_slot_dispatches_isolated_phase(self):
         slot = next(s for s in schedule.SLOTS if s.name == "snapshot fandango 03Z")
         self.assertEqual(slot.inputs["phase"], "scrape-fandango")

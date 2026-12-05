@@ -616,6 +616,16 @@ def parse_utc(value: str) -> dt.datetime:
 # 240 min lookback, so PT was never re-read. No other AMC snapshot follows
 # until 14:30Z, and a retry re-runs only the failed zones, so six hours is safe.
 SLOT_MIN_LOOKBACK_MINUTES = {"regular scrape 07Z": 600, "snapshot 02:30Z": 360}
+# The Cinemark census is the seat count the weekend forecast leans on, and a
+# slice was only ever due for the general lookback: 75 minutes on the primary
+# scheduler. A dispatch gap (2026-11-07: three scheduler ticks all night,
+# Friday's count lost for five films) or a slice that failed its attempts
+# early left the day uncounted for good. A slice now stays due for six hours:
+# a late run looks back far enough to count the same day, and a re-run reads
+# only the showings that have no count yet (cinemark_collect.py).
+CINEMARK_POST_LOOKBACK_MINUTES = 360
+SLOT_MIN_LOOKBACK_MINUTES.update({f"cinemark post 06:20Z s{s}": CINEMARK_POST_LOOKBACK_MINUTES
+                                  for s in range(CINEMARK_POST_SLICES)})
 
 
 def candidate_due_slots(
@@ -692,6 +702,25 @@ RUN_LIST_MAX_PAGES = 5
 
 
 def list_recent_dispatch_runs(*, client, workflow: str, since: dt.datetime) -> list[dict]:
+    """Memoised per process: one listing serves every slot of a tick whose
+    window it covers (24 census slices due for six hours would otherwise
+    list the same pages 24 times a tick against the token's hourly limit)."""
+    memo = getattr(client, "_run_list_memo", None)
+    if memo is None:
+        memo = {}
+        try:
+            client._run_list_memo = memo          # lives and dies with the client of this tick
+        except AttributeError:
+            pass
+    held = memo.get(workflow)
+    if held and held[0] <= since:
+        return held[1]
+    runs = _list_recent_dispatch_runs(client=client, workflow=workflow, since=since)
+    memo[workflow] = (since, runs)
+    return runs
+
+
+def _list_recent_dispatch_runs(*, client, workflow: str, since: dt.datetime) -> list[dict]:
     """workflow_dispatch runs of `workflow`, newest first, back to `since`.
 
     NO `event=` filter on the request. GitHub serves filtered run listings

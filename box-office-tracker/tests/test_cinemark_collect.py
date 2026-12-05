@@ -372,6 +372,84 @@ class PerAddressCapTest(unittest.TestCase):
             _t.sleep = orig
 
 
+class CensusFinishesTest(unittest.TestCase):
+    """2026-12-05: 80-83% of listed showings were getting a count. A re-run
+    resumes, a late run reaches back to the same day, a failed read is
+    classified so it can be tried again, and a slice that leaves too much
+    unread fails so the scheduler runs it again."""
+
+    def test_a_late_run_looks_back_to_the_start_of_the_same_day(self):
+        from datetime import datetime, timezone
+        at = lambda h, m: datetime(2026, 12, 5, h, m, tzinfo=timezone.utc)
+        self.assertEqual(1080, cc.post_window_minutes(at(6, 20), base=1080))        # on time
+        self.assertEqual(1080 + 33, cc.post_window_minutes(at(6, 53), base=1080))   # the last slice's own start
+        self.assertEqual(1080 + 390, cc.post_window_minutes(at(12, 50), base=1080))  # six hours late: same shows
+        self.assertEqual(1080, cc.post_window_minutes(at(14, 0), base=1080))        # not a census run any more
+        self.assertEqual(1080, cc.post_window_minutes(at(5, 0), base=1080))
+
+    def test_a_rerun_skips_showings_that_already_have_a_count(self):
+        from datetime import datetime, timezone
+        url = "https://www.cinemark.com/TicketSeatMap/?CinemarkMovieId=1&Showtime=2026-12-04T19:00:00"
+        other = url.replace("19:00", "21:30")
+        rows = [
+            {"weekend_of": "2026-12-04", "theatre_name": "A", "timezone": "America/Chicago", "movie_title": "P",
+             "showtime_id": "2026-12-04 19:00", "amc_seat_map_url": url, "row_kind": "cinemark-direct"},
+            {"weekend_of": "2026-12-04", "theatre_name": "A", "timezone": "America/Chicago", "movie_title": "P",
+             "showtime_id": "2026-12-04 21:30", "amc_seat_map_url": other, "row_kind": "cinemark-direct"},
+            {"weekend_of": "2026-12-04", "theatre_name": "A", "timezone": "America/Chicago", "movie_title": "P",
+             "showtime_id": "2026-12-04 19:00", "amc_seat_map_url": url, "row_kind": "post-show-census"},
+            {"weekend_of": "2026-11-27", "theatre_name": "A", "movie_title": "P", "amc_seat_map_url": other,
+             "row_kind": "post-show-census"},                                          # another weekend's count
+        ]
+        done = cc.post_read_urls(rows, "2026-12-04")
+        self.assertEqual({url}, done)
+        todo = cc.post_candidates(rows, "2026-12-04", {"P"}, datetime(2026, 12, 5, 6, 20, tzinfo=timezone.utc))
+        self.assertEqual(2, len(todo))
+        self.assertEqual([other], [cc._absolute(t["pick"]["href"]) for t in todo if cc._absolute(t["pick"]["href"]) not in done])
+        self.assertEqual("https://www.cinemark.com/x", cc._absolute("/x"))
+
+    def test_a_slice_with_too_much_unread_fails_and_one_that_is_done_does_not(self):
+        v = cc.census_verdict
+        self.assertEqual("ok", v({"revisit_candidates": 430, "revisit_unread": 20, "revisit_gone": 15}))
+        self.assertEqual("red", v({"revisit_candidates": 430, "revisit_unread": 60, "revisit_gone": 15}))     # deadline / budget stop
+        self.assertEqual("red", v({"revisit_candidates": 430, "revisit_unread": 430}))                        # nothing read
+        self.assertEqual("ok", v({"revisit_candidates": 30, "revisit_unread": 30}))                           # a handful: not worth a re-run
+        self.assertEqual("ok", v({"revisit_candidates": 50, "revisit_unread": 0, "revisit_gone": 50}))         # all off sale
+        self.assertEqual("ok", v({"revisit_candidates": 430, "revisit_unread": 400}, mode="pre"))
+        self.assertEqual("ok", v({}))
+        self.assertEqual(0.10, cc.CENSUS_MAX_UNREAD_SHARE)
+
+    def test_the_reader_says_why_a_read_failed(self):
+        import time as _t
+
+        class R:
+            def __init__(self, code, text): self.status_code, self.text, self.content, self.headers = code, text, text.encode(), {}
+
+        def reader(direct, proxied=None):
+            class S:
+                def get(self, url, timeout=30): return direct
+            r = cc.HttpSeatReader(pace_sec=0, session=S(), proxy_url="http://proxy.invalid" if proxied else "", proxy_max_mb=1.0)
+            if proxied:
+                r.via_proxy = True
+                r._proxy_get = lambda url: proxied
+            return r
+
+        orig = _t.sleep; _t.sleep = lambda s: None
+        try:
+            ok = reader(R(200, HttpSeatReadTest.HTML)); self.assertEqual(3, ok.read("/a")["total"]); self.assertEqual("ok", ok.last)
+            gone = reader(None, proxied=R(404, "x")); self.assertIsNone(gone.read("/a")); self.assertEqual("gone", gone.last)
+            cap = reader(R(404, "x")); self.assertIsNone(cap.read("/a")); self.assertEqual("cap", cap.last)      # direct: maybe the address cap
+            thr = reader(None, proxied=R(429, "slow down")); self.assertIsNone(thr.read("/a")); self.assertEqual("throttled", thr.last)
+            off = reader(None, proxied=R(200, "<title>Showtime Not Found</title>")); self.assertIsNone(off.read("/a"))
+            self.assertEqual("not_found", off.last)
+            empty = reader(None, proxied=R(200, "<html></html>")); self.assertIsNone(empty.read("/a")); self.assertEqual("empty", empty.last)
+            spent = reader(None, proxied=R(200, HttpSeatReadTest.HTML)); spent.proxy_bytes = spent.proxy_budget
+            self.assertIsNone(spent.read("/a")); self.assertEqual("budget", spent.last)
+        finally:
+            _t.sleep = orig
+        self.assertEqual(("gone", "not_found"), cc.CENSUS_FINAL)       # nothing a later read can change
+
+
 class HttpErrorStreakTest(unittest.TestCase):
     """2026-09-28: census slice s0 burned its deadline on 125 unlogged HTTP
     errors; a direct-path error streak now flips to the proxy and errors log
