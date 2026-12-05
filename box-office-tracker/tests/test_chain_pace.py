@@ -27,7 +27,8 @@ def test_build_takes_friday_presales_and_thursday_finals_at_the_cutoff():
         _row("2026-12-05", "s1", 99, "2026-12-04T08:00:00Z"),            # Saturday: not part of the pace
     ]
     built = CP.build("2026-12-04", lane_rows=lambda chain, weekend: rows if chain == "HARK" else [])
-    assert built == {("Film A", "HARK"): {"fri_pre": 55.0, "fri_pre_n": 1.0, "thu_final": 80.0, "thu_n": 1.0}}
+    assert built == {("Film A", "HARK"): {"fri_pre": 55.0, "fri_pre_n": 1.0, "thu_final": 80.0, "thu_n": 1.0,
+                                          "thu_post": 80.0, "thu_post_n": 1.0}}      # the post-show part, 2026-12-05
 
 
 def test_update_table_waits_for_the_cutoff_and_writes_once(tmp_path):
@@ -40,6 +41,35 @@ def test_update_table_waits_for_the_cutoff_and_writes_once(tmp_path):
     assert CP.update_table("2026-12-04", now=late, path=table, lane_rows=lanes) == 1
     assert CP.update_table("2026-12-04", now=late, path=table, lane_rows=lanes) == 0
     assert CP.load_table(table)[0]["fri_pre"] == "55"
+
+
+def test_thursday_is_scaled_to_the_listed_showings_where_the_listing_is_on_file():
+    # 2026-12-05: Cinemark's census read 77-94% of the listed showings by month, ~97% from 12-06.
+    row = {"fri_pre": "3000", "fri_pre_n": "300", "thu_final": "8200", "thu_n": "830",
+           "thu_post": "8000", "thu_post_n": "800", "thu_listed": "1000"}
+    assert CP.thursday_count(row) == pytest.approx(10000.0)
+    assert CP.pace(row) == pytest.approx(0.3)
+    better_read = dict(row, thu_final="9750", thu_n="975", thu_post="9700", thu_post_n="970")    # the same Thursday, read at 97%
+    assert CP.pace(better_read) == pytest.approx(0.3)
+    for other in (dict(row, thu_listed=""), dict(row, thu_post_n="400"), dict(row, thu_post_n="1100"),
+                  {k: v for k, v in row.items() if not k.startswith("thu_p") and k != "thu_listed"}):
+        assert CP.thursday_count(other) == 8200.0          # no listing, too little read, or an old row: thu_final
+
+
+def test_rebuild_recomputes_named_weekends_and_keeps_the_others(tmp_path):
+    table = str(tmp_path / "pace.csv")
+    with open(table, "w") as fh:
+        fh.write("weekend_of,movie,chain,fri_pre,fri_pre_n,thu_final,thu_n,built_at\n"
+                 "2026-11-27,Old Film,HARK,500,20,300,10,2026-11-27T11:30:00Z\n"
+                 "2026-12-04,Film A,ALMO,1,1,1,1,2026-12-04T11:30:00Z\n")
+    rows = [_row("2026-12-04", "f1", 55, "2026-12-04T09:00:00Z"),
+            _row("2026-12-03", "t1", 80, "2026-12-04T02:00:00Z", kind="post-show-census")]
+    assert CP.rebuild(["2026-12-04"], path=table, lane_rows=lambda chain, weekend: rows if chain == "ALMO" else []) == 1
+    got = {(r["weekend_of"], r["movie"]): r for r in CP.load_table(table)}
+    assert got[("2026-11-27", "Old Film")]["fri_pre"] == "500" and got[("2026-11-27", "Old Film")]["thu_post"] == ""
+    new = got[("2026-12-04", "Film A")]
+    assert (new["fri_pre"], new["thu_final"], new["thu_post"], new["thu_post_n"], new["thu_listed"]) == ("55", "80", "80", "1", "")
+    assert new["built_at"].startswith("rebuilt 2026-12-04T10:00:00")
 
 
 def _history():

@@ -36,7 +36,17 @@ from datetime import datetime, time, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
 TABLE_CSV = os.path.join(DATA_DIR, "chain-pace.csv")
-FIELDS = ["weekend_of", "movie", "chain", "fri_pre", "fri_pre_n", "thu_final", "thu_n", "built_at"]
+FIELDS = ["weekend_of", "movie", "chain", "fri_pre", "fri_pre_n", "thu_final", "thu_n", "built_at",
+          "thu_post", "thu_post_n", "thu_listed"]
+# Thursday's side of the pace is a count, and Cinemark's census read 77-94%
+# of the listed showings depending on the month (about 97% from 2026-12-06).
+# Where the listing is on file, Thursday is the post-show count scaled to the
+# listed showings (thu_post x thu_listed / thu_post_n), the same rule as
+# chain_census.scale_to_listed, so the pace means the same thing whatever the
+# census managed to read. Other chains, and rows without those columns, keep
+# thu_final.
+MIN_LISTED_COVERAGE = 0.5
+USE_LISTED = (os.environ.get("CHAIN_PACE_USE_LISTED") or "1") != "0"
 CHAINS = ("CNMK", "ALMO", "HARK")
 CUTOFF_UTC = time(10, 0)             # Friday 05:00 ET: Thursday's shows are over everywhere
 MIN_FRI_PRE, MIN_FRI_SHOWINGS = 200, 10
@@ -71,11 +81,16 @@ def build(weekend_of, lane_rows=None):
     Thursday: each showing's last read at or before the cutoff, the post-show
     count when there is one. `lane_rows(chain, weekend_of)` yields lane rows
     (default: chain_census's reader, live file plus archives)."""
+    friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
+    thu, fri = (friday - timedelta(days=1)).isoformat(), friday.isoformat()
+    listed = None
     if lane_rows is None:
         import chain_census
         lane_rows = chain_census._lane_rows
-    friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
-    thu, fri = (friday - timedelta(days=1)).isoformat(), friday.isoformat()
+        try:
+            listed = chain_census.listed_showings(weekend_of, {thu})
+        except Exception:
+            listed = None
     cut = cutoff_time(weekend_of).strftime("%Y-%m-%dT%H:%M:%S")
     out, titles = {}, {}
     for chain in CHAINS:
@@ -110,6 +125,13 @@ def build(weekend_of, lane_rows=None):
                 cell = out.setdefault((titles[mk], chain), defaultdict(float))
                 cell[field] += seats
                 cell[count] += 1
+                if field == "thu_final" and (r.get("row_kind") or "") == "post-show-census":
+                    cell["thu_post"] += seats
+                    cell["thu_post_n"] += 1
+        if chain == "CNMK" and listed is not None:
+            for (title, c), cell in out.items():
+                if c == chain and listed.get((movie_key(title), thu)):
+                    cell["thu_listed"] = listed[(movie_key(title), thu)]
     return {k: dict(v) for k, v in out.items()}
 
 
@@ -130,26 +152,58 @@ def update_table(weekend_of, now=None, path=None, lane_rows=None):
         return 0
     if any(r.get("weekend_of") == weekend_of for r in load_table(path)):
         return 0
-    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    rows = [dict(weekend_of=weekend_of, movie=movie, chain=chain, built_at=stamp,
-                 fri_pre=round(cell.get("fri_pre", 0)), fri_pre_n=int(cell.get("fri_pre_n", 0)),
-                 thu_final=round(cell.get("thu_final", 0)), thu_n=int(cell.get("thu_n", 0)))
-            for (movie, chain), cell in sorted(build(weekend_of, lane_rows).items())]
+    rows = _rows(weekend_of, now.strftime("%Y-%m-%dT%H:%M:%SZ"), lane_rows)
     if not rows:
         return 0
-    new = not os.path.exists(path) or os.path.getsize(path) == 0
-    with open(path, "a", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=FIELDS)
-        if new:
-            writer.writeheader()
-        writer.writerows(rows)
+    _write(load_table(path) + rows, path)          # whole file: older rows gain the newer columns
     return len(rows)
+
+
+def _rows(weekend_of, stamp, lane_rows=None):
+    return [dict(weekend_of=weekend_of, movie=movie, chain=chain, built_at=stamp,
+                 fri_pre=round(cell.get("fri_pre", 0)), fri_pre_n=int(cell.get("fri_pre_n", 0)),
+                 thu_final=round(cell.get("thu_final", 0)), thu_n=int(cell.get("thu_n", 0)),
+                 thu_post=round(cell.get("thu_post", 0)), thu_post_n=int(cell.get("thu_post_n", 0)),
+                 thu_listed=int(cell.get("thu_listed", 0)) or "")
+            for (movie, chain), cell in sorted(build(weekend_of, lane_rows).items())]
+
+
+def _write(rows, path):
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=FIELDS)
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({k: r.get(k, "") for k in FIELDS})
+    os.replace(tmp, path)
+
+
+def rebuild(weekends, path=None, lane_rows=None):
+    """Recompute the rows of `weekends` at their own cutoffs (new columns, a
+    changed definition); other weekends' rows are kept. Returns rows written."""
+    path = path or TABLE_CSV
+    keep = [r for r in load_table(path) if r.get("weekend_of") not in set(weekends)]
+    fresh = []
+    for w in sorted(weekends):
+        fresh += _rows(w, "rebuilt " + cutoff_time(w).strftime("%Y-%m-%dT%H:%M:%SZ"), lane_rows)
+    _write(sorted(keep + fresh, key=lambda r: (r["weekend_of"], r["movie"], r["chain"])), path)
+    return len(fresh)
+
+
+def thursday_count(row):
+    """Thursday's seats for the pace: the post-show count scaled to the listed
+    showings where the listing is on file, else thu_final."""
+    thu = _f(row.get("thu_final"))
+    listed, post, post_n = _f(row.get("thu_listed")), _f(row.get("thu_post")), _f(row.get("thu_post_n"))
+    if USE_LISTED and listed and post and post_n and MIN_LISTED_COVERAGE * listed <= post_n <= listed:
+        return post * listed / post_n
+    return thu
 
 
 def pace(row):
     """Friday reserved / Thursday counted for one table row, or None when
     either side is too thin to mean anything."""
-    fri, thu = _f(row.get("fri_pre")), _f(row.get("thu_final"))
+    fri, thu = _f(row.get("fri_pre")), thursday_count(row)
     if (not fri or not thu or fri < MIN_FRI_PRE or thu < MIN_THU_FINAL
             or (_f(row.get("fri_pre_n")) or 0) < MIN_FRI_SHOWINGS
             or (_f(row.get("thu_n")) or 0) < MIN_THU_SHOWINGS):
@@ -388,5 +442,8 @@ if __name__ == "__main__":
     import sys
     if sys.argv[1:2] == ["--backfill-sunday"] and len(sys.argv) > 2:
         print(f"chain pace (Sunday): {backfill_sunday(sys.argv[2:])} row(s) added")
+    elif sys.argv[1:2] == ["--rebuild"] and len(sys.argv) > 2:
+        print(f"chain pace: {rebuild(sys.argv[2:])} row(s) rebuilt")
     else:
-        print("usage: python3 chain_pace.py --backfill-sunday WEEKEND [WEEKEND ...]")
+        print("usage: python3 chain_pace.py --backfill-sunday WEEKEND [WEEKEND ...]\n"
+              "       python3 chain_pace.py --rebuild WEEKEND [WEEKEND ...]")
