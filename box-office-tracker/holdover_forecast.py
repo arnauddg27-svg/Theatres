@@ -265,8 +265,46 @@ def table_days(daily, weekend_of, opening=False):
     return out
 
 
+# Cinemark's census counts the showings it manages to read, and that share
+# moved: 82-87% of the listed showings from late October, 77% over
+# Thanksgiving, about 97% from 2026-12-06 (chain_census.scale_to_listed has
+# the history). A theatre's sum compared across two weekends counted at
+# different shares reads the difference as growth: 80% against 97% is +21%.
+# So each Cinemark theatre-day is scaled by listed / counted showings of the
+# film, the listing being the showtime-links file. A theatre-day with under
+# chain_census.CENSUS_MIN_COVERAGE of its listing counted is left out (the
+# sample is too thin to stand for the day); one with no listing on file is
+# kept as read. The other chains publish no listing and stay as read.
+# Replay on the graded weekends: scripts/holdover_census_replay.py.
+CENSUS_SCALE_LISTED = True
+
+
+def cinemark_listed(weekend_of, movie, dates):
+    """{(show_date, theatre): distinct listed Cinemark showings of the film}."""
+    import chain_census as C
+    key = holdover.title_key(movie)
+    seen = defaultdict(set)
+    for r in C._links_rows(weekend_of):
+        date = (r.get("show_date") or (r.get("sdate") or "")[:10]).strip()
+        url = (r.get("href") or "").strip()
+        if url and date in dates and holdover.title_key(r.get("movie_title")) == key:
+            seen[(date, r.get("theatre_name"))].add(url)
+    return {k: len(v) for k, v in seen.items()}
+
+
+def scale_theatre_to_listed(dollars, counted, listed, min_coverage):
+    """Pure. One Cinemark theatre-day: dollars scaled to the listed showings,
+    or None when too few of them were counted to stand for the day."""
+    if not listed or not counted or counted >= listed:
+        return dollars
+    if counted < min_coverage * listed:
+        return None
+    return dollars * listed / counted
+
+
 def census_by_theatre(weekend_of, movie):
-    """{day: {(chain, theatre): dollars}} from post-show reads of one film."""
+    """{day: {(chain, theatre): dollars}} from post-show reads of one film;
+    Cinemark's theatres are scaled to their listed showings."""
     import chain_census as C
     import predict as P
     dates = {(datetime.strptime(weekend_of, "%Y-%m-%d") + timedelta(days=OFFSET[d])).strftime("%Y-%m-%d"): d
@@ -300,6 +338,7 @@ def census_by_theatre(weekend_of, movie):
             k = (r.get("show_date"), r.get("theatre_name"), r.get("showtime_id"))
             if k not in latest or (r.get("snapshot_time") or "") > (latest[k].get("snapshot_time") or ""):
                 latest[k] = r
+        counted = defaultdict(int)
         for (date, theatre, _sid), r in latest.items():
             try:
                 sold = (float(r.get("occupancy_pct") or 0) / 100.0 * C.WEBEDIA_EST_SEATS if chain == "WEBD"
@@ -307,6 +346,17 @@ def census_by_theatre(weekend_of, movie):
             except ValueError:
                 continue
             out[dates[date]][(chain, theatre)] += sold * C._price(r, weekend_of)
+            counted[(date, theatre)] += 1
+        if chain == "CNMK" and CENSUS_SCALE_LISTED and counted:
+            listed = cinemark_listed(weekend_of, movie, dates)
+            for (date, theatre), n in counted.items():
+                cell = out[dates[date]]
+                scaled = scale_theatre_to_listed(cell[(chain, theatre)], n, listed.get((date, theatre)),
+                                                 C.CENSUS_MIN_COVERAGE)
+                if scaled is None:
+                    del cell[(chain, theatre)]
+                else:
+                    cell[(chain, theatre)] = scaled
     return out
 
 

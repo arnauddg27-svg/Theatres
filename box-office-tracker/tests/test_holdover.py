@@ -482,3 +482,119 @@ class UpcomingWeekendForecastTest(unittest.TestCase):
         self.assertEqual([("2026-11-13", "The Cat in the Hat", "prior")],
                          [(r["weekend_of"], r["movie"], r["forecast_stage"]) for r in logged])
 
+
+
+class CensusListedScalingTest(unittest.TestCase):
+    """2026-12-05: Cinemark's census went from about 80% of the listed showings
+    to about 97%. A theatre's sum on a weekend counted at 80% against one
+    counted at 97% reads +21% that no ticket explains, so each Cinemark
+    theatre-day is scaled to its listed showings."""
+
+    WEEKENDS = ("2026-12-04", "2026-12-11")
+
+    def _lane(self, weekend, theatre, n, seats, movie="The Film", day=1, chain_rows=None):
+        date = (datetime.strptime(weekend, "%Y-%m-%d") + F.timedelta(days=day)).strftime("%Y-%m-%d")
+        return [{"weekend_of": weekend, "row_kind": "post-show-census", "show_date": date, "movie_title": movie,
+                 "theatre_name": theatre, "showtime_id": f"{date} {10 + i}:00", "reserved_seats": str(seats),
+                 "snapshot_time": "2026-12-20T10:00:00+00:00"} for i in range(n)]
+
+    def _links(self, weekend, theatre, n, movie="The Film", day=1):
+        date = (datetime.strptime(weekend, "%Y-%m-%d") + F.timedelta(days=day)).strftime("%Y-%m-%d")
+        return [{"weekend_of": weekend, "theatre_name": theatre, "movie_title": movie, "show_date": date,
+                 "sdate": f"{date} {10 + i}:00", "href": f"https://c/{theatre}/{movie}/{date}/{i}"} for i in range(n)]
+
+    def _read(self, lanes, links, weekend, movie="The Film"):
+        import chain_census as C
+        import chain_forecast
+        import predict as P
+        with mock.patch.object(C, "_lane_rows", lambda chain, wk: [r for r in lanes.get(chain, []) if r["weekend_of"] == wk]), \
+                mock.patch.object(C, "_links_rows", lambda wk: [r for r in links if r["weekend_of"] == wk]), \
+                mock.patch.object(C, "_price", lambda row, wk, rank=None: 10.0), \
+                mock.patch.object(P, "load_seat_data", return_value={}), \
+                mock.patch.object(chain_forecast, "last_complete_date", return_value="2026-12-31"):
+            return F.census_by_theatre(weekend, movie)
+
+    def test_one_theatre_day(self):
+        scale = F.scale_theatre_to_listed
+        self.assertEqual(scale(800.0, 8, 10, 0.5), 1000.0)       # 8 of 10 counted
+        self.assertEqual(scale(500.0, 5, 10, 0.5), 1000.0)       # exactly half still stands for the day
+        self.assertIsNone(scale(400.0, 4, 10, 0.5))              # under half: left out
+        self.assertEqual(scale(800.0, 10, 10, 0.5), 800.0)       # everything counted
+        self.assertEqual(scale(800.0, 11, 10, 0.5), 800.0)       # a showing the listing lacks
+        self.assertEqual(scale(800.0, 8, None, 0.5), 800.0)      # no listing on file: as read
+        self.assertEqual(scale(800.0, 8, 0, 0.5), 800.0)
+
+    def test_listing_is_per_theatre_film_and_day(self):
+        import chain_census as C
+        wk = "2026-12-04"
+        links = (self._links(wk, "A", 3) + self._links(wk, "A", 3)                      # seen twice: 3 showings
+                 + self._links(wk, "A", 5, movie="Other") + self._links(wk, "A", 2, day=2)
+                 + [{"weekend_of": wk, "theatre_name": "B", "movie_title": "the film", "show_date": "",
+                     "sdate": "2026-12-05 21:00", "href": "https://c/B/late"},
+                    {"weekend_of": wk, "theatre_name": "B", "movie_title": "The Film", "show_date": "2026-12-05",
+                     "sdate": "2026-12-05 22:00", "href": ""}])
+        with mock.patch.object(C, "_links_rows", lambda w: links):
+            got = F.cinemark_listed(wk, "The Film", {"2026-12-05", "2026-12-06"})
+        self.assertEqual(got, {("2026-12-05", "A"): 3, ("2026-12-06", "A"): 2, ("2026-12-05", "B"): 1})
+
+    def test_cinemark_theatres_are_scaled_and_other_chains_left_alone(self):
+        wk = "2026-12-04"
+        reread = dict(self._lane(wk, "A", 1, 99)[0], snapshot_time="2026-12-01T00:00:00+00:00")   # older read
+        lanes = {"CNMK": (self._lane(wk, "A", 8, 10) + [reread]         # 8 of 10 listed, 10 seats x $10 each
+                          + self._lane(wk, "Thin", 4, 10)               # 4 of 10: left out
+                          + self._lane(wk, "Unlisted", 3, 10)           # no listing: as read
+                          + self._lane(wk, "Full", 10, 10)
+                          + self._lane(wk, "A", 6, 10, movie="Other")),
+                 "ALMO": self._lane(wk, "A", 2, 10)}                    # same name, another chain
+        links = (self._links(wk, "A", 10) + self._links(wk, "Thin", 10) + self._links(wk, "Full", 10)
+                 + self._links(wk, "A", 6, movie="Other"))
+        sat = self._read(lanes, links, wk)["Saturday"]
+        self.assertAlmostEqual(sat[("CNMK", "A")], 1000.0)             # 800 x 10 / 8
+        self.assertNotIn(("CNMK", "Thin"), sat)
+        self.assertAlmostEqual(sat[("CNMK", "Unlisted")], 300.0)
+        self.assertAlmostEqual(sat[("CNMK", "Full")], 1000.0)
+        self.assertAlmostEqual(sat[("ALMO", "A")], 200.0)
+        with mock.patch.object(F, "CENSUS_SCALE_LISTED", False):
+            raw = self._read(lanes, links, wk)["Saturday"]
+        self.assertAlmostEqual(raw[("CNMK", "A")], 800.0)
+        self.assertAlmostEqual(raw[("CNMK", "Thin")], 400.0)
+
+    def test_ratio_does_not_move_with_the_share_counted(self):
+        base_wk, cur_wk = self.WEEKENDS
+        theatres = [f"t{i}" for i in range(F.MIN_CENSUS_THEATRES + 20)]
+        lanes = {"CNMK": [r for t in theatres for r in
+                          self._lane(base_wk, t, 8, 100)                # base: 8 of 10 showings counted
+                          + self._lane(cur_wk, t, 10, 50)]}             # now: all 10, at half the seats
+        links = [r for t in theatres for r in self._links(base_wk, t, 10) + self._links(cur_wk, t, 10)]
+        ratio, chains, n = F.census_ratios(self._read(lanes, links, base_wk),
+                                           self._read(lanes, links, cur_wk))["Saturday"]
+        self.assertAlmostEqual(ratio, 0.5)
+        self.assertEqual((chains, n), (["CNMK"], len(theatres)))
+        with mock.patch.object(F, "CENSUS_SCALE_LISTED", False):
+            as_read = F.census_ratios(self._read(lanes, links, base_wk), self._read(lanes, links, cur_wk))
+        self.assertAlmostEqual(as_read["Saturday"][0], 0.625)           # the +25% the scaling removes
+
+    def test_theatres_left_out_still_count_against_the_minimum(self):
+        base_wk, cur_wk = self.WEEKENDS
+        theatres = [f"t{i}" for i in range(F.MIN_CENSUS_THEATRES + 20)]
+        thin = set(theatres[:30])                                       # under half counted on the base weekend
+        lanes = {"CNMK": [r for t in theatres for r in
+                          self._lane(base_wk, t, 4 if t in thin else 10, 100) + self._lane(cur_wk, t, 10, 50)]}
+        links = [r for t in theatres for r in self._links(base_wk, t, 10) + self._links(cur_wk, t, 10)]
+        self.assertEqual(F.census_ratios(self._read(lanes, links, base_wk), self._read(lanes, links, cur_wk)), {})
+        with mock.patch.object(F, "MIN_CENSUS_THEATRES", 90):
+            ratio, _chains, n = F.census_ratios(self._read(lanes, links, base_wk),
+                                                self._read(lanes, links, cur_wk))["Saturday"]
+        self.assertEqual(n, 90)
+        self.assertAlmostEqual(ratio, 0.5)
+
+    def test_replay_moves_the_days_the_census_set(self):
+        import holdover_census_replay as R
+        self.assertEqual(R.day_factors(["Friday"], ["Saturday"], {"Saturday": 1.1}),
+                         {"Friday": 1.0, "Saturday": 1.1, "Sunday": 1.1})
+        self.assertEqual(R.day_factors([], ["Friday"], {"Friday": 0.9}),
+                         {"Friday": 0.9, "Saturday": 0.9, "Sunday": 0.9})
+        self.assertEqual(R.day_factors([], ["Friday", "Saturday"], {"Friday": 0.9, "Saturday": 1.2}),
+                         {"Friday": 0.9, "Saturday": 1.2, "Sunday": 1.2})
+        row = {"day_m": "Fri=2.000;Sat=3.000;Sun=1.000", "days_actual": "Friday", "days_census": "Saturday"}
+        self.assertAlmostEqual(R.moved(row, {"Saturday": 1.1}), 2.0 + 3.3 + 1.1)
