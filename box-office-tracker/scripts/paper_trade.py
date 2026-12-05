@@ -32,6 +32,7 @@ Runs in finalize after log_polymarket_odds.py; advisory (always exits 0).
 """
 import argparse
 import csv
+import math
 import json
 import os
 import sys
@@ -108,6 +109,38 @@ def parsed_brackets(snapshot_rows):
     return out
 
 
+# Owner direction 2026-12-05 ("the model should be confident"), replayed on the
+# 10 openings with logged brackets (09-25..11-20, chain model at each moment):
+# * Once Friday's gross is reported, the chain model's own range sets the error
+#   width instead of the old AMC-era headlines' record (after-friday 0.21 ->
+#   0.11, after-saturday ~0.09 -> 0.05). Log loss on the bracket that hit:
+#   Saturday pm 0.905 -> 0.898, Sunday am 0.648 -> 0.365, Sunday pm 0.488 ->
+#   0.449 (market 0.70 / 0.64 / 0.65); paper P&L unchanged (42 bets, +$22.6 vs
+#   +$23.2).
+# * Before that the wide error stays: with the model's own range the log loss
+#   got worse (Friday pm 1.46 -> 1.67, market 0.78). The forecast misses by
+#   30-50% on about half the films at that point.
+# * At no stage is a NO bet placed on the bracket the forecast itself sits in.
+#   Before Friday's gross those bets lost 4 of 4.
+OWN_RANGE_STAGES = ("after-friday", "after-saturday", "after-sunday")
+OWN_RANGE_SOURCE = "chain-evidence"
+Z80 = 1.2816                 # the headline range is the 80% band
+MIN_OWN_SIGMA = 0.03
+
+
+def own_sigma(pred_row):
+    """The log-sd the chain model states for this headline, from its own
+    range; None for any other source, an earlier stage, or no range."""
+    if (pred_row.get("forecast_stage") or "") not in OWN_RANGE_STAGES:
+        return None
+    if not (pred_row.get("source") or "").strip().startswith(OWN_RANGE_SOURCE):
+        return None
+    mid, high = _f(pred_row.get("headline_mid_m"), 0) or 0, _f(pred_row.get("headline_high_m"), 0) or 0
+    if mid <= 0 or high <= mid:
+        return None
+    return max(math.log(high / mid) / Z80, MIN_OWN_SIGMA)
+
+
 def candidate_bets(pred_row, snapshot_rows, fit):
     """Qualifying (side, bracket row, our_prob, market_price, cost, basis, edge)."""
     mid = _f(pred_row.get("headline_mid_m"), 0) or 0
@@ -126,9 +159,12 @@ def candidate_bets(pred_row, snapshot_rows, fit):
         # entered at "mid" up to 2026-11-28 are void: void_unquoted).
         yes_cost, yes_basis = (ask, "ask") if ask else (None, None)
         no_cost, no_basis = ((1 - bid), "bid") if bid else (None, None)
+        holds_forecast = (lo is None or mid >= lo) and (hi is None or mid < hi)
         for side, our_p, cost, basis in (("YES", p, yes_cost, yes_basis), ("NO", 1 - p, no_cost, no_basis)):
             if cost is None:
                 continue
+            if side == "NO" and holds_forecast:
+                continue          # never against the bracket the forecast sits in
             edge = our_p - cost
             if edge >= EDGE and MIN_COST <= cost <= MAX_COST:
                 out.append((side, label, r, our_p, price, cost, basis, edge))
@@ -189,8 +225,11 @@ def place_bets(pred_path=PREDICTION_LOG, odds_path=ODDS_LOG, trades=None, ratios
         bias, sigma, n = fits[fk]
         if n < B.MIN_FIT_N:
             continue
-        prob_rows.extend(probability_rows(r, snapshot, fits[fk]))
-        for side, label, srow, p, price, cost, basis, edge in candidate_bets(r, snapshot, fits[fk]):
+        stated = own_sigma(r)
+        fit = (0.0, stated, n) if stated else fits[fk]
+        bias, sigma, n = fit
+        prob_rows.extend(probability_rows(r, snapshot, fit))
+        for side, label, srow, p, price, cost, basis, edge in candidate_bets(r, snapshot, fit):
             bet_id = "|".join((r["weekend_of"], key[1], r["poly_event"], label, side, stage))
             if bet_id in trades:
                 continue

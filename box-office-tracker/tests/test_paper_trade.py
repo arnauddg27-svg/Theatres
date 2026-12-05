@@ -142,5 +142,39 @@ class PaperTradeTest(unittest.TestCase):
         self.assertIn("open (no actuals yet): 2", text)
 
 
+class ConfidenceTest(unittest.TestCase):
+    """2026-12-05: the chain model's own range sets the error width once
+    Friday's gross is in, and no bet goes against the forecast's own bracket."""
+    VN2 = [("<6m", 0.01), ("6m-8m", 0.43), ("8m-10m", 0.55), ("10m+", 0.01)]
+
+    def row(self, **over):
+        row = {"headline_mid_m": "7.26", "headline_high_m": "8.36", "forecast_stage": "after-friday",
+               "source": "chain-evidence"}
+        row.update(over)
+        return row
+
+    def test_own_sigma_comes_from_the_models_range_after_fridays_gross_only(self):
+        import math
+        self.assertAlmostEqual(T.own_sigma(self.row()), math.log(8.36 / 7.26) / 1.2816, places=6)
+        self.assertAlmostEqual(T.own_sigma(self.row(forecast_stage="after-saturday", headline_high_m="7.74")), 0.05, places=2)
+        self.assertIsNone(T.own_sigma(self.row(forecast_stage="after-previews")))      # the wide record stands
+        self.assertIsNone(T.own_sigma(self.row(forecast_stage="presales")))
+        self.assertIsNone(T.own_sigma(self.row(source="sunday-ratio")))                # another instrument
+        self.assertIsNone(T.own_sigma(self.row(headline_high_m="")))
+        self.assertIsNone(T.own_sigma(self.row(headline_high_m="7.26")))               # nothing left to estimate
+        self.assertEqual(T.own_sigma(self.row(headline_high_m="7.27")), T.MIN_OWN_SIGMA)
+
+    def test_no_bet_against_the_bracket_the_forecast_sits_in(self):
+        snapshot = odds("2026-12-04T18:25:00Z", self.VN2, slug="vn2", movie="Violent Night 2")
+        # A 35% error rates 6m-8m at about a third against the market's 43%:
+        # that used to be a NO bet on the model's own bracket.
+        wide = T.candidate_bets(self.row(headline_mid_m="7.19"), snapshot, (0.0, 0.35, 9))
+        self.assertNotIn(("NO", "6m-8m"), [(side, label) for side, label, *_ in wide])
+        self.assertIn(("NO", "8m-10m"), [(side, label) for side, label, *_ in wide])   # other brackets are untouched
+        # With the model's own range the same bracket is a YES.
+        tight = T.candidate_bets(self.row(headline_mid_m="7.19"), snapshot, (0.0, 0.11, 9))
+        self.assertIn(("YES", "6m-8m"), [(side, label) for side, label, *_ in tight])
+
+
 if __name__ == "__main__":
     unittest.main()
