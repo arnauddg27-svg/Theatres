@@ -93,6 +93,22 @@ MIN_POOLED_SHARE = 0.08
 MIN_LIBRARY = 20
 MIN_GROUP_N = 8
 GROUP_SHRINK_K = 10
+# The day shape moves with the school calendar: with school in, Friday is the
+# weak day (all openings since 2021: Saturday / Friday 1.24, Sunday / Saturday
+# 0.68; summer 1.08 and 0.78), most of all for family films (1.36 against 1.10
+# in summer). When the film's audience type has MIN_GROUP_N earlier openings
+# in the same season, the group ratio comes from those alone. 2026-12-05, 272
+# openings, weekend from the true Thursday and Friday, leave-one-out: 7.2% ->
+# 6.9% (family 10.4 -> 8.9, fall 2026 7.9 -> 7.0, summer 6.1 -> 6.0); from
+# earlier openings only 7.3 -> 7.0 (family 10.7 -> 9.8, fall 2026 7.9 -> 7.1).
+# Splitting the all-film median by season as well was no better (7.0%, fall
+# 2026 unchanged at 7.9): this autumn's dramas ran front-loaded.
+# Only once Friday is REPORTED. On an estimated Friday the higher school-year
+# Saturday compounds that estimate's error (27 openings, season ratios at
+# every stage: previews-reported 18.0 -> 18.6%, friday-seats 16.9 -> 17.5%;
+# friday-reported 7.8 -> 7.1%, saturday-seats 6.5 -> 5.9%), and Friday /
+# previews by season was worse still (19.7% / 18.4%).
+SEASON_GROUPS = True
 
 # Evidence stage -> log-sd of (forecast / actual) in the backtest, n in the
 # comment. Used for the band only; refit with scripts/chain_forecast_backtest.py.
@@ -123,9 +139,24 @@ def _geo(values):
 
 
 # ─── Day shape of earlier openings ──────────────────────────────────────────
+def season_of(friday):
+    """'summer' (Memorial Day weekend to mid-August), 'holiday' (Thanksgiving
+    weekend, 15 December to 2 January), 'school' otherwise; '' without a date."""
+    try:
+        month, day = int(str(friday)[5:7]), int(str(friday)[8:10])
+    except (TypeError, ValueError):
+        return ""
+    if month in (6, 7) or (month == 8 and day <= 15) or (month == 5 and day >= 22):
+        return "summer"
+    if (month == 12 and day >= 15) or (month == 1 and day <= 2) or (month == 11 and 22 <= day <= 28):
+        return "holiday"
+    return "school"
+
+
 def load_library(comps_path=None, calibration_path=None, metadata=None):
-    """[(sort_key, previews, friday, saturday, sunday, audience_type)] in $M.
-    Friday excludes previews. Comps (2021+) sort before every tracked weekend."""
+    """[(sort_key, previews, friday, saturday, sunday, audience_type, opening_friday)]
+    in $M. Friday excludes previews. Comps (2021+) sort before every tracked
+    weekend; opening_friday is '' for a comp without a recorded date."""
     rows = []
     try:
         with open(comps_path or os.path.join(DATA_DIR, "historical-comps.csv"), newline="") as fh:
@@ -134,7 +165,8 @@ def load_library(comps_path=None, calibration_path=None, metadata=None):
                 fri, sat, sun = _f(r.get("friday_m")), _f(r.get("saturday_m")), _f(r.get("sunday_m"))
                 if fri and sat and sun and fri - pv > 0:      # the comps' Friday includes previews
                     rows.append(("0000-" + str(r.get("release_year") or ""), pv, fri - pv, sat, sun,
-                                 (r.get("audience_type") or "").strip()))
+                                 (r.get("audience_type") or "").strip(),
+                                 (r.get("wiki_opening_friday") or "").strip()))
     except OSError:
         pass
     try:
@@ -154,7 +186,8 @@ def load_library(comps_path=None, calibration_path=None, metadata=None):
         meta = CC.P.movie_mapping_get(metadata or {}, e.get("movie") or "", None)
         rows.append((str(e.get("weekend_of") or ""), _f(d.get("Thursday")) or 0.0,
                      _f(d["Friday"]), _f(d["Saturday"]), _f(d["Sunday"]),
-                     (getattr(meta, "audience_type", "") or "").strip()))
+                     (getattr(meta, "audience_type", "") or "").strip(),
+                     str(e.get("weekend_of") or "")))
     return rows
 
 
@@ -186,6 +219,15 @@ def shape_ratios(weekend_of, library=None, audience_type=None):
     }
     if len(with_previews) >= MIN_LIBRARY:
         out["fri_per_previews"] = _shrunk(with_previews, [r for r in group if r[1] > 0], lambda r: r[2] / r[1])
+    season = season_of(weekend_of)
+    in_season = [r for r in group if len(r) > 6 and season and season_of(r[6]) == season]
+    if SEASON_GROUPS and len(in_season) >= MIN_GROUP_N:
+        # Used by weekend_forecast() once Friday is reported (see SEASON_GROUPS).
+        out["season"] = {
+            "group": f"{audience_type}, {season} season", "group_n": len(in_season),
+            "sat_per_fri": _shrunk(rows, in_season, lambda r: r[3] / r[2]),
+            "sun_per_sat": _shrunk(rows, in_season, lambda r: r[4] / r[3]),
+        }
     return out
 
 
@@ -324,6 +366,8 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
         days["Friday"] = (friday, " and ".join(how))
 
     # Saturday. `friday` is the Friday without previews: the base of every ratio.
+    if "Friday" in reported and ratios.get("season"):
+        ratios = {**ratios, **ratios["season"]}
     shape_sat = friday * ratios["sat_per_fri"]
     if "Saturday" in reported:
         days["Saturday"] = (reported["Saturday"], "reported")

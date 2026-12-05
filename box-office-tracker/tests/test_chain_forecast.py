@@ -108,6 +108,43 @@ class ShapeRatiosTest(unittest.TestCase):
     def test_too_small_a_library_gives_no_forecast(self):
         self.assertIsNone(CF.shape_ratios("2026-11-27", self.LIB[:5]))
 
+    def test_season_of_follows_the_school_calendar(self):
+        self.assertEqual(["school", "summer", "summer", "school", "holiday", "holiday", "school", ""],
+                         [CF.season_of(d) for d in ("2026-10-09", "2026-05-22", "2026-08-14", "2026-08-21",
+                                                    "2026-11-27", "2026-12-18", "2026-12-04", "")])
+
+    # Family films: Saturday 1.5x Friday with school in, 1.1x in summer.
+    SEASON_LIB = ([("0000-2024", 2.0, 5.0, 6.0, 4.5, "broad_adult", "2024-03-01")] * 30
+                  + [("0000-2024", 1.0, 4.0, 6.0, 4.2, "broad_family", "2024-10-04")] * 10
+                  + [("0000-2025", 1.0, 5.0, 5.5, 4.4, "broad_family", "2025-07-04")] * 10
+                  + [("0000-2025", 1.0, 5.0, 5.5, 4.4, "broad_family", "")] * 3)
+
+    def test_a_group_with_enough_openings_in_the_season_gets_season_ratios(self):
+        fall = CF.shape_ratios("2026-10-09", self.SEASON_LIB, "broad_family")
+        summer = CF.shape_ratios("2026-07-10", self.SEASON_LIB, "broad_family")
+        self.assertEqual((fall["season"]["group"], fall["season"]["group_n"]), ("broad_family, school season", 10))
+        self.assertGreater(fall["season"]["sat_per_fri"], fall["sat_per_fri"])
+        self.assertLess(summer["season"]["sat_per_fri"], fall["season"]["sat_per_fri"])
+        self.assertEqual(fall["sat_per_fri"], summer["sat_per_fri"])            # the all-year ratio is untouched
+        self.assertEqual(fall["fri_per_previews"], summer["fri_per_previews"])  # Friday / previews has no season split
+        # too few in the season, a library without dates, or the switch off: no season ratios
+        self.assertNotIn("season", CF.shape_ratios("2026-12-18", self.SEASON_LIB, "broad_family"))
+        self.assertNotIn("season", CF.shape_ratios("2026-11-27", self.LIB, "broad_adult"))
+        with mock.patch.object(CF, "SEASON_GROUPS", False):
+            self.assertNotIn("season", CF.shape_ratios("2026-10-09", self.SEASON_LIB, "broad_family"))
+
+    def test_season_ratios_apply_only_once_friday_is_reported(self):
+        ratios = CF.shape_ratios("2026-10-09", self.SEASON_LIB, "broad_family")
+        after = CF.weekend_forecast({"Thursday": 1.0, "Friday": 4.0}, {}, {}, ratios)
+        self.assertAlmostEqual(after["days"]["Saturday"]["value_m"], 4.0 * ratios["season"]["sat_per_fri"])
+        self.assertAlmostEqual(after["days"]["Sunday"]["value_m"],
+                               4.0 * ratios["season"]["sat_per_fri"] * ratios["season"]["sun_per_sat"])
+        self.assertEqual((after["shape_group"], after["shape_group_n"]), ("broad_family, school season", 10))
+        before = CF.weekend_forecast({"Thursday": 1.0}, {}, {}, ratios)
+        friday = before["days"]["Friday"]["value_m"]
+        self.assertAlmostEqual(before["days"]["Saturday"]["value_m"], friday * ratios["sat_per_fri"])
+        self.assertEqual(before["shape_group"], "broad_family")
+
 
 class HeadlineGateTest(unittest.TestCase):
     """predict.chain_evidence_forecast: only when AMC was not read."""
