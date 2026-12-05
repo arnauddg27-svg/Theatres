@@ -131,7 +131,9 @@ def test_presale_estimate_is_logged_but_does_not_move_the_number():
     # 2026-11-28: tested, not adopted (walk-forward it made the mix worse).
     assert E.W_SEATS_WITH_MARKET == 0 and E.W_SEATS_WITH_TRADE == 0
     with_market = E.ensemble_row(_pred(poly_implied_mid_m="20"), [], presales=_presales())
-    assert with_market["ensemble_source"] == "market" and with_market["ensemble_mid_m"] == 20.0
+    # 2026-12-05: the market is logged, not used; the model's own number stands.
+    assert with_market["ensemble_source"] == "model" and with_market["ensemble_mid_m"] == 30.0
+    assert with_market["market_mid_m"] == 20.0
     assert with_market["seats_chains"] == "CNMK+HARK @thu" and float(with_market["seats_mid_m"]) > 0
     alone = E.ensemble_row(_pred(), [], presales=_presales())
     assert alone["ensemble_source"] == "model" and alone["ensemble_mid_m"] == 30.0
@@ -139,6 +141,7 @@ def test_presale_estimate_is_logged_but_does_not_move_the_number():
 
 def test_a_positive_weight_mixes_the_presale_estimate_in_log_space(monkeypatch):
     monkeypatch.setattr(E, "W_SEATS_WITH_MARKET", 0.2)
+    monkeypatch.setattr(E, "USE_MARKET", True)
     seats = CP.estimate("Film A", "2026-12-04", "thu", *_presales()[1:])["mid_m"]
     row = E.ensemble_row(_pred(poly_implied_mid_m="20"), [], presales=_presales())
     assert row["ensemble_source"] == "market+seats"
@@ -147,7 +150,7 @@ def test_a_positive_weight_mixes_the_presale_estimate_in_log_space(monkeypatch):
 
 def test_presale_estimate_stays_out_after_release_and_for_pre_friday_openers():
     played = E.ensemble_row(_pred(poly_implied_mid_m="20", forecast_stage="after-friday"), [], presales=_presales())
-    assert played["seats_mid_m"] == "" and played["ensemble_source"] == "market+model"
+    assert played["seats_mid_m"] == "" and played["ensemble_source"] == "model"
     midweek = E.ensemble_row(_pred(market_window_compatible="0"), [], presales=_presales())
     assert midweek["seats_mid_m"] == ""
     early = E.ensemble_row(_pred(logged_at="2026-11-29T12:00:00Z"), [], presales=_presales())

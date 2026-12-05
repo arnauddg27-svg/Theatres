@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Combined forecast: seat model + Polymarket + published trade forecast.
+"""Combined forecast: seat model + published trade forecast. Polymarket is
+logged beside it for comparison and is NOT part of the number (USE_MARKET,
+owner decision 2026-12-05).
 
 Runs in finalize after log_polymarket_odds.py. For every prediction-log row it
 writes one row to data/ensemble-log.csv with the three inputs and the combined
@@ -41,6 +43,14 @@ TRADE_CSV = os.path.join(DATA_DIR, "trade-forecasts.csv")
 ENSEMBLE_LOG = os.path.join(DATA_DIR, "ensemble-log.csv")
 CALIBRATION = os.path.join(DATA_DIR, "calibration.json")
 ALIASES = os.path.join(DATA_DIR, "title-aliases.json")
+
+# Owner decision 2026-12-05: Polymarket is not an input to any prediction.
+# The forecast exists to be compared with the market, and a number that
+# follows the market cannot disagree with it. The market's implied total is
+# still logged beside every row (market_mid_m) and graded in --report, but
+# combine() ignores it while this is False. The W_MODEL_WITH_MARKET weights
+# below are kept for that comparison only.
+USE_MARKET = False
 
 # Weight on OUR headline by forecast stage.
 W_MODEL_WITH_MARKET = {
@@ -244,6 +254,8 @@ def combine(model_mid, market_mid, trade, stage, seats=None):
     weight is above 0 (see W_SEATS_WITH_MARKET)."""
     stage = (stage or "").strip() or "presales"
     stage = STAGE_ALIAS.get(stage, stage)
+    if not USE_MARKET:
+        market_mid = None
     if seats and stage == "presales":
         if market_mid and W_SEATS_WITH_MARKET > 0:
             w = W_SEATS_WITH_MARKET

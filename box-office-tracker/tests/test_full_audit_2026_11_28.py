@@ -68,6 +68,11 @@ class PreReleaseForecastExistsWithoutAmcTest(unittest.TestCase):
                "headline_mid_m": "10", "forecast_stage": "presales", "market_window_compatible": "0",
                "source": "chain-presales", "poly_implied_mid_m": "33"}
         combined = E.ensemble_row(row, [])
+        # 2026-12-05: the market is logged, not used; nothing else is stated on its dates yet.
+        self.assertEqual((combined["ensemble_source"], combined["ensemble_mid_m"], combined["seats_mid_m"]), ("", "", ""))
+        self.assertEqual(combined["market_mid_m"], 33.0)
+        with mock.patch.object(E, "USE_MARKET", True):
+            combined = E.ensemble_row(row, [])
         self.assertEqual((combined["ensemble_source"], combined["ensemble_mid_m"], combined["seats_mid_m"]), ("market", 33.0, ""))
         nothing = E.ensemble_row(dict(row, poly_implied_mid_m=""), [])
         self.assertEqual((nothing["ensemble_source"], nothing["ensemble_mid_m"]), ("", ""))
@@ -87,9 +92,13 @@ class PreReleaseForecastExistsWithoutAmcTest(unittest.TestCase):
         base = {"logged_at": "2026-12-03T22:00:00Z", "weekend_of": "2026-12-04", "movie": "Film A",
                 "headline_mid_m": "10", "forecast_stage": "presales", "market_window_compatible": "1",
                 "source": "chain-presales", "poly_implied_mid_m": ""}
-        market = E.ensemble_row(dict(base, poly_implied_mid_m="20"), [])
+        with mock.patch.object(E, "USE_MARKET", True):
+            market = E.ensemble_row(dict(base, poly_implied_mid_m="20"), [])
         self.assertEqual((market["ensemble_source"], market["ensemble_mid_m"], market["model_mid_m"]), ("market", 20.0, ""))
         self.assertEqual(market["seats_mid_m"], 10.0)
+        # 2026-12-05: with the market out of the number, the pre-sales figure stands in beside it.
+        market = E.ensemble_row(dict(base, poly_implied_mid_m="20"), [])
+        self.assertEqual((market["ensemble_source"], market["ensemble_mid_m"], market["market_mid_m"]), ("seats", 10.0, 20.0))
         trade = [{"film": "Film A", "published_gmt": "2026-12-02T17:00:00", "kind": "weekend", "is_opener": "1",
                   "three_day_m": "15", "multi_day_m": "", "multi_day_frame": "", "low_m": "", "high_m": "",
                   "point_m": "", "release_date": ""}]

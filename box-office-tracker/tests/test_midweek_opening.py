@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -321,8 +322,14 @@ class ConsumersTest(unittest.TestCase):
         # with as many reported days (it used to have none: market alone).
         # A Thanksgiving-Wednesday opener with Thursday in takes the next stage's weight.
         stage = E.STAGE_ALIAS[E.weight_stage(self.pred_row(), row["frame"])]
-        w = E.W_MODEL_WITH_MARKET[stage]
         self.assertEqual("Wednesday-Sunday (5 days)", row["frame"])
+        # 2026-12-05: the market is logged on those dates, not mixed in; the trade forecast is.
+        w = E.W_MODEL_WITH_TRADE[stage]
+        self.assertEqual("trade+model" if w < 1 else "model", row["ensemble_source"])
+        self.assertAlmostEqual(33.07 ** w * 33.0 ** (1 - w), row["ensemble_mid_m"], places=2)
+        with mock.patch.object(E, "USE_MARKET", True):
+            row = E.ensemble_row(self.pred_row(), [self.trade()])
+        w = E.W_MODEL_WITH_MARKET[stage]
         self.assertEqual("market+model" if 0 < w < 1 else ("model" if w >= 1 else "market"), row["ensemble_source"])
         self.assertAlmostEqual(33.07 ** w * 33.92 ** (1 - w), row["ensemble_mid_m"], places=2)
         no_market = E.ensemble_row(self.pred_row(poly_implied_mid_m=""), [self.trade()])

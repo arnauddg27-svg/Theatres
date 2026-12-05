@@ -26,7 +26,23 @@ def _pred(**kw):
     return row
 
 
-def test_market_is_the_number_before_friday():
+def test_market_is_logged_beside_the_number_and_never_part_of_it():
+    # Owner decision 2026-12-05: Polymarket is not an input to any prediction.
+    assert E.USE_MARKET is False
+    for stage in ("presales", "after-previews", "after-friday", "after-saturday", "complete"):
+        row = E.ensemble_row(_pred(poly_implied_mid_m="20", forecast_stage=stage), [])
+        assert (row["ensemble_source"], row["ensemble_mid_m"], row["market_mid_m"]) == ("model", 30.0, 20.0), stage
+    trade = [_trade("Ebenezer", "2026-11-11T17:54:10", three_day_m="23.5")]
+    with_market = E.ensemble_row(_pred(poly_implied_mid_m="20"), trade)
+    without = E.ensemble_row(_pred(), trade)
+    assert with_market["ensemble_source"] == "trade+model"
+    assert with_market["ensemble_mid_m"] == without["ensemble_mid_m"]
+    only_market = E.ensemble_row(_pred(poly_implied_mid_m="20", headline_mid_m=""), [])
+    assert (only_market["ensemble_source"], only_market["ensemble_mid_m"], only_market["market_mid_m"]) == ("", "", 20.0)
+
+
+def test_the_market_mix_still_works_when_switched_on(monkeypatch):
+    monkeypatch.setattr(E, "USE_MARKET", True)
     row = E.ensemble_row(_pred(poly_implied_mid_m="20"), [])
     assert row["ensemble_source"] == "market" and row["ensemble_mid_m"] == 20.0
 
@@ -36,7 +52,8 @@ def test_model_takes_over_once_the_weekend_is_reported():
     assert row["ensemble_source"] == "model" and row["ensemble_mid_m"] == 30.0
 
 
-def test_after_friday_blends_in_log_space():
+def test_after_friday_blends_in_log_space(monkeypatch):
+    monkeypatch.setattr(E, "USE_MARKET", True)
     row = E.ensemble_row(_pred(poly_implied_mid_m="20", forecast_stage="after-friday"), [])
     w = E.W_MODEL_WITH_MARKET["after-friday"]
     assert row["ensemble_source"] == "market+model"

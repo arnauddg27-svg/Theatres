@@ -245,7 +245,13 @@ class TheRowIsMarkedTest(unittest.TestCase):
         row = {"logged_at": "2026-12-01T22:49:00Z", "weekend_of": WEEKEND, "movie": "Film A", "headline_mid_m": "12",
                "forecast_stage": "presales", "market_window_compatible": "1", "source": "chain-presales-est",
                "poly_implied_mid_m": "20"}
-        combined = E.ensemble_row(row, [], presales=(CP,) + _table())
+        # 2026-12-05: the market is out of the number by default; the pre-sales figure stands in.
+        default = E.ensemble_row(row, [], presales=(CP,) + _table())
+        self.assertEqual((default["ensemble_source"], default["model_mid_m"], default["market_mid_m"], default["w_model"]),
+                         ("seats", "", 20.0, 0.0))
+        self.assertEqual(default["ensemble_mid_m"], default["seats_mid_m"])
+        with mock.patch.object(E, "USE_MARKET", True):
+            combined = E.ensemble_row(row, [], presales=(CP,) + _table())
         self.assertEqual((combined["ensemble_source"], combined["ensemble_mid_m"], combined["model_mid_m"], combined["w_model"]),
                          ("market", 20.0, "", 0.0))
         self.assertTrue(combined["seats_chains"].endswith("est-theatres"))
