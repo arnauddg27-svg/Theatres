@@ -99,6 +99,24 @@ class WeekendForecastTest(unittest.TestCase):
             early = dict(full, Friday=self._partly_read(full["Friday"], 0.8))
             self.assertGreater(CF.carried(early, SHARES, "Saturday", "Friday", 5.0)[0], 7.0 * 1.1)   # read high
 
+    def test_cells_scaled_to_their_listed_showings_carry_as_they_are(self):
+        # chain_census.scale_to_listed already made the two days comparable:
+        # no per-theatre scaling on top, only enough of each day read.
+        def listed(day_cells, counted_share, theatres=50):
+            out = {c: dict(v) for c, v in day_cells.items()}
+            out["CNMK"].update(listed=1000, showings=int(1000 * counted_share), theatres=theatres)
+            return out
+        by_day = {"Friday": listed(cells(5.0), 0.80), "Saturday": listed(cells(7.0), 0.97)}
+        est, note = CF.carried(by_day, SHARES, "Saturday", "Friday", 5.0)
+        self.assertAlmostEqual(est, 7.0, places=6)
+        self.assertEqual(note, "CNMK+ALMO+HARK")
+        short = {"Friday": listed(cells(5.0), 0.80, theatres=40), "Saturday": listed(cells(7.0), 0.97)}
+        self.assertAlmostEqual(CF.carried(short, SHARES, "Saturday", "Friday", 5.0)[0], 7.0, places=6)   # fewer theatres: already in the scaling
+        thin = {"Friday": listed(cells(5.0), 0.55), "Saturday": listed(cells(7.0), 0.97)}
+        self.assertNotIn("CNMK", CF.carried(thin, SHARES, "Saturday", "Friday", 5.0)[1])                 # under MIN_CARRY_COVERAGE
+        kept = CF.complete_cells({"Friday": listed(cells(5.0), 0.9), "Saturday": listed(cells(7.0), 0.9, theatres=30)})
+        self.assertIn("CNMK", kept["Saturday"])                                                          # no theatre test on a scaled cell
+
     def test_too_little_of_a_day_or_a_day_read_only_through_its_matinees_is_refused(self):
         full = {"Friday": cells(5.0), "Saturday": cells(7.0)}
         thin = dict(full, Saturday=self._partly_read(full["Saturday"], 0.5))        # below MIN_CARRY_COVERAGE

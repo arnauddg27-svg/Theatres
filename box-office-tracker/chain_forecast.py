@@ -284,7 +284,12 @@ def carried(cells_by_day, shares, day, prev, prev_reported, pool=POOL):
             continue
         ta, tb = a[c].get("theatres", 0), b[c].get("theatres", 0)
         sa, sb = a[c].get("showings", 0), b[c].get("showings", 0)
-        if CARRY_PER_THEATRE and ta > 0 and tb > 0:
+        if a[c].get("listed") and b[c].get("listed"):
+            # Already scaled to the listed showings (chain_census.scale_to_listed):
+            # nothing to compare per theatre, only enough of each day read.
+            if sa < MIN_CARRY_COVERAGE * a[c]["listed"] or sb < MIN_CARRY_COVERAGE * b[c]["listed"]:
+                continue
+        elif CARRY_PER_THEATRE and ta > 0 and tb > 0:
             most = max(ta, tb)
             if min(ta, tb) < MIN_CARRY_COVERAGE * most or sa / ta < MIN_TARGET_SHOWINGS * sb / tb:
                 continue
@@ -325,8 +330,8 @@ def complete_cells(cells_by_day, floor=None):
         kept = {}
         for chain, cell in (cells_by_day.get(day) or {}).items():
             theatres = cell.get("theatres", 0)
-            if theatres >= (MIN_STANDALONE_THEATRES if floor is None else floor) * most.get(chain, 0):
-                kept[chain] = cell
+            if cell.get("listed") or theatres >= (MIN_STANDALONE_THEATRES if floor is None else floor) * most.get(chain, 0):
+                kept[chain] = cell          # a cell scaled to its listed showings does not need the theatre test
             most[chain] = max(most.get(chain, 0), theatres)
         if kept:
             out[day] = kept

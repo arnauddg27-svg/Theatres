@@ -34,6 +34,7 @@ forecast() {
     if [ "${HAS_PROXY:-false}" = "true" ]; then export SNAPSHOT_TOP_THEATRE_CAP=1000; else export SNAPSHOT_TOP_THEATRE_CAP=120; fi
     # Before the forecast: the trade's Wednesday post carries the first public theatre counts (chain_presales.py).
     python3 scripts/fetch_trade_forecasts.py || echo "::warning::trade forecast fetch crashed — the combined forecast uses what is on file"
+    python3 scripts/census_health.py || true          # how complete the Cinemark count under this forecast is
     python3 predict.py || exit 1          # the forecast itself: a crash fails the job, the scheduler retries the slot
     python3 holdover_forecast.py || echo "::warning::holdover forecast crashed — no holdover rows this run"
     python3 holdover_forecast.py --grade || echo "::warning::holdover grading crashed — data/holdover-grades.csv not refreshed"

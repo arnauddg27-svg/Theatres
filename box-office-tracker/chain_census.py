@@ -111,6 +111,62 @@ def _lane_rows(chain, weekend_of):
                     yield r
 
 
+# ─── Cinemark: the count is scaled to the listed showings ──────────────────
+# The census counts the showings it manages to read, and that share has
+# moved: 93-94% of the listed showings in early October, 82-87% from late
+# October, 77% over Thanksgiving, 80-83% in early December, about 97% from
+# 2026-12-06 (cinemark_collect.py reads again what failed). A cell that is a
+# plain sum of what was read rises and falls with that share, so chain
+# shares fitted on one month misread the next, and a day counted better
+# than the day before looked like growth. The showtime-links file lists
+# every showing of every tracked film at every Cinemark; the cell's dollars
+# and seats are scaled by listed / counted. Below CENSUS_MIN_COVERAGE the
+# cell is left as read and marked incomplete.
+CENSUS_LISTED = True
+CENSUS_MIN_COVERAGE = 0.5
+LINKS_FILE, LINKS_ARCHIVE = "cinemark-showtime-links.csv", "cinemark-links-archive"
+
+
+def _links_rows(weekend_of):
+    paths = [os.path.join(DATA_DIR, LINKS_ARCHIVE, f"{LINKS_FILE[:-4]}-{weekend_of}.csv.gz"),
+             os.path.join(DATA_DIR, LINKS_FILE)]
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        opener = gzip.open if path.endswith(".gz") else open
+        with opener(path, "rt", errors="replace", newline="") as f:
+            for r in csv.DictReader(f):
+                if r.get("weekend_of") == weekend_of:
+                    yield r
+
+
+def listed_showings(weekend_of, dates=None):
+    """{(movie_key, show_date): number of distinct listed Cinemark showings}."""
+    seen = defaultdict(set)
+    for r in _links_rows(weekend_of):
+        date = (r.get("show_date") or (r.get("sdate") or "")[:10]).strip()
+        url = (r.get("href") or "").strip()
+        if url and date and (dates is None or date in dates):
+            seen[(movie_key(r.get("movie_title")), date)].add(url)
+    return {k: len(v) for k, v in seen.items()}
+
+
+def scale_to_listed(cell, listed):
+    """Mutates one Cinemark cell: adds `listed`, and scales dollars and seats
+    to the listed showings when at least CENSUS_MIN_COVERAGE of them were
+    counted. Pure apart from the mutation; returns the cell."""
+    shows = cell.get("showings", 0)
+    if not listed or not shows:
+        return cell
+    cell["listed"] = int(listed)
+    if shows < listed and shows >= CENSUS_MIN_COVERAGE * listed:
+        factor = listed / shows
+        cell["counted_dollars"] = cell["dollars"]
+        cell["dollars"] = cell["dollars"] * factor
+        cell["seats"] = int(round(cell["seats"] * factor))
+    return cell
+
+
 def _price(row, weekend_of, rank=None):
     rank = P.infer_format_rank(row) if rank is None else rank
     return P.price_for_row(row, rank, weekend_of, base="seat")
@@ -170,8 +226,11 @@ def chain_day_dollars(weekend_of, through_date=None):
             a[1] += sold * _price(r, weekend_of, rank=P.infer_format_rank(r))
             a[2] += 1
             a[3].add(th)
+        listed = listed_showings(weekend_of, dates) if chain == "CNMK" and CENSUS_LISTED else {}
         for (movie, date), (seats, dollars, shows, ths) in agg.items():
             put(movie, date, chain, seats, dollars, shows, len(ths))
+            if listed and chain in out[movie].get(date, {}):
+                scale_to_listed(out[movie][date][chain], listed.get((movie_key(movie), date)))
 
     # Regal, estimated: near-showtime sample x full showing inventory.
     est = regal_day_dollars(weekend_of, dates, through_date)
@@ -342,6 +401,8 @@ def mark_complete(by_date):
             ok = True
             if chain == "CNMK" and date < COMPLETE_FROM["CNMK"]:
                 ok = False
+            if chain == "CNMK" and cell.get("listed") and cell.get("showings", 0) < CENSUS_MIN_COVERAGE * cell["listed"]:
+                ok = False          # too little of the day was read to scale it up
             if chain == "AMC":
                 if dow in (3, 4) and date < COMPLETE_FROM["AMC_THU_FRI"]:
                     ok = False

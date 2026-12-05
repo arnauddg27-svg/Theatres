@@ -35,6 +35,50 @@ class CompletenessTest(unittest.TestCase):
         self.assertFalse(CC.present("CNMK", cell(10, 1, 20)))      # too few showings
 
 
+class ScaledToListedTest(unittest.TestCase):
+    """2026-12-05: Cinemark's census counted 77-94% of the listed showings
+    depending on the month, about 97% from 12-06. The cell is scaled to the
+    listed showings so the count means the same thing every night."""
+
+    def test_dollars_and_seats_scale_by_listed_over_counted(self):
+        c = CC.scale_to_listed(cell(8000, 100000.0, 800), 1000)
+        self.assertEqual((c["listed"], c["showings"], c["seats"]), (1000, 800, 10000))
+        self.assertAlmostEqual(c["dollars"], 125000.0)
+        self.assertAlmostEqual(c["counted_dollars"], 100000.0)
+        full = CC.scale_to_listed(cell(8000, 100000.0, 1000), 1000)          # everything read: nothing to scale
+        self.assertEqual((full["dollars"], full["seats"]), (100000.0, 8000))
+        more = CC.scale_to_listed(cell(8000, 100000.0, 1010), 1000)          # read a few unlisted showings: left alone
+        self.assertEqual(more["dollars"], 100000.0)
+        none = CC.scale_to_listed(cell(8000, 100000.0, 800), 0)              # no listing on file
+        self.assertNotIn("listed", none)
+
+    def test_too_little_of_a_day_is_left_as_read_and_marked_incomplete(self):
+        thin = CC.scale_to_listed(cell(3000, 40000.0, 400), 1000)            # 40% read
+        self.assertEqual((thin["listed"], thin["dollars"]), (1000, 40000.0))
+        by_date = CC.mark_complete({"2026-12-05": {"CNMK": thin}, "2026-12-06": {"CNMK": CC.scale_to_listed(cell(8000, 1e5, 800), 1000)}})
+        self.assertFalse(by_date["2026-12-05"]["CNMK"]["complete"])
+        self.assertFalse(CC.present("CNMK", by_date["2026-12-05"]["CNMK"]))
+        self.assertTrue(CC.present("CNMK", by_date["2026-12-06"]["CNMK"]))
+        self.assertEqual(0.5, CC.CENSUS_MIN_COVERAGE)
+
+    def test_two_nights_counted_differently_give_the_same_day(self):
+        # The same Saturday, read at 80% the old way and 97% the new way.
+        old = CC.scale_to_listed(cell(8000, 100000.0, 800), 1000)
+        new = CC.scale_to_listed(cell(9700, 121250.0, 970), 1000)
+        self.assertAlmostEqual(old["dollars"], new["dollars"])
+
+    def test_listed_showings_counts_distinct_links_per_film_and_day(self):
+        rows = [{"weekend_of": "2026-12-04", "movie_title": "Violent Night 2", "show_date": "2026-12-05", "href": "u1"},
+                {"weekend_of": "2026-12-04", "movie_title": "Violent Night 2", "show_date": "2026-12-05", "href": "u1"},
+                {"weekend_of": "2026-12-04", "movie_title": "Violent Night 2", "sdate": "2026-12-05 19:00", "href": "u2"},
+                {"weekend_of": "2026-12-04", "movie_title": "Violent Night 2", "show_date": "2026-12-06", "href": "u3"},
+                {"weekend_of": "2026-12-04", "movie_title": "Behemoth!", "show_date": "2026-12-05", "href": "u4"},
+                {"weekend_of": "2026-12-04", "movie_title": "Behemoth!", "show_date": "2026-12-12", "href": "u5"}]
+        with mock.patch.object(CC, "_links_rows", return_value=rows):
+            got = CC.listed_showings("2026-12-04", {"2026-12-05", "2026-12-06"})
+        self.assertEqual({("violentnight2", "2026-12-05"): 2, ("violentnight2", "2026-12-06"): 1, ("behemoth", "2026-12-05"): 1}, got)
+
+
 class SharesTest(unittest.TestCase):
     def test_fit_is_loo_and_shrunk(self):
         samples = []
