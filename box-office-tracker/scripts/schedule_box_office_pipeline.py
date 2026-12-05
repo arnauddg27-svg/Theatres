@@ -624,6 +624,14 @@ SLOT_MIN_LOOKBACK_MINUTES = {"regular scrape 07Z": 600, "snapshot 02:30Z": 360}
 # a late run looks back far enough to count the same day, and a re-run reads
 # only the showings that have no count yet (cinemark_collect.py).
 CINEMARK_POST_LOOKBACK_MINUTES = 360
+# The 10:20Z forecast is the only one between the night's seat counts and
+# the previous day's reported gross (from about 16Z): the hours in which the
+# model has been ahead of the market. With the general 75-minute lookback a
+# quiet stretch of the scheduler (2026-12-05: no tick from 07:02Z to 08:07Z)
+# could skip it until 16:20Z. It touches no cinema site and is as good late
+# as on time, so it stays due until the hour before the next forecast slot.
+FORECAST_MORNING_LOOKBACK_MINUTES = 300
+SLOT_MIN_LOOKBACK_MINUTES["forecast 10:20Z"] = FORECAST_MORNING_LOOKBACK_MINUTES
 SLOT_MIN_LOOKBACK_MINUTES.update({f"cinemark post 06:20Z s{s}": CINEMARK_POST_LOOKBACK_MINUTES
                                   for s in range(CINEMARK_POST_SLICES)})
 

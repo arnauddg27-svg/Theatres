@@ -83,6 +83,17 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
         self.assertFalse(names & due(13, 0))
         self.assertNotIn("webedia 06:15Z", due(8, 0))           # other slots keep the general lookback
 
+    def test_the_morning_forecast_stays_due_until_the_afternoon_one(self):
+        import datetime as dt
+        due = lambda h, m: {s.name for _, s in schedule.candidate_due_slots(
+            now=dt.datetime(2026, 12, 13, h, m, tzinfo=dt.timezone.utc), lookback_minutes=75,
+            mode="primary", fallback_grace_minutes=0)}
+        self.assertIn("forecast 10:20Z", due(10, 25))
+        self.assertIn("forecast 10:20Z", due(15, 15))            # a scheduler gap of hours still runs it
+        self.assertNotIn("forecast 10:20Z", due(15, 25))
+        self.assertNotIn("forecast 16:20Z", due(17, 40))         # the others keep the general lookback
+        self.assertEqual(300, schedule.SLOT_MIN_LOOKBACK_MINUTES["forecast 10:20Z"])
+
     def test_one_run_listing_serves_every_slot_of_a_tick(self):
         import datetime as dt
         calls = []
