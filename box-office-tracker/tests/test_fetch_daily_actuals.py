@@ -94,10 +94,24 @@ class SafeAnchorDaysTest(unittest.TestCase):
         days = mod.fetch_split_opening_days("Heart of the Beast", "2026-09-25", fetch_table=lambda t, y: table)
         self.assertEqual({"Thursday": 2.0, "Friday": 5.45}, days)
 
-    def test_friday_without_its_thursday_row_is_not_recorded(self):
+    def test_friday_without_its_thursday_row_is_recorded_as_published(self):
+        # Held back until Saturday was out, until 2026-12-05. The chain model
+        # removes the previews itself from Thursday's seat count, and a day
+        # on Friday's seats alone missed the weekend by 17.4% against 10.0%.
         from datetime import date
-        table = {date(2026, 9, 25): ("1", 7.45)}      # previews possibly still folded in
-        self.assertEqual({}, mod.fetch_split_opening_days("X", "2026-09-25", fetch_table=lambda t, y: table))
+        table = {date(2026, 9, 25): ("1", 7.45)}      # previews, if any, are inside
+        days = mod.fetch_split_opening_days("X", "2026-09-25", fetch_table=lambda t, y: table)
+        self.assertEqual({"Friday": 7.45}, days)
+        self.assertFalse(days.non_preview_thursday)
+
+    def test_a_thursday_row_that_arrives_later_revises_the_friday(self):
+        from datetime import date
+        existing = mod.merge_override_rows([], "2026-09-25", "X", {"Friday": 7.45}, "2026-09-26")
+        table = {date(2026, 9, 24): ("P", 2.0), date(2026, 9, 25): ("1", 7.45)}
+        days = mod.fetch_split_opening_days("X", "2026-09-25", fetch_table=lambda t, y: table)
+        rows = mod.merge_override_rows(existing, "2026-09-25", "X", days, "2026-09-26")
+        self.assertEqual({"Thursday": 2.0, "Friday": 5.45},
+                         {r["day_of_week"]: float(r["gross_m"]) for r in rows})
 
 
     def test_friday_kept_for_no_preview_opener_once_saturday_is_out(self):

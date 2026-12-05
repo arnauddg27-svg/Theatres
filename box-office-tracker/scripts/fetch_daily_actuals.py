@@ -169,19 +169,24 @@ def calendar_movies(weekend_of, path=CALENDAR_JSON):
 
 
 def fetch_split_opening_days(movie, weekend_of, fetch_table=None, daily=None):
-    """{day: gross_m} for the opening Thu-Sun, previews split out of Friday.
-    Friday is dropped unless Thursday is known (otherwise it may still carry
-    the previews) -- or unless Saturday is already published with still no
-    Thursday row: by then the film simply had no previews (2026-11-03 audit:
-    Everest: The Other Side / Christmas at the Kringles, no-preview openers,
-    never got a Friday row)."""
+    """{day: gross_m} for the opening Thu-Sun, previews split out of Friday
+    when The Numbers lists them.
+
+    A Friday published without a Thursday row is recorded as it stands: any
+    previews are inside it. Until 2026-12-05 it was held back until Saturday
+    was published too, because the AMC-era model read it as a clean Friday.
+    The chain model takes the previews out itself, from Thursday's seat count
+    (chain_forecast.weekend_forecast, MAX_FOLDED_PREVIEWS), so holding it back
+    only cost a day: on 21 openings the weekend miss with such a Friday is
+    10.0% against 17.4% from Friday's seats alone (worst 20% against 45%),
+    and 4 of 27 openings since 09-25 had no Thursday row (Drummer Boy,
+    I Play Rocky, Jimmy, Everest: The Other Side). If the Thursday row turns
+    up later, it is appended and the Friday is revised down with it."""
     import import_thenumbers_daily as N
     if daily is None:
         fetch_table = fetch_table or (lambda t, y: N.fetch_daily_table(t, y, weekend_of=weekend_of))
         daily = fetch_table(movie, int(str(weekend_of)[:4])) or {}
     days = N.opening_days(daily, weekend_of) if daily else {}
-    if "Friday" in days and "Thursday" not in days and "Saturday" not in days:
-        days.pop("Friday")
     return ReportedDailyGrosses(
         {d: g for d, g in days.items() if MIN_GROSS_M <= g <= MAX_GROSS_M},
         non_preview_thursday=N.thursday_is_regular(daily, weekend_of))
