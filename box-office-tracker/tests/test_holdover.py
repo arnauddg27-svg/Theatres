@@ -389,6 +389,24 @@ class WeekdayForecastTest(unittest.TestCase):
         self.assertEqual(self._row({**self.OPENING, date(2026, 10, 22): ("2", 0.7)}, self.ENTRY, fit={})["forecast_stage"],
                          "prior")
 
+    def test_the_weekend_after_thanksgiving_waits_for_thursday(self):
+        """Against a Thanksgiving base Wednesday's line misses by more than the
+        holiday prior (28.7% vs 19.8%, 7 films); Thursday's does not (13.4%)."""
+        opening = {date(2026, 11, 27): ("1", 8.0), date(2026, 11, 28): ("1", 7.0), date(2026, 11, 29): ("1", 5.0)}
+        entry = {"weekend_of": "2026-12-04", "movie": "Film", "weekend_num": "2", "opening_weekend_of": "2026-11-27"}
+        holiday = {"thanksgiving": {"base": {"drop": 0.8}}}
+        with mock.patch.object(F, "load_holiday", return_value=holiday):
+            wednesday = self._row({**opening, date(2026, 12, 2): ("2", 0.6)}, entry)
+            thursday = self._row({**opening, date(2026, 12, 2): ("2", 0.6), date(2026, 12, 3): ("2", 0.5)}, entry)
+        self.assertEqual(wednesday["forecast_stage"], "prior")
+        self.assertIn("thanksgiving-base", wednesday["base"])
+        self.assertEqual(thursday["forecast_stage"], "thu_known")
+        # an ordinary weekend still reads Wednesday
+        self.assertEqual(self._row({**self.OPENING, date(2026, 10, 21): ("2", 0.9)}, self.ENTRY)["forecast_stage"],
+                         "wed_known")
+        self.assertIsNone(F.weekday_forecast(20.0, {date(2026, 10, 21): ("2", 0.9)}, "2026-10-23", "1-2", self.FIT,
+                                             days=("Thursday",)))
+
     def test_backtest_line_recovers_a_known_relation_and_drops_one_that_adds_nothing(self):
         import math
         rows = [{"film": i, "friday": f"2025-03-{1 + i % 28:02d}", "season": "school", "base": 10.0 + i,

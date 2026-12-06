@@ -102,7 +102,12 @@ def load_shape(path=SHAPE_JSON):
 # 24.3% -> 9.0%, n=10; the weekend after 17.5% -> 13.4%, n=7). Not used when
 # Christmas Day or New Year's Day is the Friday of either weekend: the
 # Thursday before is Christmas Eve or New Year's Eve, and no fitted year has one.
+# The weekend after Thanksgiving is called from Thursday only: against that
+# inflated base Wednesday's line misses by more than the holiday prior
+# (28.7% vs 19.8% leave-one-film-out, 32.5% vs 25.6% from earlier years, 7
+# films; Thursday 13.4% and 20.0%).
 WEEKDAY_STAGE = {"Thursday": "thu_known", "Wednesday": "wed_known"}
+WEEKDAY_DAYS_BY_LABEL = {"thanksgiving-base": ("Thursday",)}
 WEEKDAY_OFFSET = {"Thursday": 1, "Wednesday": 2}
 
 
@@ -127,7 +132,7 @@ def load_weekday(path=SHAPE_JSON):
         return {}
 
 
-def weekday_forecast(base_total, daily, weekend, pair, fitted):
+def weekday_forecast(base_total, daily, weekend, pair, fitted, days=("Thursday", "Wednesday")):
     """(mid, low, high, stage, day, gross_m) from the latest reported weekday
     before `weekend`, or None. daily: {date: (rank, gross_m)}."""
     import math
@@ -136,7 +141,7 @@ def weekday_forecast(base_total, daily, weekend, pair, fitted):
         return None
     friday = datetime.strptime(weekend, "%Y-%m-%d").date()
     season = weekday_season(weekend)
-    for day in ("Thursday", "Wednesday"):
+    for day in days:
         got = daily.get(friday - timedelta(days=WEEKDAY_OFFSET[day]))
         try:
             gross = float(got[1]) if got else 0.0
@@ -277,6 +282,10 @@ def table_days(daily, weekend_of, opening=False):
 # kept as read. The other chains publish no listing and stay as read.
 # Replay on the graded weekends: scripts/holdover_census_replay.py.
 CENSUS_SCALE_LISTED = True
+# Alamo and Harkins scaled the same way against the showings their own lane
+# saw that day was tested 2026-12-06 and left out: 24 film-days of 10-30 to
+# 12-04, census day ratio against the reported one, 9.0% as read, 9.5%
+# scaled, 9.1% with only the thin theatre-days dropped.
 
 
 def cinemark_listed(weekend_of, movie, dates):
@@ -490,7 +499,8 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
     mid, low, high, stage, day_m = res
     if stage == "prior" and (not holiday_label or holiday_label.startswith("thanksgiving")):
         base_total = sum(base[d] for d in DAYS) + (base.get("Thursday") or 0)
-        from_weekday = weekday_forecast(base_total, daily, weekend, pair, load_weekday())
+        from_weekday = weekday_forecast(base_total, daily, weekend, pair, load_weekday(),
+                                        days=WEEKDAY_DAYS_BY_LABEL.get(holiday_label, ("Thursday", "Wednesday")))
         if from_weekday:
             mid, low, high, stage, weekday, gross = from_weekday
             base_label = f"{base_label}, held to this {weekday}'s ${gross:.2f}M"
