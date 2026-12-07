@@ -81,6 +81,30 @@ def film_weekends(daily, opening_m=None, friday=None):
 # which the opening model reads too. Same floor as the small-film gate.
 CALIBRATION_JSON = os.path.join(DATA_DIR, "calibration.json")
 RECENT_MIN_OPENING_M = 3.0
+METADATA_CSV = os.path.join(DATA_DIR, "movie-metadata.csv")
+# Openings historical-comps.csv lacks, for the holdover fits only: the five
+# Disney animated Thanksgiving openers of 2021-25 and six school-season
+# family films. Without them no family film had been seen on the weekend
+# after Thanksgiving, and Hexed wk 2 (Saturday 2.24x its Friday, the comps'
+# highest 1.75x) was called $5.29M from Friday for $7.20M (2026-12-07).
+EXTRA_COMPS_CSV = os.path.join(DATA_DIR, "holdover-extra-comps.csv")
+
+
+def extra_comp_rows(path=EXTRA_COMPS_CSV):
+    try:
+        with open(path, newline="") as f:
+            return list(csv.DictReader(f))
+    except OSError:
+        return []
+
+
+def metadata_audience(path=METADATA_CSV):
+    """{movie: audience_type} from movie-metadata.csv (last row wins)."""
+    try:
+        with open(path, newline="") as f:
+            return {r["movie"]: r.get("audience_type", "") for r in csv.DictReader(f) if r.get("movie")}
+    except OSError:
+        return {}
 
 
 def recent_rows(path=CALIBRATION_JSON, min_opening_m=RECENT_MIN_OPENING_M):
@@ -91,7 +115,7 @@ def recent_rows(path=CALIBRATION_JSON, min_opening_m=RECENT_MIN_OPENING_M):
             history = json.load(f).get("history") or []
     except (OSError, ValueError):
         return []
-    out, seen = [], set()
+    out, seen, audience = [], set(), metadata_audience()
     for e in history:
         try:
             opening = float(e.get("actual_total") or 0)
@@ -102,7 +126,7 @@ def recent_rows(path=CALIBRATION_JSON, min_opening_m=RECENT_MIN_OPENING_M):
             continue
         seen.add(key)
         out.append({"movie": key[0], "release_year": key[1], "opening_weekend_m": str(opening),
-                    "weekend_of": str(e.get("weekend_of"))})
+                    "weekend_of": str(e.get("weekend_of")), "audience_type": audience.get(key[0], "")})
     return out
 
 
@@ -237,6 +261,7 @@ def _pair_rows(films):
             o, k = w[b], w[n]
             r = {d: k[d] / o[d] for d in DAYS}
             rows.append({"movie": f["movie"], "pair": f"{b}-{n}", "o": o, "k": k,
+                         "group": audience_group(f.get("audience")),
                          "role": holiday_role(fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))),
                          "calendar": calendar_key(fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))),
                          "u_saturday": r["Saturday"] / r["Friday"], "u_sunday": r["Sunday"] / r["Friday"],
@@ -306,6 +331,12 @@ def _multiplier_fit(sel, ordinary, criterion="pct"):
     return out
 
 
+def audience_group(audience_type):
+    """'family' for the broad_family audience type, else 'other'. Same split
+    as holdover_forecast.audience_group."""
+    return "family" if "family" in (audience_type or "") else "other"
+
+
 def holiday_fit(films):
     """{role: {key: multiplier on the ordinary pair shape, n_films, backtest}}.
     A multiplier is the median, over the films of that role, of the film's
@@ -316,8 +347,19 @@ def holiday_fit(films):
     ordinary = _ordinary_medians(rows)
     out = {}
     for role in ("target", "base"):
-        fitted = _multiplier_fit([r for r in rows if r["role"] == role], ordinary)
+        sel = [r for r in rows if r["role"] == role]
+        fitted = _multiplier_fit(sel, ordinary)
         if fitted:
+            # Family films apart: after Thanksgiving a kids' film's Friday is
+            # a school day again while its Saturday is not, so it climbs far
+            # more than an adult film's (Saturday over the Friday ratio 2.0-2.6
+            # for the six Disney / family openers, 1.4-2.0 for the rest).
+            # Leave-one-film-out, Friday known, weekend after Thanksgiving:
+            # family 15.4% -> 8.8% (11 film-pairs), other films 7.8% -> 8.0%.
+            by = {g: _multiplier_fit([r for r in sel if r["group"] == g], ordinary) for g in ("family", "other")}
+            by = {g: v for g, v in by.items() if v}
+            if by:
+                fitted["by_audience"] = by
             out[role] = fitted
     return out
 
@@ -453,6 +495,70 @@ def weekday_fit(films, prior_only=False):
     return out
 
 
+# Family films against the weekday line, school season. A kids' film sells
+# little on a school Thursday and a lot on Saturday, so the pooled line reads
+# its weekend low (median truth / line +31% before a 2nd weekend, +34% before
+# a 3rd). A multiplier on the line, not a family line of its own: 19-26
+# family film-weekends per pair is under WEEKDAY_MIN_FILMS. The line itself
+# stays fitted on the comps and this year's openings: adding the extra family
+# films to it made it worse for the other films (1->2 school Thursday 16.2% ->
+# 16.5% leave-one-film-out, 16.9% -> 17.8% from earlier films).
+FAMILY_WEEKDAY_SEASONS = ("school",)
+FAMILY_WEEKDAY_MIN_FILMS = 8
+FAMILY_WEEKDAY_SHRINK_K = 8
+
+
+def _family_multiplier(rest, season, day):
+    """Median truth / line estimate over the family rows of `rest`, each scored
+    on a line fitted without its own film (on the non-extra rows), shrunk toward
+    1 with FAMILY_WEEKDAY_SHRINK_K; 1.0 under FAMILY_WEEKDAY_MIN_FILMS."""
+    ratios = []
+    for x in rest:
+        if not x["family"] or x["season"] != season or not x.get(day):
+            continue
+        line = weekday_line([y for y in rest if y["film"] != x["film"] and y["season"] == season and not y["extra"]], day)
+        if line:
+            ratios.append(x["target"] / weekday_estimate(line, x["base"], x[day]))
+    if len(ratios) < FAMILY_WEEKDAY_MIN_FILMS:
+        return 1.0
+    return math.exp(math.log(statistics.median(ratios)) * len(ratios) / (len(ratios) + FAMILY_WEEKDAY_SHRINK_K))
+
+
+def weekday_family_fit(films, weekday, extra_movies=()):
+    """Adds 'family_multiplier' (+ its backtest) to the season lines of
+    `weekday` where it beat the plain line on the family film-weekends both
+    leave-one-film-out and from earlier films only."""
+    for b, n in ((1, 2), (2, 3)):
+        rows = weekday_rows(films, n, b)
+        for r in rows:
+            f = films[r["film"]]
+            r["family"] = "family" in (f.get("audience") or "")
+            r["extra"] = f["movie"] in extra_movies
+        for season in FAMILY_WEEKDAY_SEASONS:
+            for day in WEEKDAY_DAYS:
+                entry = ((weekday.get(f"{b}-{n}") or {}).get(season) or {}).get(day)
+                if not entry:
+                    continue
+                errs = {"LOO": ([], []), "prior_only": ([], [])}
+                for r in rows:
+                    if not r["family"] or r["season"] != season or not r.get(day):
+                        continue
+                    for label, prior_only in (("LOO", False), ("prior_only", True)):
+                        rest = [x for x in rows if x["film"] != r["film"] and (not prior_only or x["friday"] < r["friday"])]
+                        line = weekday_line([x for x in rest if x["season"] == season and not x["extra"]], day)
+                        if not line:
+                            continue
+                        est = weekday_estimate(line, r["base"], r[day])
+                        errs[label][0].append(abs(est / r["target"] - 1) * 100)
+                        errs[label][1].append(abs(est * _family_multiplier(rest, season, day) / r["target"] - 1) * 100)
+                bt = {k: [round(statistics.mean(v[0]), 2), round(statistics.mean(v[1]), 2), len(v[0])]
+                      for k, v in errs.items() if v[0]}
+                if len(bt) == 2 and all(v[1] < v[0] for v in bt.values()):
+                    entry["family_multiplier"] = round(_family_multiplier(rows, season, day), 4)
+                    entry["family_backtest_mean_abs_pct"] = bt          # [line, line x multiplier, n]
+    return weekday
+
+
 def print_weekday(fitted, label):
     print(f"\nBefore the weekend, from the week's own weekday ({label}; ordinary weekends):")
     for pair, by_season in fitted.items():
@@ -461,6 +567,11 @@ def print_weekday(fitted, label):
                 bt = got["backtest_mean_abs_pct"]
                 print(f"  {pair} {season:8s} {day:9s} n={bt['n']:3d}  median drop {bt['prior']:5.1f}%  ->  weekday {bt['weekday']:5.1f}%"
                       f"   (a {got['a']:+.3f}, b {got['b']:.3f}, band {got['band_q10_q90']})")
+                if got.get("family_multiplier"):
+                    fb = got["family_backtest_mean_abs_pct"]
+                    print(f"      family films x{got['family_multiplier']:.3f}: leave-one-film-out {fb['LOO'][0]:.1f}% -> "
+                          f"{fb['LOO'][1]:.1f}% (n={fb['LOO'][2]}), earlier films only {fb['prior_only'][0]:.1f}% -> "
+                          f"{fb['prior_only'][1]:.1f}% (n={fb['prior_only'][2]})")
 
 
 def _quantile(xs, q):
@@ -516,11 +627,14 @@ def main(argv=None):
     ap.add_argument("--no-recent", action="store_true",
                     help=f"leave out this year's openings from {os.path.relpath(CALIBRATION_JSON)}")
     args = ap.parse_args(argv)
-    films = fetch_all(args.cache, extra_rows=None if args.no_recent else recent_rows())
-    print(f"holdover backtest: {len(films)} films with a matched opening weekend")
-    weekday = weekday_fit(films)
+    extra = extra_comp_rows()
+    films = fetch_all(args.cache, extra_rows=extra + ([] if args.no_recent else recent_rows()))
+    extra_movies = {r["movie"] for r in extra}
+    core = [f for f in films if f["movie"] not in extra_movies]
+    print(f"holdover backtest: {len(films)} films with a matched opening weekend ({len(films) - len(core)} extra)")
+    weekday = weekday_family_fit(films, weekday_fit(core), extra_movies)
     print_weekday(weekday, "leave-one-film-out")
-    print_weekday(weekday_fit(films, prior_only=True), "films that opened earlier only")
+    print_weekday(weekday_fit(core, prior_only=True), "films that opened earlier only")
     if args.write_weekday:
         with open(OUT_JSON) as f:
             current = json.load(f)
@@ -556,6 +670,12 @@ def main(argv=None):
               f"drop {fitted['drop']:.3f}")
         for stage in ("fri_known", "fri_sat_known", "prior"):
             print(f"  {stage:16s} ordinary shape {bt['ordinary'][stage]:5.1f}%   with multipliers {bt['holiday'][stage]:5.1f}%")
+        for group, got in (fitted.get("by_audience") or {}).items():
+            b = got["backtest_mean_abs_pct"]
+            print(f"  {group} films alone ({got['n_films']} films, {got['n_pairs']} pairs): u_sat {got['u_saturday']:.3f}, "
+                  f"u_sun {got['u_sunday']:.3f}, v_sun {got['v_sunday']:.3f}, drop {got['drop']:.3f} — "
+                  + ", ".join(f"{st} {b['ordinary'][st]:.1f}% -> {b['holiday'][st]:.1f}%"
+                              for st in ("fri_known", "fri_sat_known", "prior")))
     if args.write_holiday:
         with open(OUT_JSON) as f:
             current = json.load(f)
@@ -567,8 +687,8 @@ def main(argv=None):
         print(f"\nwrote the holiday multipliers to {OUT_JSON}")
         return 0
     out = {"fitted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "source": "scripts/holdover_backtest.py over data/historical-comps.csv and this year's openings "
-                     "from data/calibration.json (The Numbers dailies)",
+           "source": "scripts/holdover_backtest.py over data/historical-comps.csv, data/holdover-extra-comps.csv "
+                     "and this year's openings from data/calibration.json (The Numbers dailies)",
            "weekends": {}, "holiday": holiday, "weekday": weekday}
     for b, n in ((1, 2), (1, 3), (2, 3)):
         p = fit(films, n, b)

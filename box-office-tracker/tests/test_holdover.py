@@ -428,6 +428,65 @@ class WeekdayForecastTest(unittest.TestCase):
             self.assertEqual(B.weekday_fit([]), {})
 
 
+class FamilyHoldoverTest(unittest.TestCase):
+    """2026-12-07: Hexed wk 2 (Saturday 2.24x its Friday) was called $5.29M
+    from Friday for $7.20M. Family films get their own Thanksgiving
+    multipliers and a multiplier on the school-season weekday line."""
+    SHAPE = {"u_saturday": 1.2, "u_sunday": 1.15, "v_sunday": 0.95, "drop": 0.45}
+    HOLIDAY = {"thanksgiving": {"base": {"u_saturday": 1.7, "u_sunday": 1.8, "v_sunday": 1.1, "drop": 0.84,
+                                         "by_audience": {"family": {"u_saturday": 1.8, "u_sunday": 2.1, "v_sunday": 1.08,
+                                                                    "drop": 1.0},
+                                                         "other": {"u_saturday": 1.5, "u_sunday": 1.6, "v_sunday": 1.12,
+                                                                   "drop": 0.78}}}}}
+
+    def test_thanksgiving_multipliers_by_audience(self):
+        fam, label = F.holiday_shape(self.SHAPE, "2026-11-27", "2026-12-04", self.HOLIDAY, audience="broad_family")
+        self.assertEqual(label, "thanksgiving-base")
+        self.assertAlmostEqual(fam["u_saturday"], 1.2 * 1.8)
+        other, _ = F.holiday_shape(self.SHAPE, "2026-11-27", "2026-12-04", self.HOLIDAY, audience="broad_legacy")
+        self.assertAlmostEqual(other["u_saturday"], 1.2 * 1.5)
+        pooled, _ = F.holiday_shape(self.SHAPE, "2026-11-27", "2026-12-04", self.HOLIDAY)
+        self.assertAlmostEqual(pooled["u_saturday"], 1.2 * 1.7)                  # audience unknown: pooled
+
+    def test_family_multiplier_on_the_weekday_line(self):
+        import math
+        fit = {"2-3": {"school": {"Thursday": {"a": 0.8, "b": 0.6, "n": 140, "band_q10_q90": [0.7, 1.35],
+                                               "family_multiplier": 1.3}}}}
+        daily = {date(2026, 12, 10): ("5", 0.5)}
+        plain = F.weekday_forecast(7.2, daily, "2026-12-11", "2-3", fit, audience="fan_driven")[0]
+        self.assertAlmostEqual(plain, 7.2 * math.exp(0.8 + 0.6 * math.log(0.5 / 7.2)))
+        fam = F.weekday_forecast(7.2, daily, "2026-12-11", "2-3", fit, audience="broad_family")
+        self.assertAlmostEqual(fam[0], plain * 1.3)
+        self.assertAlmostEqual(fam[1] / fam[0], 0.7)                             # band scales with it
+        self.assertAlmostEqual(F.weekday_forecast(7.2, daily, "2026-12-11", "2-3", fit)[0], plain)
+
+    def test_extra_comps_hold_the_thanksgiving_family_openers(self):
+        rows = B.extra_comp_rows()
+        movies = {r["movie"] for r in rows}
+        self.assertTrue({"Encanto", "Strange World", "Wish", "Moana 2", "Zootopia 2"} <= movies)
+        self.assertTrue(all(r["audience_type"] == "broad_family" and r["weekend_of"] for r in rows))
+        comps = {r["movie"] for r in csv.DictReader(open(B.COMPS_CSV))}
+        self.assertFalse(movies & comps)                                         # never duplicated
+
+    def test_the_shape_file_splits_the_weekend_after_thanksgiving(self):
+        base = F.load_holiday()["thanksgiving"]["base"]["by_audience"]
+        self.assertGreater(base["family"]["u_saturday"], base["other"]["u_saturday"])
+        self.assertGreaterEqual(base["family"]["n_films"], 5)
+        bt = base["family"]["backtest_mean_abs_pct"]
+        self.assertLess(bt["holiday"]["fri_known"], bt["ordinary"]["fri_known"])
+        line = F.load_weekday()["2-3"]["school"]["Thursday"]
+        self.assertGreater(line["family_multiplier"], 1.0)
+        for before, after, _n in line["family_backtest_mean_abs_pct"].values():
+            self.assertLess(after, before)
+        self.assertNotIn("family_multiplier", F.load_weekday()["2-3"]["school"]["Wednesday"])   # failed the gate
+
+    def test_audience_lookup(self):
+        self.assertEqual(F.audience_group("broad_family"), "family")
+        self.assertEqual(F.audience_group(""), "other")
+        self.assertEqual(F.movie_audience("Hexed"), "broad_family")
+        self.assertEqual(F.movie_audience("No Such Film 1999"), "")
+
+
 class RecentOpeningsTest(unittest.TestCase):
     """2026-12-07: historical-comps.csv stops at 2025, so the holdover fits
     never saw a 2026 film; this year's openings come from calibration.json."""
@@ -444,7 +503,8 @@ class RecentOpeningsTest(unittest.TestCase):
             with open(path, "w") as f:
                 json.dump(hist, f)
             self.assertEqual(B.recent_rows(path), [{"movie": "Big", "release_year": "2026",
-                                                    "opening_weekend_m": "119.3", "weekend_of": "2026-11-20"}])
+                                                    "opening_weekend_m": "119.3", "weekend_of": "2026-11-20",
+                                                    "audience_type": ""}])
             self.assertEqual(B.recent_rows(os.path.join(td, "missing.json")), [])
 
     def test_a_platform_release_is_read_from_its_wide_opening(self):

@@ -1,88 +1,88 @@
 {
-  "fitted_at": "2026-12-07T16:26:25Z",
-  "source": "scripts/holdover_backtest.py over data/historical-comps.csv and this year's openings from data/calibration.json (The Numbers dailies)",
+  "fitted_at": "2026-12-07T18:59:32Z",
+  "source": "scripts/holdover_backtest.py over data/historical-comps.csv, data/holdover-extra-comps.csv and this year's openings from data/calibration.json (The Numbers dailies)",
   "weekends": {
     "1-2": {
-      "n_films": 246,
-      "drop": 0.4436,
-      "u_saturday": 1.2027,
-      "u_sunday": 1.1694,
-      "v_sunday": 0.9692,
+      "n_films": 257,
+      "drop": 0.4458,
+      "u_saturday": 1.2051,
+      "u_sunday": 1.1739,
+      "v_sunday": 0.9742,
       "backtest_mean_abs_pct": {
-        "fri_known/constant": 13.49,
-        "fri_known/shaped": 9.53,
-        "fri_sat_known/constant": 4.05,
-        "fri_sat_known/shaped": 3.89,
-        "prior/shaped": 23.1
+        "fri_known/constant": 14.06,
+        "fri_known/shaped": 10.14,
+        "fri_sat_known/constant": 4.03,
+        "fri_sat_known/shaped": 3.92,
+        "prior/shaped": 22.98
       },
       "band_q10_q90": {
         "prior": [
-          0.7209,
-          1.4627
+          0.7227,
+          1.4535
         ],
         "fri_known": [
-          0.8722,
-          1.1606
+          0.8714,
+          1.1727
         ],
         "fri_sat_known": [
-          0.9505,
-          1.0895
+          0.949,
+          1.086
         ]
       }
     },
     "1-3": {
-      "n_films": 242,
-      "drop": 0.2403,
-      "u_saturday": 1.253,
-      "u_sunday": 1.1999,
-      "v_sunday": 0.9541,
+      "n_films": 253,
+      "drop": 0.2422,
+      "u_saturday": 1.2641,
+      "u_sunday": 1.2061,
+      "v_sunday": 0.9559,
       "backtest_mean_abs_pct": {
-        "fri_known/constant": 15.11,
-        "fri_known/shaped": 9.64,
-        "fri_sat_known/constant": 4.62,
-        "fri_sat_known/shaped": 4.29,
-        "prior/shaped": 51.79
+        "fri_known/constant": 15.91,
+        "fri_known/shaped": 10.53,
+        "fri_sat_known/constant": 4.51,
+        "fri_sat_known/shaped": 4.22,
+        "prior/shaped": 51.28
       },
       "band_q10_q90": {
         "prior": [
-          0.4953,
-          1.6792
+          0.5033,
+          1.69
         ],
         "fri_known": [
-          0.8648,
-          1.1773
+          0.86,
+          1.1854
         ],
         "fri_sat_known": [
-          0.9575,
-          1.0972
+          0.9584,
+          1.0924
         ]
       }
     },
     "2-3": {
-      "n_films": 242,
-      "drop": 0.5383,
-      "u_saturday": 1.0392,
-      "u_sunday": 1.031,
-      "v_sunday": 0.9934,
+      "n_films": 253,
+      "drop": 0.5462,
+      "u_saturday": 1.039,
+      "u_sunday": 1.0296,
+      "v_sunday": 0.9906,
       "backtest_mean_abs_pct": {
-        "fri_known/constant": 9.16,
-        "fri_known/shaped": 9.09,
-        "fri_sat_known/constant": 4.83,
-        "fri_sat_known/shaped": 4.85,
-        "prior/shaped": 31.57
+        "fri_known/constant": 9.18,
+        "fri_known/shaped": 9.11,
+        "fri_sat_known/constant": 4.73,
+        "fri_sat_known/shaped": 4.7,
+        "prior/shaped": 31.0
       },
       "band_q10_q90": {
         "prior": [
-          0.6657,
-          1.3326
+          0.6618,
+          1.3271
         ],
         "fri_known": [
-          0.8915,
-          1.1856
+          0.8926,
+          1.1853
         ],
         "fri_sat_known": [
-          0.9232,
-          1.0842
+          0.9255,
+          1.0843
         ]
       }
     }
@@ -90,42 +90,106 @@
   "holiday": {
     "thanksgiving": {
       "target": {
-        "u_saturday": 0.6076,
-        "u_sunday": 0.5516,
-        "v_sunday": 0.8537,
+        "u_saturday": 0.6057,
+        "u_sunday": 0.549,
+        "v_sunday": 0.8717,
         "drop": 1.0,
-        "n_pairs": 21,
-        "n_films": 15,
+        "n_pairs": 23,
+        "n_films": 16,
         "backtest_mean_abs_pct": {
           "ordinary": {
-            "fri_known": 40.0,
-            "fri_sat_known": 3.29,
-            "prior": 55.99
+            "fri_known": 42.52,
+            "fri_sat_known": 3.06,
+            "prior": 52.27
           },
           "holiday": {
-            "fri_known": 8.16,
-            "fri_sat_known": 1.61,
-            "prior": 66.17
+            "fri_known": 8.05,
+            "fri_sat_known": 1.86,
+            "prior": 59.0
+          }
+        },
+        "by_audience": {
+          "other": {
+            "u_saturday": 0.6217,
+            "u_sunday": 0.602,
+            "v_sunday": 0.8513,
+            "drop": 1.0,
+            "n_pairs": 19,
+            "n_films": 14,
+            "backtest_mean_abs_pct": {
+              "ordinary": {
+                "fri_known": 37.23,
+                "fri_sat_known": 3.4,
+                "prior": 57.3
+              },
+              "holiday": {
+                "fri_known": 7.54,
+                "fri_sat_known": 1.45,
+                "prior": 69.63
+              }
+            }
           }
         }
       },
       "base": {
-        "u_saturday": 1.4904,
-        "u_sunday": 1.6219,
-        "v_sunday": 1.1263,
-        "drop": 0.7993,
-        "n_pairs": 12,
-        "n_films": 12,
+        "u_saturday": 1.6903,
+        "u_sunday": 1.8372,
+        "v_sunday": 1.1045,
+        "drop": 0.8408,
+        "n_pairs": 22,
+        "n_films": 17,
         "backtest_mean_abs_pct": {
           "ordinary": {
-            "fri_known": 26.7,
-            "fri_sat_known": 2.99,
-            "prior": 33.03
+            "fri_known": 31.05,
+            "fri_sat_known": 2.8,
+            "prior": 25.53
           },
           "holiday": {
-            "fri_known": 9.54,
-            "fri_sat_known": 1.49,
-            "prior": 15.49
+            "fri_known": 11.42,
+            "fri_sat_known": 2.24,
+            "prior": 19.58
+          }
+        },
+        "by_audience": {
+          "family": {
+            "u_saturday": 1.7791,
+            "u_sunday": 2.0577,
+            "v_sunday": 1.0768,
+            "drop": 1.0,
+            "n_pairs": 11,
+            "n_films": 6,
+            "backtest_mean_abs_pct": {
+              "ordinary": {
+                "fri_known": 37.18,
+                "fri_sat_known": 2.91,
+                "prior": 16.11
+              },
+              "holiday": {
+                "fri_known": 8.75,
+                "fri_sat_known": 3.07,
+                "prior": 19.25
+              }
+            }
+          },
+          "other": {
+            "u_saturday": 1.4901,
+            "u_sunday": 1.6064,
+            "v_sunday": 1.1253,
+            "drop": 0.7821,
+            "n_pairs": 11,
+            "n_films": 11,
+            "backtest_mean_abs_pct": {
+              "ordinary": {
+                "fri_known": 24.92,
+                "fri_sat_known": 2.69,
+                "prior": 34.96
+              },
+              "holiday": {
+                "fri_known": 7.95,
+                "fri_sat_known": 1.6,
+                "prior": 16.36
+              }
+            }
           }
         }
       }
@@ -133,44 +197,44 @@
     "calendar": {
       "christmas-fri>newyear-fri": {
         "u_saturday": 0.7638,
-        "u_sunday": 0.5356,
-        "v_sunday": 0.7652,
-        "drop": 1.6592,
+        "u_sunday": 0.5357,
+        "v_sunday": 0.7648,
+        "drop": 1.649,
         "n_pairs": 14,
         "n_films": 14,
         "backtest_mean_abs_pct": {
           "ordinary": {
-            "fri_known": 32.54,
-            "fri_sat_known": 6.48,
-            "prior": 35.13
+            "fri_known": 32.53,
+            "fri_sat_known": 6.47,
+            "prior": 34.38
           },
           "holiday": {
             "fri_known": 12.25,
-            "fri_sat_known": 2.75,
-            "prior": 11.93
+            "fri_sat_known": 2.74,
+            "prior": 11.98
           }
         },
         "prior_mean_abs_log": {
-          "ordinary": 0.443,
+          "ordinary": 0.4313,
           "holiday": 0.1073
         },
         "prior_band_q10_q90": [
-          0.7959,
-          1.0761
+          0.7936,
+          1.0657
         ],
         "by_pair": {
           "1-2": {
             "u_saturday": 0.637,
             "u_sunday": 0.5212,
-            "v_sunday": 0.7652,
-            "drop": 1.664,
+            "v_sunday": 0.7648,
+            "drop": 1.6378,
             "n_pairs": 8,
             "n_films": 8,
             "backtest_mean_abs_pct": {
               "ordinary": {
                 "fri_known": 34.23,
-                "fri_sat_known": 5.8,
-                "prior": 36.57
+                "fri_sat_known": 5.81,
+                "prior": 35.56
               },
               "holiday": {
                 "fri_known": 11.16,
@@ -179,7 +243,7 @@
               }
             },
             "prior_mean_abs_log": {
-              "ordinary": 0.461,
+              "ordinary": 0.4451,
               "holiday": 0.1
             },
             "prior_band_q10_q90": [
@@ -189,16 +253,16 @@
           },
           "2-3": {
             "u_saturday": 0.7967,
-            "u_sunday": 0.5737,
-            "v_sunday": 0.7481,
-            "drop": 1.6592,
+            "u_sunday": 0.574,
+            "v_sunday": 0.7491,
+            "drop": 1.649,
             "n_pairs": 6,
             "n_films": 6,
             "backtest_mean_abs_pct": {
               "ordinary": {
-                "fri_known": 30.29,
-                "fri_sat_known": 7.37,
-                "prior": 33.21
+                "fri_known": 30.27,
+                "fri_sat_known": 7.34,
+                "prior": 32.8
               },
               "holiday": {
                 "fri_known": 10.41,
@@ -207,7 +271,7 @@
               }
             },
             "prior_mean_abs_log": {
-              "ordinary": 0.419,
+              "ordinary": 0.4128,
               "holiday": 0.1276
             },
             "prior_band_q10_q90": [
@@ -218,17 +282,17 @@
         }
       },
       "christmas-fri>ordinary": {
-        "u_saturday": 1.286,
-        "u_sunday": 1.0276,
-        "v_sunday": 0.8079,
-        "drop": 1.4502,
+        "u_saturday": 1.2816,
+        "u_sunday": 1.0253,
+        "v_sunday": 0.8088,
+        "drop": 1.4458,
         "n_pairs": 8,
         "n_films": 8,
         "backtest_mean_abs_pct": {
           "ordinary": {
-            "fri_known": 11.74,
-            "fri_sat_known": 8.28,
-            "prior": 30.19
+            "fri_known": 11.55,
+            "fri_sat_known": 8.25,
+            "prior": 29.98
           },
           "holiday": {
             "fri_known": 4.54,
@@ -237,7 +301,7 @@
           }
         },
         "prior_mean_abs_log": {
-          "ordinary": 0.3876,
+          "ordinary": 0.3845,
           "holiday": 0.2355
         },
         "prior_band_q10_q90": [
@@ -246,17 +310,17 @@
         ],
         "by_pair": {
           "1-3": {
-            "u_saturday": 1.286,
-            "u_sunday": 1.0276,
-            "v_sunday": 0.8079,
-            "drop": 1.4502,
+            "u_saturday": 1.2816,
+            "u_sunday": 1.0253,
+            "v_sunday": 0.8088,
+            "drop": 1.4458,
             "n_pairs": 8,
             "n_films": 8,
             "backtest_mean_abs_pct": {
               "ordinary": {
-                "fri_known": 11.74,
-                "fri_sat_known": 8.28,
-                "prior": 30.19
+                "fri_known": 11.55,
+                "fri_sat_known": 8.25,
+                "prior": 29.98
               },
               "holiday": {
                 "fri_known": 4.54,
@@ -265,7 +329,7 @@
               }
             },
             "prior_mean_abs_log": {
-              "ordinary": 0.3876,
+              "ordinary": 0.3845,
               "holiday": 0.2355
             },
             "prior_band_q10_q90": [
@@ -277,8 +341,8 @@
       },
       "newyear-fri>ordinary": {
         "u_saturday": 2.1102,
-        "u_sunday": 1.7074,
-        "v_sunday": 1.0916,
+        "u_sunday": 1.7082,
+        "v_sunday": 1.093,
         "drop": 1.0,
         "n_pairs": 8,
         "n_films": 8,
@@ -286,7 +350,7 @@
           "ordinary": {
             "fri_known": 32.96,
             "fri_sat_known": 5.64,
-            "prior": 16.92
+            "prior": 17.03
           },
           "holiday": {
             "fri_known": 18.84,
@@ -299,14 +363,14 @@
           "holiday": 0.2429
         },
         "prior_band_q10_q90": [
-          0.7771,
-          1.1564
+          0.7723,
+          1.1493
         ],
         "by_pair": {
           "2-3": {
             "u_saturday": 2.1102,
-            "u_sunday": 1.7074,
-            "v_sunday": 1.0916,
+            "u_sunday": 1.7082,
+            "v_sunday": 1.093,
             "drop": 1.0,
             "n_pairs": 8,
             "n_films": 8,
@@ -314,7 +378,7 @@
               "ordinary": {
                 "fri_known": 32.96,
                 "fri_sat_known": 5.64,
-                "prior": 16.92
+                "prior": 17.03
               },
               "holiday": {
                 "fri_known": 18.84,
@@ -327,8 +391,8 @@
               "holiday": 0.2429
             },
             "prior_band_q10_q90": [
-              0.7771,
-              1.1564
+              0.7723,
+              1.1493
             ]
           }
         }
@@ -336,43 +400,43 @@
       "ordinary>christmas-fri": {
         "u_saturday": 0.9647,
         "u_sunday": 0.9649,
-        "v_sunday": 1.0249,
-        "drop": 1.7528,
+        "v_sunday": 1.0253,
+        "drop": 1.7338,
         "n_pairs": 14,
         "n_films": 10,
         "backtest_mean_abs_pct": {
           "ordinary": {
-            "fri_known": 10.4,
+            "fri_known": 10.45,
             "fri_sat_known": 3.11,
-            "prior": 57.9
+            "prior": 57.58
           },
           "holiday": {
-            "fri_known": 10.41,
-            "fri_sat_known": 3.21,
-            "prior": 66.01
+            "fri_known": 10.45,
+            "fri_sat_known": 3.24,
+            "prior": 66.24
           }
         },
         "prior_mean_abs_log": {
-          "ordinary": 0.6497,
-          "holiday": 0.3878
+          "ordinary": 0.6416,
+          "holiday": 0.3903
         },
         "prior_band_q10_q90": [
-          0.4188,
-          1.3338
+          0.4189,
+          1.3367
         ],
         "by_pair": {
           "1-2": {
             "u_saturday": 0.9828,
             "u_sunday": 0.9497,
-            "v_sunday": 0.9603,
-            "drop": 2.1724,
+            "v_sunday": 0.9599,
+            "drop": 2.1382,
             "n_pairs": 6,
             "n_films": 6,
             "backtest_mean_abs_pct": {
               "ordinary": {
                 "fri_known": 5.45,
                 "fri_sat_known": 2.49,
-                "prior": 48.89
+                "prior": 48.07
               },
               "holiday": {
                 "fri_known": 5.84,
@@ -381,7 +445,7 @@
               }
             },
             "prior_mean_abs_log": {
-              "ordinary": 0.6923,
+              "ordinary": 0.6764,
               "holiday": 0.1891
             },
             "prior_band_q10_q90": [
@@ -392,17 +456,17 @@
         }
       },
       "ordinary>newyear-fri": {
-        "u_saturday": 0.7596,
-        "u_sunday": 0.5297,
-        "v_sunday": 0.7324,
-        "drop": 3.3534,
+        "u_saturday": 0.7569,
+        "u_sunday": 0.5285,
+        "v_sunday": 0.7332,
+        "drop": 3.3433,
         "n_pairs": 6,
         "n_films": 6,
         "backtest_mean_abs_pct": {
           "ordinary": {
-            "fri_known": 36.3,
-            "fri_sat_known": 8.16,
-            "prior": 64.78
+            "fri_known": 36.59,
+            "fri_sat_known": 8.13,
+            "prior": 64.68
           },
           "holiday": {
             "fri_known": 10.6,
@@ -411,7 +475,7 @@
           }
         },
         "prior_mean_abs_log": {
-          "ordinary": 1.1019,
+          "ordinary": 1.0989,
           "holiday": 0.248
         },
         "prior_band_q10_q90": [
@@ -420,17 +484,17 @@
         ],
         "by_pair": {
           "1-3": {
-            "u_saturday": 0.7596,
-            "u_sunday": 0.5297,
-            "v_sunday": 0.7324,
-            "drop": 3.3534,
+            "u_saturday": 0.7569,
+            "u_sunday": 0.5285,
+            "v_sunday": 0.7332,
+            "drop": 3.3433,
             "n_pairs": 6,
             "n_films": 6,
             "backtest_mean_abs_pct": {
               "ordinary": {
-                "fri_known": 36.3,
-                "fri_sat_known": 8.16,
-                "prior": 64.78
+                "fri_known": 36.59,
+                "fri_sat_known": 8.13,
+                "prior": 64.68
               },
               "holiday": {
                 "fri_known": 10.6,
@@ -439,7 +503,7 @@
               }
             },
             "prior_mean_abs_log": {
-              "ordinary": 1.1019,
+              "ordinary": 1.0989,
               "holiday": 0.248
             },
             "prior_band_q10_q90": [
@@ -496,6 +560,19 @@
             "weekday": 15.6,
             "prior": 21.81,
             "n": 138
+          },
+          "family_multiplier": 1.2343,
+          "family_backtest_mean_abs_pct": {
+            "LOO": [
+              25.66,
+              19.17,
+              19
+            ],
+            "prior_only": [
+              22.03,
+              18.76,
+              13
+            ]
           }
         },
         "Wednesday": {
@@ -510,6 +587,19 @@
             "weekday": 18.28,
             "prior": 21.41,
             "n": 136
+          },
+          "family_multiplier": 1.2629,
+          "family_backtest_mean_abs_pct": {
+            "LOO": [
+              26.6,
+              17.71,
+              19
+            ],
+            "prior_only": [
+              21.81,
+              19.16,
+              13
+            ]
           }
         }
       },
@@ -666,6 +756,19 @@
             "weekday": 30.13,
             "prior": 35.12,
             "n": 139
+          },
+          "family_multiplier": 1.2985,
+          "family_backtest_mean_abs_pct": {
+            "LOO": [
+              31.83,
+              26.32,
+              26
+            ],
+            "prior_only": [
+              25.41,
+              24.43,
+              19
+            ]
           }
         },
         "Wednesday": {

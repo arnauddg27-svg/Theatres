@@ -132,7 +132,7 @@ def load_weekday(path=SHAPE_JSON):
         return {}
 
 
-def weekday_forecast(base_total, daily, weekend, pair, fitted, days=("Thursday", "Wednesday")):
+def weekday_forecast(base_total, daily, weekend, pair, fitted, days=("Thursday", "Wednesday"), audience=None):
     """(mid, low, high, stage, day, gross_m) from the latest reported weekday
     before `weekend`, or None. daily: {date: (rank, gross_m)}."""
     import math
@@ -151,6 +151,11 @@ def weekday_forecast(base_total, daily, weekend, pair, fitted, days=("Thursday",
         if gross <= 0 or not line:
             continue
         mid = base_total * math.exp(line["a"] + line["b"] * math.log(gross / base_total))
+        # A family film sells little on a school Thursday and a lot on the
+        # weekend: the pooled line reads it low (scripts/holdover_backtest.py
+        # weekday_family_fit; on file only where it beat the line both ways).
+        if audience is not None and audience_group(audience) == "family":
+            mid *= line.get("family_multiplier") or 1.0
         q10, q90 = line["band_q10_q90"]
         return mid, mid * q10, mid * q90, WEEKDAY_STAGE[day], day, gross
     return None
@@ -170,7 +175,22 @@ def _thanksgiving_friday(year):
     return [d for d in november if d.weekday() == 3][3] + timedelta(days=1)
 
 
-def holiday_shape(shape, base_weekend, weekend, holiday, pair=None):
+def audience_group(audience_type):
+    """'family' for the broad_family audience type, else 'other'."""
+    return "family" if "family" in (audience_type or "") else "other"
+
+
+def movie_audience(movie, path=METADATA_CSV):
+    """audience_type of `movie` in movie-metadata.csv ('' when absent; last row wins)."""
+    try:
+        with open(path, newline="") as f:
+            found = [r.get("audience_type", "") for r in csv.DictReader(f) if r.get("movie") == movie]
+    except OSError:
+        return ""
+    return found[-1] if found else ""
+
+
+def holiday_shape(shape, base_weekend, weekend, holiday, pair=None, audience=None):
     """`shape` with the holiday multipliers when this weekend or the base
     weekend is Thanksgiving's, or has Christmas Day or New Year's Day as its
     Friday, plus a label; (shape, "") otherwise. The
@@ -185,6 +205,11 @@ def holiday_shape(shape, base_weekend, weekend, holiday, pair=None):
     role = ("target" if target == _thanksgiving_friday(target.year)
             else "base" if base == _thanksgiving_friday(base.year) else None)
     fitted = ((holiday or {}).get("thanksgiving") or {}).get(role) if role else None
+    # Family films have their own Thanksgiving multipliers where the history
+    # held enough of them (scripts/holdover_backtest.py holiday_fit): a kids'
+    # film climbs from a school-day Friday to Saturday far more than the rest.
+    if fitted and audience is not None:
+        fitted = (fitted.get("by_audience") or {}).get(audience_group(audience)) or fitted
     label = f"thanksgiving-{role}"
     if not fitted:
         # Christmas Day or New Year's Day on the Friday of either weekend
@@ -475,7 +500,8 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
     # scales): a weekend-3 film with a weekend-2 base needs a weekend-2 census.
     base_weekend = opening if base_label == "opening" else prev
     pair = f"1-{n}" if base_label == "opening" else f"{n - 1}-{n}"
-    shape, holiday_label = holiday_shape(shape, base_weekend, weekend, load_holiday(), pair=pair)
+    audience = movie_audience(movie)
+    shape, holiday_label = holiday_shape(shape, base_weekend, weekend, load_holiday(), pair=pair, audience=audience)
     if holiday_label:
         base_label = f"{base_label} ({holiday_label} day shape)"
     ratios = {}
@@ -500,7 +526,8 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
     if stage == "prior" and (not holiday_label or holiday_label.startswith("thanksgiving")):
         base_total = sum(base[d] for d in DAYS) + (base.get("Thursday") or 0)
         from_weekday = weekday_forecast(base_total, daily, weekend, pair, load_weekday(),
-                                        days=WEEKDAY_DAYS_BY_LABEL.get(holiday_label, ("Thursday", "Wednesday")))
+                                        days=WEEKDAY_DAYS_BY_LABEL.get(holiday_label, ("Thursday", "Wednesday")),
+                                        audience=audience)
         if from_weekday:
             mid, low, high, stage, weekday, gross = from_weekday
             base_label = f"{base_label}, held to this {weekday}'s ${gross:.2f}M"
