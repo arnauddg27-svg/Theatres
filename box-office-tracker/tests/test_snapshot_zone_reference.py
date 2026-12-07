@@ -323,7 +323,7 @@ class OutageFallbackTest(unittest.TestCase):
 
     def test_the_live_loop_uses_it_and_replays_do_not(self):
         body = open(predict.__file__).read()
-        loop = body[body.index("for movie in movies_to_predict:\n        nat_count"):][:900]
+        loop = body[body.index("for movie in movies_to_predict:\n"):][:1500]
         self.assertIn("forecast = predict_movie if through_date else functools.partial(", loop)
         self.assertIn("predict_with_outage_fallback, predict_movie)", loop)
         self.assertIn("pred = forecast(movie,", loop)

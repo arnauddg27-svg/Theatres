@@ -541,6 +541,30 @@ class ThirdReviewTest(unittest.TestCase):
         self.assertEqual((pred["forecast_stage"], pred["regression_source"]), ("complete", "reported-actuals"))
         self.assertAlmostEqual(pred["regression_mid_m"], 119.3)
 
+    def test_a_reported_weekend_wins_over_any_seat_data(self):
+        """2026-12-07: AMC rows came back for 53 theatres and the AMC path
+        logged $9.82M for Violent Night 2, reported at $7.51M."""
+        import chain_forecast as CF
+        fake = {"mid_m": 7.51, "low_m": 7.51, "high_m": 7.51, "stage": "complete", "basis": "",
+                "library_n": 0}
+        full = {"Thursday": 0.95, "Friday": 2.10, "Saturday": 2.77, "Sunday": 1.69}
+        with mock.patch.object(CF, "for_movie", return_value=fake), \
+                mock.patch.object(P, "pre_friday_opener", return_value=False):
+            done = P.complete_weekend_prediction(
+                "Film A", "2026-12-04", {"Film A": {d: {"gross_m": v} for d, v in full.items()}}, {})
+            self.assertEqual((done["forecast_stage"], done["regression_source"], done["regression_mid_m"]),
+                             ("complete", "reported-actuals", 7.51))
+            for missing in ("Friday", "Sunday"):
+                part = {d: {"gross_m": v} for d, v in full.items() if d != missing}
+                self.assertIsNone(P.complete_weekend_prediction("Film A", "2026-12-04", {"Film A": part}, {}))
+        with mock.patch.object(CF, "for_movie", return_value=dict(fake, stage="saturday-reported")), \
+                mock.patch.object(P, "pre_friday_opener", return_value=False):
+            self.assertIsNone(P.complete_weekend_prediction(
+                "Film A", "2026-12-04", {"Film A": {d: {"gross_m": v} for d, v in full.items()}}, {}))
+        source = open(os.path.join(ROOT, "predict.py")).read()
+        loop = source.index("    for movie in movies_to_predict:\n        done = ")
+        self.assertLess(loop, source.index("predict_with_outage_fallback, predict_movie)", loop))
+
     def test_a_reported_saturday_alone_is_not_after_saturday(self):
         self.assertEqual(self._only({"Saturday": 6.0}, "previews-reported")["forecast_stage"], "after-previews")
         self.assertEqual(self._only({"Friday": 5.0, "Saturday": 6.0}, "saturday-reported")["forecast_stage"], "after-saturday")

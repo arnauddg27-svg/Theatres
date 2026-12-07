@@ -6031,6 +6031,24 @@ def chain_presale_prediction(movie, weekend_of, daily_actual_overrides, poly_dat
 _CHAIN_PRESALE_CACHE = {}
 
 
+def complete_weekend_prediction(movie, weekend_of, daily_actual_overrides, chain_census_data,
+                                poly_data=None, metadata=None):
+    """The reported weekend as the forecast once Friday, Saturday and Sunday
+    are all reported, whatever seat data exists; None otherwise.
+
+    2026-12-07 07Z: one AMC run got past Cloudflare for 53 theatres, so
+    Violent Night 2 had AMC rows again and went down the AMC path. That path
+    knows a reported day only where it also has seat rows (Saturday and
+    Sunday here), missed the reported Thursday and Friday and logged $9.82M
+    ($5.05M-$22.84M) for a weekend reported at $7.51M."""
+    reported = reported_opening_days(movie, daily_actual_overrides)
+    if not all(reported.get(d) for d in ("Friday", "Saturday", "Sunday")):
+        return None
+    pred = chain_only_prediction(movie, weekend_of, daily_actual_overrides, chain_census_data,
+                                 poly_data=poly_data, metadata=metadata)
+    return pred if pred and pred.get("forecast_stage") == "complete" else None
+
+
 def print_chain_only_prediction(pred):
     print(f"\n  {pred['movie'].upper()}")
     print(f"  {'─' * len(pred['movie'])}")
@@ -12317,6 +12335,14 @@ def main():
     print(f"{'='*70}")
 
     for movie in movies_to_predict:
+        done = None if through_date else complete_weekend_prediction(
+            movie, replay_weekend, daily_actual_overrides, chain_census_data,
+            poly_data=movie_mapping_get(poly_data, movie, []), metadata=metadata)
+        if done:
+            print_chain_only_prediction(done)
+            append_prediction_log(done, weekend_of=replay_weekend)
+            append_chain_census_log(done, weekend_of=replay_weekend)
+            continue
         nat_count = national_theatre_count_for_movie(movie, theatre_counts, metadata=metadata)
         # Live runs only: a replay is the model, not the outage fallback.
         forecast = predict_movie if through_date else functools.partial(
