@@ -19,7 +19,7 @@ on:
   #     pushing to main. This keeps any collected rows durable even if a leg
   #     fails after scraping.
   #   - finalize (artifact merge + predict + xlsx): GH-hosted, single writer.
-  #   - Calibrate: self-hosted VPS (weekly, unchanged).
+  #   - Calibrate: GH-hosted (weekly; moved off the VPS droplet 2026-12-07).
   workflow_dispatch:
     inputs:
       tz_group:
@@ -1302,15 +1302,15 @@ jobs:
 
   # ──────────────────────────────────────────────────────────────────────────
   # Calibrate — dispatched by the scheduler after actuals have time to post.
-  # Stays on VPS; doesn't hit AMC.
+  # GitHub-hosted since 2026-12-07 (it was the last job on the VPS runner and
+  # never touches AMC). A fresh runner each week: no clone to prune.
   # ──────────────────────────────────────────────────────────────────────────
   calibrate:
     if: github.event.inputs.phase == 'calibrate'
-    runs-on: [self-hosted, vps]
+    runs-on: ubuntu-24.04
     # 2026-11-11: the job grew from ~13 min (Oct 14) to >30 min (Auto-calibrate
     # 1 -> 11 min, Sync-to-main ~10 min) and was cancelled mid pickup-fit, so
-    # calibration, the pickup table and snapshot rotation did not land. It is
-    # the only job on the VPS runner, so a longer cap blocks nothing else.
+    # calibration, the pickup table and snapshot rotation did not land.
     timeout-minutes: 60
 
     steps:
@@ -1318,7 +1318,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          clean: false
           fetch-depth: 50
 
       - name: Sync to latest main
@@ -1328,7 +1327,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: box-office-tracker
-        run: pip3 install -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Auto-calibrate
         working-directory: box-office-tracker
@@ -1361,8 +1360,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # calibrate.py writes calibration.json plus pre-actual calibration
           # freezes used for clean historical replay. Explicit allow-list so a
-          # stray untracked file on the VPS runner (e.g. a playwright cache,
-          # a locally-edited .env) can't ride along into the commit.
+          # stray untracked file can't ride along into the commit.
           git add box-office-tracker/data/calibration.json
           git add box-office-tracker/data/snapshot-pickup-table.json 2>/dev/null || true
           git add box-office-tracker/data/pre-reservation-snapshots.csv
@@ -1389,35 +1387,11 @@ jobs:
             echo "Push attempt $i failed, retrying..."
             if [ "$i" = "3" ]; then
               echo "All 3 push attempts failed — calibration not committed."
-              # calibrate is the only job on the persistent VPS runner
-              # (clean: false). Without this, a conflict leaves
-              # .git/rebase-merge behind and the next run's `git reset --hard`
-              # does NOT clear it — the runner stays wedged. The other three
-              # push loops already abort here; this one was the odd one out,
-              # harmless only while `-X ours` guaranteed the rebase never
-              # stopped.
               git rebase --abort 2>/dev/null || true
               exit 1
             fi
             sleep $((i * 15))
           done
-
-      - name: Prune the runner's clone
-        # 2026-11-11: this is the one job on the persistent VPS runner
-        # (clean: false). Each run fetches fresh history and the superseded
-        # commits were never pruned: .git reached 27 GB in 320 packs, the disk
-        # 88%, and "Sync to latest main" took ten of the job's thirty minutes.
-        # Pruning the same clone by hand took under three minutes and freed
-        # 27 GB. Never fails the run.
-        if: always()
-        timeout-minutes: 10
-        run: |
-          rm -f .git/shallow.lock .git/index.lock
-          git rebase --abort 2>/dev/null || true
-          git reflog expire --expire=now --all
-          git gc --prune=now --quiet || echo "::warning::runner clone prune failed — check disk on the VPS"
-          git count-objects -vH | grep -E "size-pack|packs"
-          df -h / | tail -1
 
   # ──────────────────────────────────────────────────────────────────────────
   # scrape-cinemark — Cinemark DIRECT pre-reservation lane (split-lane Phase C

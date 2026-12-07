@@ -44,8 +44,8 @@ class WorkflowReliabilityTest(unittest.TestCase):
         """Rotation must not depend solely on the self-hosted VPS runner.
 
         rotate_pre_reservation_snapshots.py is invoked from the weekly
-        `calibrate` job (runs-on: [self-hosted, vps]). If that droplet is
-        offline the live CSVs grow ~25MB/weekend until they cross GitHub's
+        `calibrate` job (on the VPS until 2026-12-07). If that job is
+        down the live CSVs grow ~25MB/weekend until they cross GitHub's
         100MB push limit — the failure that bricked the snapshot lane on
         2026-07-12. finalize runs on a GitHub-hosted runner and carries a size-gated
         fallback so the cliff cannot return while the VPS is down.
@@ -91,16 +91,16 @@ class WorkflowReliabilityTest(unittest.TestCase):
         self.assertEqual({"Upload Phase 1 logs", "Upload probe report", "Upload Fandango logs", "Upload log"}, soft)
         self.assertEqual(len(steps), len(soft) + 1)      # the scrape data artifact is the one hard upload
 
-    def test_calibrate_prunes_the_persistent_runner_clone(self):
-        """The VPS runner keeps its clone between runs (clean: false); without a
-        prune it reached 27 GB and 88% disk on 2026-11-11."""
+    def test_calibrate_runs_on_a_github_hosted_runner(self):
+        """2026-12-07: calibrate was the last job on the VPS droplet; it moved
+        to GitHub's runners so the droplet is not needed by the pipeline."""
         start = self.workflow.index("\n  calibrate:")
         block = self.workflow[start:self.workflow.index("\n  scrape-alamo:", start)]
-        self.assertIn("clean: false", block)
-        self.assertIn("git gc --prune=now", block)
-        prune = block[block.index("Prune the runner's clone"):]
-        self.assertIn("if: always()", prune)
-        self.assertGreater(block.index("Prune the runner's clone"), block.index("Commit calibration"))
+        self.assertIn("runs-on: ubuntu-24.04", block)
+        self.assertNotIn("self-hosted", block)
+        self.assertNotIn("clean: false", block)
+        runners = [l.strip() for l in self.workflow.splitlines() if l.strip().startswith("runs-on:")]
+        self.assertFalse([r for r in runners if "self-hosted" in r])    # no job left on the droplet
 
     def test_scrape_matrix_stays_sequential_for_the_lock_self_break(self):
         """amc_lock breaks a lock whose holder run id equals the CURRENT run.
