@@ -1,6 +1,7 @@
 """2nd/3rd-weekend (holdover) collection + forecast (2026-10-31)."""
 import csv
 import io
+import json
 import os
 import sys
 import tempfile
@@ -425,6 +426,36 @@ class WeekdayForecastTest(unittest.TestCase):
         flat = [dict(r, target=r["base"] * 0.5) for r in rows]             # the weekday says nothing the drop does not
         with mock.patch.object(B, "weekday_rows", side_effect=lambda films, n, b: flat if (b, n) == (1, 2) else []):
             self.assertEqual(B.weekday_fit([]), {})
+
+
+class RecentOpeningsTest(unittest.TestCase):
+    """2026-12-07: historical-comps.csv stops at 2025, so the holdover fits
+    never saw a 2026 film; this year's openings come from calibration.json."""
+
+    def test_rows_from_the_calibration_history(self):
+        hist = {"history": [
+            {"movie": "Big", "weekend_of": "2026-11-20", "actual_total": 119.3},
+            {"movie": "Big", "weekend_of": "2026-11-20", "actual_total": 119.3},      # logged twice: once
+            {"movie": "Small", "weekend_of": "2026-11-20", "actual_total": 2.1},      # under the $3M floor
+            {"movie": "Blank", "weekend_of": "2026-11-20", "actual_total": None},
+            {"movie": "", "weekend_of": "2026-11-20", "actual_total": 9.0}]}
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "calibration.json")
+            with open(path, "w") as f:
+                json.dump(hist, f)
+            self.assertEqual(B.recent_rows(path), [{"movie": "Big", "release_year": "2026",
+                                                    "opening_weekend_m": "119.3", "weekend_of": "2026-11-20"}])
+            self.assertEqual(B.recent_rows(os.path.join(td, "missing.json")), [])
+
+    def test_a_platform_release_is_read_from_its_wide_opening(self):
+        """I Play Rocky's table starts 2026-11-06 (limited); it went wide 11-20."""
+        daily = {date(2026, 11, 6): ("-", 0.17), date(2026, 11, 7): ("-", 0.10), date(2026, 11, 8): ("-", 0.07),
+                 date(2026, 11, 19): ("P", 0.02), date(2026, 11, 20): ("2", 3.82), date(2026, 11, 21): ("2", 3.27),
+                 date(2026, 11, 22): ("2", 2.26)}
+        self.assertIsNone(B.film_weekends(daily, 9.35))                                # first Friday: 0.34 vs 9.35
+        w = B.film_weekends(daily, 9.35, friday=date(2026, 11, 20))
+        self.assertAlmostEqual(w[1]["Friday"], 3.80)                                   # previews out
+        self.assertAlmostEqual(w[1]["previews"], 0.02)
 
 
 class GradeLogTest(unittest.TestCase):

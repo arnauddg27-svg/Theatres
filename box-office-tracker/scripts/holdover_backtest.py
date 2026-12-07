@@ -43,15 +43,16 @@ DAYS = ("Friday", "Saturday", "Sunday")
 OPENING_MATCH_TOL = 0.15     # table opening vs the comps file opening
 
 
-def film_weekends(daily, opening_m=None):
+def film_weekends(daily, opening_m=None, friday=None):
     """{1: {day: gross}, 2: {...}, 3: {...}} from a daily table, opening Friday
     excluding previews; None when the opening can't be found or disagrees with
-    the comps file by more than OPENING_MATCH_TOL."""
+    the comps file by more than OPENING_MATCH_TOL. `friday`: the wide opening's
+    Friday when known (a platform release's table starts weeks earlier);
+    otherwise the first Friday of the table."""
     if not daily:
         return None
-    dates = sorted(daily)
-    first = dates[0]
-    fri = first + timedelta(days=(4 - first.weekday()) % 7)
+    first = min(daily)
+    fri = friday or first + timedelta(days=(4 - first.weekday()) % 7)
     out = {}
     for n in (1, 2, 3):
         f = fri + timedelta(days=7 * (n - 1))
@@ -74,7 +75,38 @@ def film_weekends(daily, opening_m=None):
     return out
 
 
-def fetch_all(cache_path=None, log=print, comps_csv=None):
+# This year's openings, from the live calibration history (reported 3-day
+# opening, previews in): historical-comps.csv stops at 2025, so without them
+# the holdover fits never saw a 2026 film. Kept out of historical-comps.csv,
+# which the opening model reads too. Same floor as the small-film gate.
+CALIBRATION_JSON = os.path.join(DATA_DIR, "calibration.json")
+RECENT_MIN_OPENING_M = 3.0
+
+
+def recent_rows(path=CALIBRATION_JSON, min_opening_m=RECENT_MIN_OPENING_M):
+    """[{movie, release_year, opening_weekend_m}] for the openings in the
+    calibration history at or above min_opening_m, one row per film."""
+    try:
+        with open(path) as f:
+            history = json.load(f).get("history") or []
+    except (OSError, ValueError):
+        return []
+    out, seen = [], set()
+    for e in history:
+        try:
+            opening = float(e.get("actual_total") or 0)
+        except (TypeError, ValueError):
+            continue
+        key = (e.get("movie"), str(e.get("weekend_of", ""))[:4])
+        if not key[0] or not key[1] or opening < min_opening_m or key in seen:
+            continue
+        seen.add(key)
+        out.append({"movie": key[0], "release_year": key[1], "opening_weekend_m": str(opening),
+                    "weekend_of": str(e.get("weekend_of"))})
+    return out
+
+
+def fetch_all(cache_path=None, log=print, comps_csv=None, extra_rows=None):
     import import_thenumbers_daily as N
     cache = {}
     if cache_path and os.path.exists(cache_path):
@@ -82,12 +114,17 @@ def fetch_all(cache_path=None, log=print, comps_csv=None):
             cache = json.load(f)
     with open(comps_csv or COMPS_CSV, newline="") as f:
         comps = list(csv.DictReader(f))
+    have = {(r["movie"], r["release_year"]) for r in comps}
+    comps += [r for r in (extra_rows or []) if (r["movie"], r["release_year"]) not in have]
     for r in comps:
         key = f"{r['movie']}|{r['release_year']}"
-        if key in cache:
+        if cache.get(key) or (key in cache and not r.get("weekend_of")):
             continue
         try:
-            daily = N.fetch_daily_table(r["movie"], int(r["release_year"])) or {}
+            if r.get("weekend_of"):
+                daily = N.fetch_daily_table(r["movie"], int(r["release_year"]), weekend_of=r["weekend_of"]) or {}
+            else:
+                daily = N.fetch_daily_table(r["movie"], int(r["release_year"])) or {}
         except Exception as exc:
             log(f"  {r['movie']}: fetch failed ({type(exc).__name__})")
             daily = {}
@@ -104,10 +141,11 @@ def fetch_all(cache_path=None, log=print, comps_csv=None):
             opening_m = float(r.get("opening_weekend_m") or 0) or None
         except ValueError:
             opening_m = None
-        w = film_weekends(daily, opening_m)
+        friday = datetime.strptime(r["weekend_of"], "%Y-%m-%d").date() if r.get("weekend_of") else None
+        w = film_weekends(daily, opening_m, friday=friday)
         if w:
             first = min(daily)
-            fri = first + timedelta(days=(4 - first.weekday()) % 7)
+            fri = friday or first + timedelta(days=(4 - first.weekday()) % 7)
             weekdays = {}
             for n in (2, 3):
                 target = fri + timedelta(days=7 * (n - 1))
@@ -475,8 +513,10 @@ def main(argv=None):
                     help="add or refresh only the holiday multipliers in the file, leaving the fitted shapes")
     ap.add_argument("--write-weekday", action="store_true",
                     help="add or refresh only the weekday lines in the file, leaving everything else")
+    ap.add_argument("--no-recent", action="store_true",
+                    help=f"leave out this year's openings from {os.path.relpath(CALIBRATION_JSON)}")
     args = ap.parse_args(argv)
-    films = fetch_all(args.cache)
+    films = fetch_all(args.cache, extra_rows=None if args.no_recent else recent_rows())
     print(f"holdover backtest: {len(films)} films with a matched opening weekend")
     weekday = weekday_fit(films)
     print_weekday(weekday, "leave-one-film-out")
@@ -527,7 +567,8 @@ def main(argv=None):
         print(f"\nwrote the holiday multipliers to {OUT_JSON}")
         return 0
     out = {"fitted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "source": "scripts/holdover_backtest.py over data/historical-comps.csv (The Numbers dailies)",
+           "source": "scripts/holdover_backtest.py over data/historical-comps.csv and this year's openings "
+                     "from data/calibration.json (The Numbers dailies)",
            "weekends": {}, "holiday": holiday, "weekday": weekday}
     for b, n in ((1, 2), (1, 3), (2, 3)):
         p = fit(films, n, b)
