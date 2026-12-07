@@ -265,8 +265,30 @@ def strip_studio_prefix(slug):
     return _STUDIO_PREFIX_RE.sub("", slug or "")
 
 
+def _join_initials(parts):
+    """['zero', 'a', 'd', 'the'] -> ['zero', 'ad', 'the']: a dotted initialism
+    slugs letter by letter from our title ('Zero A.D.' -> 'zero-a-d') and as one
+    word on a chain's site (Cinemark 'zero-ad-the-birth-of-christ'; audit
+    2026-12-07: zero Cinemark rows for the 12-11 opener). Two or more single
+    letters in a row are one word; a lone letter ('plan-b') is left alone."""
+    out, run = [], []
+    for t in parts + [""]:
+        if len(t) == 1 and t.isalpha():
+            run.append(t)
+            continue
+        if len(run) >= 2:
+            out.append("".join(run))
+        else:
+            out.extend(run)
+        run = []
+        if t:
+            out.append(t)
+    return out
+
+
 def _slug_tokens(slug):
-    return frozenset(_NUMERAL_TOKENS.get(t, t) for t in strip_studio_prefix(slug).split("-") if t)
+    parts = [t for t in strip_studio_prefix(slug).split("-") if t]
+    return frozenset(_NUMERAL_TOKENS.get(t, t) for t in _join_initials(parts))
 
 
 # A chain lists a film's foreign-language or subtitled showings as a separate

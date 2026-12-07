@@ -74,3 +74,19 @@ def test_studio_possessive_prefix_matches_tracked_title():
     assert strip_studio_prefix("the-marvels") == "the-marvels"
     assert strip_studio_prefix("disney") == "disney"
     assert resolve_target_title("Disney", targets) is None
+
+
+# Audit 2026-12-07: Cinemark lists 'Zero A.D.: The Birth of Christ' as
+# 'zero-ad-the-birth-of-christ'; our slug spells the initials out
+# ('zero-a-d-...'), so the 12-11 opener had zero Cinemark rows.
+def test_dotted_initials_match_as_one_word():
+    from fandango_collect import _slug_tokens, match_target_title
+    from fandango_collect import slugify_title
+    from cinemark_collect import match_movie_slug
+    targets = {slugify_title("Zero A.D.: The Birth of Christ"): "Zero A.D.: The Birth of Christ",
+               slugify_title("Plan B"): "Plan B"}
+    assert match_movie_slug("/movies/zero-ad-the-birth-of-christ", targets) == "Zero A.D.: The Birth of Christ"
+    assert match_target_title("/zero-ad-the-birth-of-christ-2026-250001/movie-overview", targets) \
+        == "Zero A.D.: The Birth of Christ"
+    assert match_movie_slug("/movies/planb", targets) is None          # a lone letter stays a word
+    assert _slug_tokens("a-quiet-place") == frozenset({"a", "quiet", "place"})
