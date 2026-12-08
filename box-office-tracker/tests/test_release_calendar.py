@@ -160,6 +160,31 @@ class GenreMapPriorityTest(unittest.TestCase):
         self.assertEqual("music_biopic", F.map_genre(["Documentary", "Music"])[0])
 
 
+class CalendarGenreFallbackTest(unittest.TestCase):
+    """Audit 2026-12-08: A Fox Under a Pink Moon had no BOM page and its
+    metadata row stayed blank; the release calendar had its genres."""
+
+    def test_animated_documentary_is_adult_drama(self):
+        import fill_movie_metadata as F
+        self.assertEqual(("drama", "adult_drama"), F.map_genre(["Animation", "Biography", "Documentary"]))
+        self.assertEqual("broad_family", F.map_genre(["Animation", "Adventure"])[1])
+
+    def test_calendar_genres_fill_blank_row(self):
+        import fill_movie_metadata as F
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "cal.json")
+            with open(p, "w") as f:
+                json.dump({"weekend_of": "2026-12-11", "titles": [
+                    {"title": "A Fox Under a Pink Moon", "genres": ["Animation", "Biography", "Documentary"]}]}, f)
+            info = F.calendar_info("a fox under a pink moon", p)
+            self.assertIsNotNone(info)
+            self.assertIsNone(F.calendar_info("Unknown Film", p))
+            rows = [{k: "" for k in F.FIELDS} | {"movie": "A Fox Under a Pink Moon", "weekend_of": "2026-12-11"}]
+            F.fill(rows, "A Fox Under a Pink Moon", "2026-12-11", info)
+            self.assertEqual(("drama", "adult_drama"), (rows[0]["genre"], rows[0]["audience_type"]))
+            self.assertIn("release-calendar", rows[0]["notes"])
+
+
 class PrereleaseTheatreCountTest(unittest.TestCase):
     """Audit 2026-11-06: BOM's pre-release "Widest Release" (Cat in the Hat
     216) pinned a wide release to the 0.55 footprint floor on opening day."""

@@ -111,8 +111,32 @@ def map_genre(genres):
             continue
         if key == "Sci-Fi" and not (has("Action") or has("Adventure")):
             return ("drama", "adult_drama")
+        # Audit 2026-12-08: an animated documentary (A Fox Under a Pink Moon,
+        # "Animation / Biography / Documentary", Kino Lorber) is an arthouse
+        # adult film, not a family cartoon.
+        if key == "Animation" and has("Documentary"):
+            return ("drama", "adult_drama")
         return out
     return ("", "")
+
+
+def calendar_info(movie, calendar_path=None):
+    """Genres from data/release-calendar.json when Box Office Mojo has no page.
+
+    Audit 2026-12-08: A Fox Under a Pink Moon (weekend 2026-12-11) had no BOM
+    title page, so its metadata row stayed blank (no genre, no audience_type)
+    although the release calendar already listed its genres."""
+    path = Path(calendar_path) if calendar_path else ROOT / "data" / "release-calendar.json"
+    try:
+        cal = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    key = movie.strip().lower()
+    for t in cal.get("titles") or []:
+        if (t.get("title") or "").strip().lower() == key and t.get("genres"):
+            return {"rating": "", "genres": list(t["genres"]), "widest": None,
+                    "bom_title": t["title"], "url": "release-calendar"}
+    return None
 
 
 def load_rows():
@@ -199,6 +223,8 @@ def main(argv):
             info = bom_lookup(movie, (weekend_of or "")[:4] or None)
         except Exception as e:
             print(f"  {movie}: lookup failed ({type(e).__name__})"); info = None
+        if info is None:
+            info = calendar_info(movie)
         created, changes = fill(rows, movie, weekend_of, info)
         print(f"  {movie:32s} {'NEW ' if created else 'fill'} {', '.join(changes) or '(nothing to fill)'}"
               f"{'  <- BOM: ' + info['bom_title'] + ' ' + '/'.join(info['genres'][:3]) if info else '  <- not found'}")
