@@ -551,6 +551,22 @@ class WorkflowReliabilityTest(unittest.TestCase):
         self.assertIn("github.event_name == 'workflow_dispatch'", block)
         self.assertNotIn("needs:", block)                    # fires at run start, not after 5h of legs
 
+    def test_scheduler_self_chains_without_the_vps(self):
+        # 2026-12-09: with the VPS watchdog retired, GitHub ran 4-6 cron ticks
+        # a day and 53 of 65 slots on 12-08 were never dispatched. Each
+        # scheduler run must dispatch its successor, even if dispatching failed.
+        sch = self.scheduler
+        start = sch.index("Self-chain the next scheduler tick")
+        block = sch[start:]
+        self.assertIn("if: always() && env.DRY_RUN != 'true'", block)
+        self.assertIn("gh workflow run box-office-scheduler.yml", block)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", block)
+        self.assertIn('select(.status=="queued"', block)       # no pile-up
+        sleep = int(re.search(r"SELF_CHAIN_SLEEP_SECONDS:-(\d+)", block).group(1))
+        self.assertTrue(300 <= sleep <= 1200, sleep)             # ~1 tick / 15 min
+        timeout = int(re.search(r"timeout-minutes: (\d+)", sch).group(1))
+        self.assertGreater(timeout * 60, sleep + 300)            # job outlives the sleep
+
     def test_github_native_scheduler_dispatches_all_production_slots(self):
         scheduler = self.scheduler
         script = self.scheduler_script

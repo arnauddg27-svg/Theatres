@@ -37,7 +37,7 @@ concurrency:
 jobs:
   dispatch-due-slots:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       GITHUB_TOKEN: ${{ github.token }}
       TARGET_WORKFLOW: box-office-pipeline.yml
@@ -62,3 +62,33 @@ jobs:
             --ref "$TARGET_REF" \
             --lookback-minutes "$LOOKBACK_MINUTES" \
             $DRY_RUN_FLAG
+
+      # 2026-12-09: the VPS watchdog (owner PAT) was the real dispatcher; once
+      # the droplet was retired (12-07 19:07Z) only 4-6 GitHub cron ticks a
+      # day ran and 53 of 65 slots on 12-08 were never dispatched. The
+      # pipeline's kick-scheduler never fires (it starts <10 min after the
+      # scheduler that dispatched it). So the scheduler re-dispatches itself:
+      # wait ~13 min, then start the next tick unless one is already queued.
+      # GITHUB_TOKEN workflow_dispatch does start runs (the pipeline runs this
+      # scheduler dispatches prove it). Disable this workflow to stop the chain.
+      - name: Self-chain the next scheduler tick
+        if: always() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          sleep "${SELF_CHAIN_SLEEP_SECONDS:-780}"
+          pending=$(gh run list -R "$GITHUB_REPOSITORY" --workflow box-office-scheduler.yml --limit 20 \
+            --json status --jq '[.[] | select(.status=="queued" or .status=="pending" or .status=="waiting")] | length' 2>/dev/null || echo 0)
+          if [ "${pending:-0}" -gt 0 ]; then
+            echo "a scheduler tick is already queued; no self-chain"
+            exit 0
+          fi
+          for i in 1 2 3; do
+            if gh workflow run box-office-scheduler.yml -R "$GITHUB_REPOSITORY" -f lookback_minutes=75; then
+              echo "next scheduler tick dispatched"
+              exit 0
+            fi
+            sleep $((i * 20))
+          done
+          echo "::warning::self-chain dispatch failed 3x; heartbeat falls back to cron ticks"
