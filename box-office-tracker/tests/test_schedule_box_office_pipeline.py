@@ -94,6 +94,20 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
         self.assertNotIn("forecast 16:20Z", due(17, 40))         # the others keep the general lookback
         self.assertEqual(300, schedule.SLOT_MIN_LOOKBACK_MINUTES["forecast 10:20Z"])
 
+    def test_the_weekly_calibrate_stays_due_for_a_day(self):
+        # 2026-12-09: a dispatch outage skipped the Wednesday 12Z calibrate
+        # and the 12-04 weekend was not recorded for a week.
+        import datetime as dt
+        due = lambda d, h, m: {s.name for _, s in schedule.candidate_due_slots(
+            now=dt.datetime(2026, 12, d, h, m, tzinfo=dt.timezone.utc), lookback_minutes=75,
+            mode="primary", fallback_grace_minutes=0)}
+        self.assertIn("calibrate Wednesday 12Z", due(16, 12, 5))
+        self.assertIn("calibrate Wednesday 12Z", due(16, 23, 0))   # hours late still runs
+        self.assertIn("calibrate Wednesday 12Z", due(17, 11, 55))
+        self.assertNotIn("calibrate Wednesday 12Z", due(17, 12, 5))
+        self.assertNotIn("calibrate Wednesday 12Z", due(15, 12, 5))
+        self.assertLessEqual(schedule.CALIBRATE_LOOKBACK_MINUTES, 1440)
+
     def test_one_run_listing_serves_every_slot_of_a_tick(self):
         import datetime as dt
         calls = []

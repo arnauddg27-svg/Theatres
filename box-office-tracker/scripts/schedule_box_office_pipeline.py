@@ -632,6 +632,15 @@ CINEMARK_POST_LOOKBACK_MINUTES = 360
 # as on time, so it stays due until the hour before the next forecast slot.
 FORECAST_MORNING_LOOKBACK_MINUTES = 300
 SLOT_MIN_LOOKBACK_MINUTES["forecast 10:20Z"] = FORECAST_MORNING_LOOKBACK_MINUTES
+# The weekly calibrate is the only run that records a finished weekend into
+# calibration.json (and rotates the lane CSVs). On 2026-12-09 the dispatch
+# outage before the self-chaining fix skipped its 12Z slot, so the 12-04
+# weekend was not recorded and would wait a whole week. It touches no
+# cinema site and is as good late as on time: it stays due for a day. A day
+# is well inside what one tick's run listing covers (5 pages ~ 2 days), so
+# an earlier successful run is always seen and never re-dispatched.
+CALIBRATE_LOOKBACK_MINUTES = 1440
+SLOT_MIN_LOOKBACK_MINUTES["calibrate Wednesday 12Z"] = CALIBRATE_LOOKBACK_MINUTES
 SLOT_MIN_LOOKBACK_MINUTES.update({f"cinemark post 06:20Z s{s}": CINEMARK_POST_LOOKBACK_MINUTES
                                   for s in range(CINEMARK_POST_SLICES)})
 
