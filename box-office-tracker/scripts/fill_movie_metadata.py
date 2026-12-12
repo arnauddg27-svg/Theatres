@@ -83,14 +83,19 @@ def bom_lookup(title, year_hint=None):
     if not pick:
         return None                       # exact title (and year) or nothing: no guessing
     tpage = _get("https://www.boxofficemojo.com" + pick)
-    rel = re.search(r'href="(/release/rl\d+/)', tpage)
+    # Audit 2026-12-12: the first /release/ link on a title page is not always
+    # the domestic one. Zero A.D. listed Australia first, and its 27-theatre
+    # Australian run became the US national_theatre_count. Take the release
+    # the picker labels "Domestic"; any other territory lends only genres.
+    dom = re.search(r'(?:value|href)="(/release/rl\d+/)[^"]*"[^>]*>\s*Domestic\s*<', tpage)
+    rel = dom or re.search(r'href="(/release/rl\d+/)', tpage)
     rpage = _get("https://www.boxofficemojo.com" + rel.group(1)) if rel else tpage
     def field(name):
         m = re.search(name + r"</span><span[^>]*>(.*?)</span>", rpage, re.S)
         return _strip(m.group(1)) if m else ""
     rating = field("MPAA")
     genres = [g.strip() for g in re.split(r"\s{2,}|\n", field("Genres")) if g.strip()]
-    widest = re.sub(r"[^\d]", "", field("Widest Release") or "")
+    widest = re.sub(r"[^\d]", "", field("Widest Release") or "") if dom else ""
     bom_title = _strip(re.search(r"<title>(.*?)</title>", tpage, re.S).group(1)).split(" - ")[0] if "<title>" in tpage else title
     return {"rating": rating if rating in ("G", "PG", "PG-13", "R", "NC-17") else "",
             "genres": genres, "widest": int(widest) if widest else None,
