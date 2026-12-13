@@ -107,7 +107,7 @@ on:
         required: false
         default: ''
       cinemark_mode:
-        description: 'scrape-cinemark: pre (default, pre-reservation snapshots) or post (day-of finals census — shows already started).'
+        description: 'scrape-cinemark: pre (default, pre-reservation snapshots), post (day-of finals census — shows already started) or post-day (evening pass: shows started at least an hour ago; the nightly post reads the rest).'
         required: false
         default: ''
       cinemark_shard:

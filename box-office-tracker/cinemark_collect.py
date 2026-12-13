@@ -257,6 +257,19 @@ if _CINEMARK_WINDOW_RAW > 1350:
     print(f"CINEMARK_POST_SHOW_WINDOW_MIN={_CINEMARK_WINDOW_RAW} clamped to "
           f"1350 (duplicate-capture ceiling)", flush=True)
 
+# Daytime census pass (2026-12-13, CINEMARK_MODE=post-day; owner sign-off).
+# The nightly census counts a show day once, hours after it ended, so on a
+# Saturday evening the forecast has no Cinemark count of Saturday at all. The
+# day pass reads the showings that have ALREADY PLAYED by the evening; the
+# nightly pass then reads only what is left (a showing with a count is never
+# read twice, post_read_urls), so a show day still costs one read per
+# showing. A count taken minutes after the start can miss late buyers and
+# would stand for good, so the day pass leaves any showing that started less
+# than CINEMARK_POST_MIN_AFTER_MIN ago to the nightly pass, and it skips the
+# pool walk (the listing only holds shows that have not started or just did).
+CINEMARK_DAY_PASS = (os.environ.get("CINEMARK_MODE") or "").strip() == "post-day"
+CINEMARK_POST_MIN_AFTER_MIN = _env_int("CINEMARK_POST_MIN_AFTER_MIN", 60 if CINEMARK_DAY_PASS else 0)
+
 
 # ── HTTP seat reads (2026-09-27) ─────────────────────────────────────────────
 # TicketSeatMap is server-rendered: one <button available="True|False"
@@ -483,7 +496,7 @@ def select_showtimes(entries, target_slugs, window_dates, tz_name, now_utc, cap,
         if m_after is None or show_date not in window_dates:
             continue
         if mode == "post":
-            if not (0 <= m_after <= CINEMARK_POST_SHOW_WINDOW_MIN):
+            if not (CINEMARK_POST_MIN_AFTER_MIN <= m_after <= CINEMARK_POST_SHOW_WINDOW_MIN):
                 continue
         elif not should_record_pre_reservation_snapshot(m_after):
             continue
@@ -769,17 +782,19 @@ def append_links(rows, path=None):
 
 
 def post_candidates(sources, weekend_of, titles, now_utc, pool_names=None,
-                    per_film=None, window_min=None):
+                    per_film=None, window_min=None, min_after=None):
     """Pure-ish: stored rows/links -> revisit list for the post-show census.
 
     sources: iterable of dicts with theatre_name/theatre_city/timezone/
     movie_title and either (sdate, href) [links] or (showtime_id,
-    amc_seat_map_url) [stored rows]. Keeps shows that started 0..window
-    minutes ago, at most per_film per (theatre, film, show date), spread
-    across the day; restricted to pool_names when sharded."""
+    amc_seat_map_url) [stored rows]. Keeps shows that started min_after..window
+    minutes ago (min_after 0 at night, an hour in the day pass), at most
+    per_film per (theatre, film, show date), spread across the day;
+    restricted to pool_names when sharded."""
     from fandango_collect import showtime_timing
     per_film = CINEMARK_POST_PER_FILM if per_film is None else per_film
     window_min = CINEMARK_POST_SHOW_WINDOW_MIN if window_min is None else window_min
+    min_after = CINEMARK_POST_MIN_AFTER_MIN if min_after is None else min_after
     groups, seen = {}, set()
     for r in sources:
         if (r.get("weekend_of") or "").strip() != weekend_of:
@@ -798,7 +813,7 @@ def post_candidates(sources, weekend_of, titles, now_utc, pool_names=None,
             continue
         tz = (r.get("timezone") or "America/Chicago").strip()
         m_after, m_until, show_date, dow = showtime_timing(sdate, tz, now_utc)
-        if m_after is None or not (0 <= m_after <= window_min):
+        if m_after is None or not (min_after <= m_after <= window_min):
             continue
         seen.add(url)
         groups.setdefault((name, title, show_date), []).append({
@@ -968,7 +983,9 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
         listed = len(revisit)
         revisit = [it for it in revisit if _absolute(it["pick"]["href"]) not in already]
         print(f"  post-show revisit candidates from stored rows: {len(revisit)}"
-              f" ({listed - len(revisit)} already counted; window {window} min)", flush=True)
+              f" ({listed - len(revisit)} already counted; window {window} min"
+              f"{f', day pass: started at least {CINEMARK_POST_MIN_AFTER_MIN} min ago' if CINEMARK_DAY_PASS else ''})",
+              flush=True)
         totals["revisit_candidates"] = len(revisit)
         totals["revisit_already_read"] = listed - len(revisit)
 
@@ -1075,7 +1092,7 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
         # stop cleanly, keep what's captured, and let the next slot's fresh
         # runner IP take its shard.
         timeout_streak = 0
-        for th in pool:
+        for th in ([] if mode == "post" and CINEMARK_DAY_PASS else pool):
             if time.monotonic() > deadline or budget.exhausted():
                 print("⏱  deadline reached; stopping cleanly", flush=True)
                 break
@@ -1474,7 +1491,7 @@ def main():
                                 (os.environ.get("CINEMARK_SHOW_DATES") or "").split(",")
                                 if d.strip()]
     mode = "post" if (args.post_show
-                      or os.environ.get("CINEMARK_MODE") == "post") else "pre"
+                      or (os.environ.get("CINEMARK_MODE") or "").strip() in ("post", "post-day")) else "pre"
     totals = collect(weekend_of=args.weekend, titles=titles or None,
                      show_dates=show_dates or None, mode=mode)
     verdict = tarpit_verdict(totals)

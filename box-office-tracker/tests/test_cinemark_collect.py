@@ -55,8 +55,9 @@ class CinemarkCollectTest(unittest.TestCase):
         spec.loader.exec_module(mod)
         cin = [s for s in mod.SLOTS if s.inputs.get("phase") == "scrape-cinemark"]
         n, n_post = mod.CINEMARK_PRE_SLICES, mod.CINEMARK_POST_SLICES
-        self.assertEqual(3 * n + n_post, len(cin))
-        pre = [s for s in cin if s.inputs.get("cinemark_mode") != "post"]
+        day = [s for s in cin if s.inputs.get("cinemark_mode") == "post-day"]
+        self.assertEqual(3 * n + n_post + len(day), len(cin))
+        pre = [s for s in cin if s.inputs.get("cinemark_mode") not in ("post", "post-day")]
         post = [s for s in cin if s.inputs.get("cinemark_mode") == "post"]
         self.assertEqual(3 * n, len(pre))
         self.assertEqual(n_post, len(post))
@@ -83,6 +84,64 @@ class CinemarkCollectTest(unittest.TestCase):
         self.assertEqual((6, 53), starts[-1])
         self.assertEqual(starts, sorted(starts))
         self.assertLessEqual(max(starts.count(t) for t in set(starts)), 2)
+
+    def test_the_day_pass_runs_saturday_and_sunday_evenings_in_the_nightly_slices(self):
+        # 2026-12-13 (owner sign-off): on a Saturday evening the forecast had
+        # no Cinemark count of Saturday until the next morning. UTC Sunday /
+        # Monday 02:20Z = Saturday / Sunday 21:20 ET ... 18:20 PT.
+        import importlib.util
+        sched_path = (Path(__file__).resolve().parents[1] /
+                      "scripts" / "schedule_box_office_pipeline.py")
+        spec = importlib.util.spec_from_file_location("sched_cin_day_test", sched_path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        day = [s for s in mod.SLOTS if s.inputs.get("cinemark_mode") == "post-day"]
+        n = mod.CINEMARK_POST_SLICES
+        self.assertEqual(n, len(day))
+        self.assertEqual({f"cinemark day 02:20Z s{i}" for i in range(n)}, {s.name for s in day})
+        self.assertEqual({"scrape-cinemark"}, {s.inputs["phase"] for s in day})
+        self.assertEqual({(str(i), str(n)) for i in range(n)},
+                         {(s.inputs["cinemark_shard"], s.inputs["cinemark_num_shards"]) for s in day})
+        for s in day:
+            self.assertEqual(frozenset({0, 1}), s.cron_days, s.name)
+        starts = [(s.hour, s.minute) for s in sorted(day, key=lambda s: int(s.inputs["cinemark_shard"]))]
+        self.assertEqual((2, 20), starts[0])
+        self.assertEqual((2, 53), starts[-1])
+        self.assertLessEqual(max(starts.count(t) for t in set(starts)), 2)
+        # It is over well before the nightly census starts: a slice has 90
+        # minutes and the general lookback re-runs a failed one once.
+        self.assertFalse(any(name.startswith("cinemark day") for name in mod.SLOT_MIN_LOOKBACK_MINUTES))
+        # The nightly census is untouched.
+        self.assertEqual((6, 20), mod.cinemark_post_start(0))
+
+    def test_the_day_pass_leaves_shows_under_an_hour_old_to_the_nightly_pass(self):
+        from datetime import datetime, timezone
+        from unittest import mock
+        links = [{"weekend_of": "2026-12-11", "theatre_name": "A", "theatre_city": "X", "timezone": "America/Chicago",
+                  "movie_title": "P", "sdate": f"2026-12-12 {hm}", "href": f"https://c/A/{hm}"}
+                 for hm in ("13:00", "16:30", "19:20", "19:50", "20:15", "22:30")]
+        now = datetime(2026, 12, 13, 2, 20, tzinfo=timezone.utc)             # Saturday 20:20 CT
+        self.assertEqual(0, cc.CINEMARK_POST_MIN_AFTER_MIN)                  # the nightly default
+        self.assertFalse(cc.CINEMARK_DAY_PASS)
+        night_style = cc.post_candidates(links, "2026-12-11", {"P"}, now)
+        self.assertEqual(["13:00", "16:30", "19:20", "19:50", "20:15"], [g["pick"]["sdate"][11:] for g in night_style])
+        day = cc.post_candidates(links, "2026-12-11", {"P"}, now, min_after=60)
+        self.assertEqual(["13:00", "16:30", "19:20"], [g["pick"]["sdate"][11:] for g in day])   # 19:20 = exactly an hour
+        # What the day pass counted is not read again; the night reads the rest.
+        counted = [{"weekend_of": "2026-12-11", "row_kind": "post-show-census", "amc_seat_map_url": g["pick"]["href"]}
+                   for g in day]
+        night = datetime(2026, 12, 13, 6, 20, tzinfo=timezone.utc)
+        already = cc.post_read_urls(counted, "2026-12-11")
+        rest = [g for g in cc.post_candidates(links, "2026-12-11", {"P"}, night)
+                if cc._absolute(g["pick"]["href"]) not in already]
+        self.assertEqual(["19:50", "20:15", "22:30"], [g["pick"]["sdate"][11:] for g in rest])
+        # The listing harvest obeys the same minimum.
+        entries = [{"href": f"/TicketSeatMap/?TheaterId=1&ShowtimeId={i}&Showtime=2026-12-12T{hm}:00",
+                    "movie_href": "/movies/p"} for i, hm in enumerate(("19:00", "20:00"))]
+        with mock.patch.object(cc, "CINEMARK_POST_MIN_AFTER_MIN", 60):
+            picks = cc.select_showtimes(entries, {"p": "P"}, {"2026-12-12"}, "America/Chicago", now, cap=5, mode="post")
+        self.assertEqual(["0"], [p["showtime_id"] for p in picks])
 
     def test_post_slice_start_rolls_over_the_hour(self):
         import importlib.util

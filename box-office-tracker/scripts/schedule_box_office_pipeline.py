@@ -143,9 +143,22 @@ CINEMARK_POST_SLICES_PER_STEP = 2
 CINEMARK_POST_START = (6, 20)
 
 
-def cinemark_post_start(shard: int) -> tuple[int, int]:
+# Daytime census pass (2026-12-13, owner sign-off): Saturday and Sunday
+# evenings (UTC Sunday / Monday 02:20Z = 21:20 ET, 20:20 CT, 19:20 MT, 18:20
+# PT). It counts the showings that started at least an hour earlier
+# (cinemark_collect.CINEMARK_POST_MIN_AFTER_MIN), about the day up to 18:00
+# local, the cut at which a same-hours comparison with the day before first
+# helped the Saturday read (lab 2026-11-28). The nightly census then reads
+# only the showings left, so the day costs one read per showing as before.
+# Same 24 slices and stagger as the nightly pass: a slice is then at most
+# what a nightly slice already carries.
+CINEMARK_DAY_START = (2, 20)
+CINEMARK_DAY_DAYS = frozenset({0, 1})
+
+
+def cinemark_post_start(shard: int, start: tuple[int, int] | None = None) -> tuple[int, int]:
     """(hour, minute) UTC at which a post-census slice is dispatched."""
-    hour, minute = CINEMARK_POST_START
+    hour, minute = start or CINEMARK_POST_START
     minute += 3 * (shard // CINEMARK_POST_SLICES_PER_STEP)
     return hour + minute // 60, minute % 60
 
@@ -568,6 +581,12 @@ SLOTS: tuple[Slot, ...] = (
         Slot(f"cinemark post 06:20Z s{s}", "box office scrape-cinemark ALL",
              frozenset({0, 1, 5, 6}), *cinemark_post_start(s),
              cinemark_slot_inputs("post", shard=s, num_shards=CINEMARK_POST_SLICES))
+        for s in range(CINEMARK_POST_SLICES)
+    ],
+    *[
+        Slot(f"cinemark day 02:20Z s{s}", "box office scrape-cinemark ALL",
+             CINEMARK_DAY_DAYS, *cinemark_post_start(s, CINEMARK_DAY_START),
+             cinemark_slot_inputs("post-day", shard=s, num_shards=CINEMARK_POST_SLICES))
         for s in range(CINEMARK_POST_SLICES)
     ],
     Slot(

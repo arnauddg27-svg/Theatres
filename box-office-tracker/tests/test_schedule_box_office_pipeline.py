@@ -61,11 +61,20 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
         # at 02:30Z, the Alamo walk-in loop at 02:40Z (UTC Sunday = a
         # Saturday show night) and the Fandango lane at 03:00Z — a Regal
         # census slot on a show night since 2026-10-27 (sorted by scheduled_at).
+        names = [slot.name for _, slot in due]
         self.assertEqual(
             ["webedia 02:15Z", "snapshot 02:30Z", "alamo post loop 02:40Z", "harkins post 02:55Z",
              "snapshot fandango census 03Z"],
-            [slot.name for _, slot in due],
+            [name for name in names if not name.startswith("cinemark day")],
         )
+        # ... and, since 2026-12-13, the 24 slices of Cinemark's evening pass
+        # on a Saturday or Sunday show night (02:20-02:53Z).
+        self.assertEqual({f"cinemark day 02:20Z s{s}" for s in range(schedule.CINEMARK_POST_SLICES)},
+                         {name for name in names if name.startswith("cinemark day")})
+        friday_night = schedule.candidate_due_slots(
+            now=schedule.parse_utc("2026-05-23T03:30:00Z"), lookback_minutes=75, mode="primary",
+            fallback_grace_minutes=90)
+        self.assertFalse([slot.name for _, slot in friday_night if slot.name.startswith("cinemark day")])
 
     def test_a_census_slice_stays_due_for_six_hours(self):
         # 2026-12-05: a slice was due for 75 minutes; the night of 11-07 had
