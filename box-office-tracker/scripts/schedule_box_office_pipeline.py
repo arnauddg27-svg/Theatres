@@ -288,6 +288,9 @@ def fandango_census_slot(hour: int, cron_days: frozenset[int]) -> "Slot":
                 cron_days, hour, 0, fandango_slot_inputs(0, 6, order="census"))
 
 
+EARLY_START_DATE = "2026-12-14"       # the Monday of the Avengers / Dune opening week
+
+
 @dataclass(frozen=True)
 class Slot:
     name: str
@@ -296,6 +299,7 @@ class Slot:
     hour: int
     minute: int
     inputs: dict[str, str]
+    only_date: str = ""        # "YYYY-MM-DD" (UTC): a one-off, due on that date only
 
 
 # UTC weekday numbers match cron: Sunday=0, Monday=1, ... Saturday=6.
@@ -475,6 +479,18 @@ SLOTS: tuple[Slot, ...] = (
          frozenset({0, 2, 3, 4, 5, 6}), 13, 0, fandango_slot_inputs(4, 6)),
     Slot("snapshot fandango core 14Z", "box office scrape-fandango ALL",
          frozenset({0, 2, 3, 4, 5, 6}), 14, 0, fandango_slot_inputs(5, 6)),
+    # EARLY START, one date only (2026-12-13, owner: start Avengers: Doomsday
+    # and Dune: Part Three early). Regal's first reads of a weekend are the
+    # 15Z/17Z/19Z bridge slots on Monday; the nine 06-14Z slots above skip UTC
+    # Monday. On 2026-12-14 they run too -- the same hours, shards and per-slot
+    # budget as every Tuesday-Sunday morning, an hour apart, after Sunday's
+    # census slots end at 05Z. Not a change to the weekly regime: only_date
+    # keeps these off every other Monday.
+    *[
+        Slot(f"snapshot fandango early {h:02d}Z", "box office scrape-fandango ALL",
+             frozenset({1}), h, 0, fandango_slot_inputs((h - 3) % 6, 6), only_date=EARLY_START_DATE)
+        for h in range(6, 15)
+    ],
     fandango_census_slot(21, SHOW_DAYTIME_UTC_DAYS),
     fandango_census_slot(22, SHOW_DAYTIME_UTC_DAYS),
     fandango_census_slot(23, SHOW_DAYTIME_UTC_DAYS),
@@ -694,6 +710,8 @@ def candidate_due_slots(
                 tzinfo=dt.timezone.utc,
             )
             if cron_dow(scheduled_at) not in slot.cron_days:
+                continue
+            if slot.only_date and candidate_date.isoformat() != slot.only_date:
                 continue
             if window_start <= scheduled_at <= window_end:
                 due.append((scheduled_at, slot))

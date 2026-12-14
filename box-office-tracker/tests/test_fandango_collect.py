@@ -405,18 +405,12 @@ class LiveTitleFallbackTests(unittest.TestCase):
     """
 
     def test_fallback_present_and_ordered_after_state(self):
+        # The lookup itself (state first, then live, never raising) lives in
+        # scraper.tracked_or_live_titles since 2026-12-13: tests/test_early_start.py.
         src = open(Path(__file__).resolve().parents[1] / "fandango_collect.py").read()
-        i_state = src.index("tracked_movie_titles_from_state(weekend_of)")
-        i_live = src.index("live Polymarket discovery", i_state)
+        i_live = src.index('tracked_or_live_titles(weekend_of, "Fandango title fallback")')
         i_giveup = src.index("No tracked titles for weekend_of=", i_live)
-        self.assertTrue(i_state < i_live < i_giveup,
-                        "fallback must sit between state lookup and the give-up")
-
-    def test_fallback_failure_cannot_crash_collection(self):
-        src = open(Path(__file__).resolve().parents[1] / "fandango_collect.py").read()
-        i = src.index("Fandango title fallback")
-        block = src[i - 600:i + 900]
-        self.assertIn("except Exception", block)
+        self.assertLess(i_live, i_giveup, "fallback must come before the give-up")
 
 
 class FandangoChainSplitTest(unittest.TestCase):

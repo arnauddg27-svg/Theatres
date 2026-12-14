@@ -114,6 +114,10 @@ on:
         description: 'scrape-cinemark: which 1/N slice of the pool (with cinemark_num_shards). Empty = whole pool.'
         required: false
         default: ''
+      weekend_of:
+        description: 'Chain lanes, pre passes only (scrape-cinemark, scrape-alamo, scrape-harkins, scrape-webedia, scrape-fandango): opening Friday YYYY-MM-DD to read instead of the weekend the lane would pick. For starting a weekend before its Monday. Empty on every scheduled slot.'
+        required: false
+        default: ''
       cinemark_num_shards:
         description: 'scrape-cinemark: shard count. Live run 33549713848: cinemark.com tarpits the runner after ~150 pages, so full-pool passes lose the tail to 30s timeouts.'
         required: false
@@ -1185,6 +1189,7 @@ jobs:
           # this file already declares 24. For an ad-hoc AMC test, dispatch
           # with schedule_slot="amc bridge test" (+ fandango_show_dates).
           FANDANGO_CHAINS: ${{ contains(github.event.inputs.schedule_slot, 'amc bridge') && 'AMC' || 'REGL' }}
+          COLLECT_WEEKEND_OF: ${{ github.event.inputs.weekend_of }}
           FANDANGO_CONCURRENCY: ${{ github.event.inputs.fandango_concurrency != '' && github.event.inputs.fandango_concurrency || '2' }}
           # cap=1 with the EXPANDED Regal-only pool (380 theatres since the
           # 2026-08-31 two-round discovery): 380/6 shards = 63-64 theatres,
@@ -1428,6 +1433,7 @@ jobs:
         timeout-minutes: ${{ contains(github.event.inputs.schedule_slot, 'loop') && 345 || 30 }}
         env:
           ALAMO_MODE: ${{ github.event.inputs.cinemark_mode }}
+          COLLECT_WEEKEND_OF: ${{ github.event.inputs.weekend_of }}
           # loop slots poll every 15 min for 5.5 h, ending before the step timeout
           ALAMO_LOOP_MIN: ${{ contains(github.event.inputs.schedule_slot, 'loop') && '330' || '0' }}
           # Loop passes commit as they go (2026-10-02: a runner shutdown 2 h into
@@ -1469,6 +1475,7 @@ jobs:
         timeout-minutes: 65
         env:
           HARKINS_MODE: ${{ github.event.inputs.cinemark_mode }}
+          COLLECT_WEEKEND_OF: ${{ github.event.inputs.weekend_of }}
         run: python -u harkins_collect.py
       - name: Commit Harkins data
         if: always()
@@ -1537,6 +1544,8 @@ jobs:
       - name: Webedia collect
         working-directory: box-office-tracker
         timeout-minutes: 20
+        env:
+          COLLECT_WEEKEND_OF: ${{ github.event.inputs.weekend_of }}
         run: python -u webedia_collect.py
       - name: Commit Webedia data
         if: always()
@@ -1572,6 +1581,7 @@ jobs:
         env:
           CINEMARK_MAX_THEATRES: ${{ github.event.inputs.cinemark_max_theatres }}
           CINEMARK_MODE: ${{ github.event.inputs.cinemark_mode }}
+          COLLECT_WEEKEND_OF: ${{ github.event.inputs.weekend_of }}
           CINEMARK_SHARD: ${{ github.event.inputs.cinemark_shard }}
           CINEMARK_NUM_SHARDS: ${{ github.event.inputs.cinemark_num_shards }}
           CINEMARK_TITLES: ${{ github.event.inputs.cinemark_titles }}

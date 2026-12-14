@@ -151,7 +151,7 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
     def test_fandango_full_pool_plus_core_second_pass(self):
         fan = [s for s in schedule.SLOTS if s.inputs.get("phase") == "scrape-fandango"]
         pre = [s for s in fan if not s.name.startswith(schedule.AMC_BRIDGE_SLOT_PREFIX)
-               and "census" not in s.name]
+               and "census" not in s.name and not s.only_date]     # one-date slots: test_early_start.py
         census = [s for s in fan if "census" in s.name]
         self.assertTrue(all(s.inputs["fandango_num_shards"] == "6" for s in fan))
         # Pre-sale passes: 03-05Z pre-opening nights, 06-14Z every night but UTC Monday.

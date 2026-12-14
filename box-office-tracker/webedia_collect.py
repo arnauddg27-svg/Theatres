@@ -236,9 +236,13 @@ def collect(weekend_of=None, titles=None, now_utc=None, session=None):
         # Thu-Sun: this weekend; Mon-Wed: anchor forward like the other lanes,
         # except in the early-UTC hours of Monday when Sunday's evening is
         # still the day being read.
-        weekend_of = (opening_weekend_friday(datetime.now()) if now_utc.weekday() == 0 and now_utc.hour < 12
-                      else phase1_weekend_anchor(datetime.now(), full_weekend=True))
-    titles = titles or tracked_movie_titles_from_state(weekend_of)
+        from scraper import collect_weekend_override
+        weekend_of = collect_weekend_override() or (
+            opening_weekend_friday(datetime.now()) if now_utc.weekday() == 0 and now_utc.hour < 12
+            else phase1_weekend_anchor(datetime.now(), full_weekend=True))
+    if not titles:
+        from scraper import tracked_or_live_titles
+        titles = tracked_or_live_titles(weekend_of, "Webedia title fallback")
     totals = Counter()
     if not titles:
         print(f"⚠️  No tracked titles for weekend_of={weekend_of}; nothing to collect.")

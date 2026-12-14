@@ -296,9 +296,13 @@ def collect(weekend_of=None, titles=None, mode="pre", now_utc=None):
                          tracked_movie_titles_from_state)
     now_utc = now_utc or datetime.now(timezone.utc)
     if not weekend_of:
+        from scraper import collect_weekend_override
         weekend_of = (opening_weekend_friday(datetime.now()) if mode == "post"
-                      else pre_pass_weekend(now_utc))
-    titles = titles or tracked_movie_titles_from_state(weekend_of)
+                      else collect_weekend_override() or pre_pass_weekend(now_utc))
+    if not titles:
+        from scraper import tracked_or_live_titles
+        titles = (tracked_movie_titles_from_state(weekend_of) if mode == "post"
+                  else tracked_or_live_titles(weekend_of, "Alamo title fallback"))
     totals = Counter()
     deadline = time.monotonic() + ALAMO_BUDGET_MIN * 60
     if not titles:

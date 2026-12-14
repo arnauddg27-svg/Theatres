@@ -897,18 +897,13 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
             from scraper import opening_weekend_friday
             weekend_of = opening_weekend_friday(datetime.now())
         else:
-            weekend_of = phase1_weekend_anchor(datetime.now(), full_weekend=True)
-    titles = titles or tracked_movie_titles_from_state(weekend_of)
+            from scraper import collect_weekend_override
+            weekend_of = (collect_weekend_override()
+                          or phase1_weekend_anchor(datetime.now(), full_weekend=True))
     if not titles:
-        try:
-            from scraper import (fetch_polymarket_box_office,
-                                 select_collection_markets, local_now)
-            live = select_collection_markets(
-                fetch_polymarket_box_office(), local_now("ET"),
-                "Cinemark title fallback", weekend_override=weekend_of)
-            titles = [m["movie_title"] for m in (live or [])]
-        except Exception as e:
-            print(f"⚠️  live title fallback failed: {e}")
+        from scraper import tracked_or_live_titles
+        titles = (tracked_movie_titles_from_state(weekend_of) if mode == "post"
+                  else tracked_or_live_titles(weekend_of, "Cinemark title fallback"))
     if not titles:
         print(f"⚠️  No tracked titles for weekend_of={weekend_of}; nothing to collect.")
         return {}

@@ -2228,6 +2228,63 @@ def tracked_movie_titles_from_state(weekend_of):
 _HOLDOVER_REPORTED = set()
 
 
+def collect_weekend_override(env=None):
+    """Opening Friday a PRE pass is told to read (workflow input `weekend_of`
+    -> COLLECT_WEEKEND_OF), or None.
+
+    2026-12-13 (owner: start Avengers: Doomsday and Dune: Part Three early):
+    every lane anchors its pre passes to the coming weekend from Monday only,
+    so a weekend could not be read before then. A manual dispatch naming the
+    Friday reads it on any day; scheduled slots never set it. Anything that is
+    not a Friday date is ignored with a warning rather than collected under a
+    wrong key."""
+    value = ((os.environ if env is None else env).get("COLLECT_WEEKEND_OF") or "").strip()
+    if not value:
+        return None
+    try:
+        day = datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        print(f"::warning::COLLECT_WEEKEND_OF={value!r} is not a YYYY-MM-DD date; ignored")
+        return None
+    if day.weekday() != 4:
+        print(f"::warning::COLLECT_WEEKEND_OF={value} is not a Friday; ignored")
+        return None
+    return value
+
+
+def tracked_or_live_titles(weekend_of, label):
+    """Tracked titles for `weekend_of`; when no OPENING is tracked yet, the
+    films Polymarket lists for that weekend as well.
+
+    The tracked list comes from the release calendar and the Phase 1 links,
+    which turn to the coming weekend at Monday's 13Z collect-links run. A pre
+    pass before that found nothing: Alamo 12:40Z and Harkins 12:50Z on every
+    Monday (first rows 16:48Z / 16:58Z on 11-23, 11-30 and 12-07), Webedia
+    14:15Z. Cinemark and Fandango already fell back to the live market list,
+    but only when the tracked list was EMPTY -- a holdover with a market made
+    it non-empty and the openers were still missing."""
+    titles = list(tracked_movie_titles_from_state(weekend_of) or [])
+    if holdover.without_holdovers(titles, weekend_of):
+        return titles
+    try:
+        live = select_collection_markets(
+            fetch_polymarket_box_office(), local_now("ET"), label, weekend_override=weekend_of)
+    except Exception as e:
+        print(f"⚠️  {label}: live Polymarket title lookup failed: {e}")
+        return titles
+    seen = {_title_key(t) for t in titles}
+    found = []
+    for m in live or []:
+        title = (m.get("movie_title") or "").strip()
+        if title and _title_key(title) not in seen:
+            seen.add(_title_key(title))
+            found.append(title)
+    if found:
+        print(f"↷ {label}: no opening tracked yet for weekend_of={weekend_of}; "
+              f"Polymarket lists: {', '.join(found)}")
+    return titles + found
+
+
 def movie_titles_missing_metadata(movie_titles, metadata_csv=None):
     """Tracked titles with no movie-metadata.csv row or no audience_type.
 
