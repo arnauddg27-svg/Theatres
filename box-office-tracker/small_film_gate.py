@@ -24,6 +24,8 @@ from pathlib import Path
 PREDICTION_LOG = Path(__file__).resolve().parent / "data" / "prediction-log.csv"
 METADATA_CSV = Path(__file__).resolve().parent / "data" / "movie-metadata.csv"
 LINKS_JSON = Path(__file__).resolve().parent / "data" / "showtime-links.json"
+ACTUALS_CSV = Path(__file__).resolve().parent / "data" / "daily-actual-overrides.csv"
+OPENING_DAYS = ("Thursday", "Friday", "Saturday", "Sunday")
 # A links file for the weekend with at least this many theatres counts as
 # collect-links evidence that a title really is not booked anywhere on AMC.
 MIN_LINKED_THEATRES_FOR_EVIDENCE = 50
@@ -140,8 +142,36 @@ def tiny_release_titles(weekend_of, metadata_path=None, links_path=None, today=N
             for key, count in candidates.items() if key not in linked}
 
 
-def dropped_titles(weekend_of, path=None, metadata_path=None, links_path=None):
-    """{title key: last mid $M, or a reason string} for films gated out of `weekend_of`."""
+def reported_so_far(weekend_of, actuals_path=None):
+    """{title key: $M reported so far for the opening weekend's days}, from
+    daily-actual-overrides.csv (append-only: the last row per day wins)."""
+    days = {}
+    try:
+        with open(actuals_path or ACTUALS_CSV, newline="") as f:
+            for row in csv.DictReader(f):
+                if (row.get("weekend_of") or "").strip() != weekend_of:
+                    continue
+                day = (row.get("day_of_week") or "").strip()
+                if day not in OPENING_DAYS:
+                    continue
+                try:
+                    gross = float(row.get("gross_m") or "")
+                except ValueError:
+                    continue
+                days.setdefault(title_key(row.get("movie_title")), {})[day] = gross
+    except OSError:
+        return {}
+    return {key: sum(v.values()) for key, v in days.items()}
+
+
+def dropped_titles(weekend_of, path=None, metadata_path=None, links_path=None, actuals_path=None):
+    """{title key: last mid $M, or a reason string} for films gated out of `weekend_of`.
+
+    2026-12-15: George Michael: The Faith Tour was dropped on two $0.52M
+    after-previews calls while Friday alone was already reported at $1.1M
+    (weekend $2.26M+): it got no after-friday/after-saturday forecast and was
+    never graded. Reported grosses that already exceed the last call prove the
+    call wrong, so such a film is kept."""
     if not enabled() or not weekend_of:
         return {}
     out = tiny_release_titles(weekend_of, metadata_path=metadata_path, links_path=links_path)
@@ -162,9 +192,14 @@ def dropped_titles(weekend_of, path=None, metadata_path=None, links_path=None):
     except OSError:
         return out
     floor, need = min_forecast_m(), consecutive()
+    reported = None
     for key, series in mids.items():
         last = [m for _, m in sorted(series)[-need:]]
         if len(last) >= need and all(m < floor for m in last):
+            if reported is None:
+                reported = reported_so_far(weekend_of, actuals_path)
+            if reported.get(key, 0.0) > last[-1]:
+                continue      # the reported days already beat the call: it was wrong
             out[key] = last[-1]
     return out
 

@@ -41,13 +41,30 @@ class SmallFilmGateTest(unittest.TestCase):
         for k in ("SMALL_FILM_GATE", "SMALL_FILM_MIN_M", "SMALL_FILM_CONSECUTIVE"):
             os.environ.pop(k, None)
         G._REPORTED.clear()
+        self.actuals = mock.patch.object(G, "ACTUALS_CSV", os.path.join(self.tmp.name, "no-actuals.csv"))
+        self.actuals.start()
 
     def tearDown(self):
+        self.actuals.stop()
         self.env.stop()
         self.tmp.cleanup()
 
     def test_drops_only_after_consecutive_small_calls(self):
         self.assertEqual(G.dropped_titles("2026-10-23", path=self.log), {"klara and the sun": 0.92})
+
+    def test_reported_gross_above_the_call_keeps_the_film(self):
+        # 2026-12-11: George Michael: The Faith Tour called $0.52M twice after
+        # previews while Friday alone was reported at $1.1M; it was dropped and
+        # never forecast again. The last row per day wins (revisions re-append).
+        actuals = os.path.join(self.tmp.name, "daily-actual-overrides.csv")
+        with open(actuals, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["weekend_of", "movie_title", "day_of_week", "gross_m", "source", "status"])
+            w.writerow(["2026-10-23", "Klara and the Sun", "Friday", "0.4", "x", "reported"])
+            w.writerow(["2026-10-23", "Klara and the Sun", "Friday", "1.1", "x", "reported"])
+            w.writerow(["2026-10-16", "Whalefall", "Friday", "0.5", "x", "reported"])
+        self.assertEqual(G.dropped_titles("2026-10-23", path=self.log, actuals_path=actuals), {})
+        self.assertEqual(set(G.dropped_titles("2026-10-16", path=self.log, actuals_path=actuals)), {"whalefall"})
 
     def test_other_weekend_rows_do_not_leak(self):
         self.assertEqual(set(G.dropped_titles("2026-10-16", path=self.log)), {"whalefall"})

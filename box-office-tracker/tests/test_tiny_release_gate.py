@@ -43,8 +43,12 @@ class TinyReleaseGateTest(unittest.TestCase):
         write_metadata(self.meta, [("Queen at Sea", W, "1"), ("Godzilla Minus Zero", W, ""),
                                    ("Jimmy", W, "2400"), ("Old Platform Film", "2026-10-30", "3")])
         G._REPORTED.clear()
+        # Reported grosses can un-gate a film (2026-12-15); keep the live file out.
+        self.actuals = mock.patch.object(G, "ACTUALS_CSV", os.path.join(self.td.name, "no-actuals.csv"))
+        self.actuals.start()
 
     def tearDown(self):
+        self.actuals.stop()
         self.td.cleanup()
 
     def _wide_links(self, extra=()):
