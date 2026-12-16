@@ -8455,7 +8455,7 @@
         "Sunday",
         "Thursday"
       ],
-      "actuals_verified_at": "2026-12-11",
+      "actuals_verified_at": "2026-12-16",
       "actuals_revision": {
         "as_of_date": "2026-11-27",
         "previous": {
@@ -8788,7 +8788,7 @@
         "Sunday": 0.991
       },
       "coverage_ratio": 0.99,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "The Cat in the Hat",
@@ -8957,7 +8957,7 @@
         "Sunday": 0.991
       },
       "coverage_ratio": 0.988,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Drummer Boy",
@@ -9126,7 +9126,7 @@
         "Sunday": 0.922
       },
       "coverage_ratio": 0.909,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Wild Horse Nine",
@@ -9265,7 +9265,7 @@
           "wikipedia"
         ]
       },
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Jimmy",
@@ -9428,7 +9428,7 @@
         "Friday",
         "Thursday"
       ],
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "How to Rob a Bank",
@@ -9609,7 +9609,7 @@
         "Sunday": 0.946
       },
       "coverage_ratio": 0.945,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Ebenezer",
@@ -9790,7 +9790,7 @@
         "Sunday": 0.995
       },
       "coverage_ratio": 0.994,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Ghost Soldier",
@@ -9974,7 +9974,7 @@
         "Sunday": 0.915
       },
       "coverage_ratio": 0.915,
-      "actuals_verified_at": "2026-12-11",
+      "actuals_verified_at": "2026-12-16",
       "actuals_revision": {
         "as_of_date": "2026-11-27",
         "previous": {
@@ -10319,7 +10319,7 @@
       },
       "data_outage": true,
       "data_outage_reason": "AMC seat rows cover under 10% of the film's theatres Friday-Sunday (flagged by the 2026-11-28 audit)",
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "I Play Rocky",
@@ -10442,7 +10442,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-11",
+      "actuals_verified_at": "2026-12-16",
       "actuals_revision": {
         "as_of_date": "2026-12-02",
         "previous": {
@@ -10648,7 +10648,7 @@
       "data_outage": true,
       "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Hershey",
@@ -10726,7 +10726,7 @@
       "data_outage": true,
       "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Hexed",
@@ -10804,7 +10804,7 @@
       "data_outage": true,
       "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-11"
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Behemoth!",
@@ -10903,7 +10903,8 @@
       "daily_actuals_source": "https://www.the-numbers.com/movie/Behemoth-(2026)",
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
-      "replay_unavailable": true
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-16"
     },
     {
       "movie": "Violent Night 2",
@@ -10997,6 +10998,239 @@
       "actual_source": "The Numbers auto-calibrate",
       "actual_status": "final",
       "daily_actuals_source": "https://www.the-numbers.com/movie/Violent-Night-2-(2026)",
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-16"
+    },
+    {
+      "movie": "George Michael: The Faith Tour",
+      "weekend_of": "2026-12-11",
+      "date": "2026-12-16",
+      "predicted_mid": 0.52,
+      "predicted_low": 0.33,
+      "predicted_high": 0.81,
+      "actual_total": 2.26,
+      "daily_actuals": {
+        "Friday": 1.1,
+        "Saturday": 0.61,
+        "Sunday": 0.55
+      },
+      "daily_predictions": {},
+      "error_pct": -77.0,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 0.52,
+        "low_m": 0.33,
+        "high_m": 0.81,
+        "logged_at": "2026-12-11T10:26:53Z",
+        "source": "chain-evidence",
+        "seat_days": "",
+        "rows": 19,
+        "checkpoints": {
+          "tuesday_noon_et": {
+            "mid_m": 14.26,
+            "logged_at": "2026-12-08T07:46:50Z",
+            "cutoff": "2026-12-08T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 6.94,
+            "high_m": 29.29,
+            "error_pct": 530.86,
+            "in_range": false
+          },
+          "thursday_noon_et": {
+            "mid_m": 3.0,
+            "logged_at": "2026-12-10T15:52:22Z",
+            "cutoff": "2026-12-10T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 1.84,
+            "high_m": 4.9,
+            "error_pct": 32.72,
+            "in_range": true
+          },
+          "friday_noon_et": {
+            "mid_m": 0.52,
+            "logged_at": "2026-12-11T10:26:53Z",
+            "cutoff": "2026-12-11T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-previews",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 0.33,
+            "high_m": 0.81,
+            "error_pct": -77.0,
+            "in_range": false
+          }
+        }
+      },
+      "live_error_pct": -77.0,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "previews_folded_into_friday": true,
+      "daily_actuals_source": "https://www.the-numbers.com/movie/George-Michael-The-Faith-Tour-(2026-United-Kingdom)",
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-16"
+    },
+    {
+      "movie": "Zero A.D.: The Birth of Christ",
+      "weekend_of": "2026-12-11",
+      "date": "2026-12-16",
+      "predicted_mid": 14.03,
+      "predicted_low": 13.59,
+      "predicted_high": 14.49,
+      "actual_total": 14.44,
+      "daily_actuals": {
+        "Thursday": 1.0,
+        "Friday": 5.38,
+        "Saturday": 4.0,
+        "Sunday": 4.05
+      },
+      "daily_predictions": {},
+      "error_pct": -2.8,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 14.03,
+        "low_m": 13.59,
+        "high_m": 14.49,
+        "logged_at": "2026-12-14T10:38:38Z",
+        "source": "chain-evidence",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 53,
+        "checkpoints": {
+          "tuesday_noon_et": {
+            "mid_m": 50.16,
+            "logged_at": "2026-12-08T07:46:50Z",
+            "cutoff": "2026-12-08T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 18.71,
+            "high_m": 134.49,
+            "error_pct": 247.46,
+            "in_range": false
+          },
+          "thursday_noon_et": {
+            "mid_m": 22.23,
+            "logged_at": "2026-12-10T15:52:22Z",
+            "cutoff": "2026-12-10T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 13.41,
+            "high_m": 36.87,
+            "error_pct": 53.99,
+            "in_range": true
+          },
+          "friday_noon_et": {
+            "mid_m": 13.43,
+            "logged_at": "2026-12-11T16:29:51Z",
+            "cutoff": "2026-12-11T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-previews",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 8.57,
+            "high_m": 21.03,
+            "error_pct": -6.97,
+            "in_range": true
+          },
+          "saturday_noon_et": {
+            "mid_m": 16.58,
+            "logged_at": "2026-12-12T16:31:28Z",
+            "cutoff": "2026-12-12T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 17.92,
+            "low_m": 14.4,
+            "high_m": 19.09,
+            "error_pct": 14.85,
+            "baseline_error_pct": 24.13,
+            "absolute_error_improvement_pp": 9.28,
+            "in_range": true
+          },
+          "sunday_noon_et": {
+            "mid_m": 13.77,
+            "logged_at": "2026-12-13T16:30:29Z",
+            "cutoff": "2026-12-13T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-saturday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 16.64,
+            "low_m": 12.92,
+            "high_m": 14.68,
+            "error_pct": -4.61,
+            "baseline_error_pct": 15.27,
+            "absolute_error_improvement_pp": 10.66,
+            "in_range": true
+          }
+        },
+        "thursday_mid_m": 11.68,
+        "thursday_logged_at": "2026-12-12T13:08:15Z"
+      },
+      "live_error_pct": -2.8,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Zero-A-D-The-Birth-of-Christ-(2026)",
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-16"
+    },
+    {
+      "movie": "Elsinore",
+      "weekend_of": "2026-12-04",
+      "date": "2026-12-16",
+      "predicted_mid": 0.12,
+      "predicted_low": 0.06,
+      "predicted_high": 0.22,
+      "actual_total": 0.81,
+      "daily_actuals": {
+        "Thursday": 0.06,
+        "Friday": 0.26,
+        "Saturday": 0.27,
+        "Sunday": 0.22
+      },
+      "daily_predictions": {},
+      "error_pct": -85.2,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 0.12,
+        "low_m": 0.06,
+        "high_m": 0.22,
+        "logged_at": "2026-12-02T00:22:04Z",
+        "source": "chain-presales",
+        "seat_days": "",
+        "rows": 2,
+        "checkpoints": {}
+      },
+      "live_error_pct": -85.2,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Elsinore-(2026-United-Kingdom)",
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true
@@ -11395,30 +11629,30 @@
     "snapshot_calibration_support": {
       "days": {
         "Thursday": {
-          "n": 10,
-          "support": 8.438
+          "n": 7,
+          "support": 6.038
         },
         "Friday": {
-          "n": 10,
-          "support": 6.483
+          "n": 7,
+          "support": 4.148
         },
         "Saturday": {
-          "n": 13,
-          "support": 8.502
+          "n": 9,
+          "support": 5.208
         },
         "Sunday": {
-          "n": 13,
-          "support": 11.096
+          "n": 9,
+          "support": 7.746
         }
       },
       "leads": {
         "same_day": {
-          "n": 45,
-          "support": 33.961
+          "n": 32,
+          "support": 23.14
         },
         "next_day": {
-          "n": 1,
-          "support": 0.558
+          "n": 0,
+          "support": 0.0
         },
         "multi_day": {
           "n": 0,
