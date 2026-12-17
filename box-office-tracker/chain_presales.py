@@ -90,6 +90,10 @@ LANES = {  # chain -> (live file stem, archive directory)
     "HARK": ("harkins-pre-reservation-snapshots", "harkins-archive"),
     "ALMO": ("alamo-pre-reservation-snapshots", "alamo-archive"),
 }
+# These lanes read every showing but store a row only when its count changed
+# (fandango_collect.filter_unchanged, since 2026-10-02), so one run's rows are
+# the showings that moved, not the theatre. Each showing's last row counts.
+CHANGE_ONLY_CHAINS = ("HARK", "ALMO")
 CUTOFFS = {"mon": -4, "tue": -3, "wed": -2, "thu": -1}     # days from the opening Friday
 CUTOFF_UTC = time(21, 0)                                    # 16:00 ET
 MIN_THEATRES = 5
@@ -157,7 +161,11 @@ def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, 
 
     Per (film, chain, theatre) the latest run read at or before the cutoff;
     reserved and capacity summed over its Thursday-Sunday showings; a sampled
-    run is scaled to the showings the theatre listed (discovered_showtimes)."""
+    run is scaled to the showings the theatre listed (discovered_showtimes).
+    CHANGE_ONLY_CHAINS: each showing's latest row at or before the cutoff
+    instead. Until 2026-12-17 they were read by run too, which counted only
+    the showings that had just sold a seat (Avengers at Alamo on Wednesday:
+    28,909 of 157,367 reserved seats)."""
     data_dir = data_dir or DATA_DIR
     aliases = aliases or {}
     friday = datetime.strptime(str(weekend_of), "%Y-%m-%d").date()
@@ -165,6 +173,7 @@ def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, 
     cutoffs = {n: cutoff_time(weekend_of, n).strftime("%Y-%m-%dT%H:%M:%S")
                for n in (cutoff_names or CUTOFFS)}
     runs = {}          # (mk, chain, theatre, run_id) -> [latest_time, reserved, capacity, n, {date: discovered}]
+    last = {}          # CHANGE_ONLY_CHAINS: (mk, chain, cutoff, theatre, showing, date) -> (time, reserved, capacity)
     titles, seen = {}, set()
     for chain in CHAINS:
         for path in _lane_files(chain, data_dir, archives):
@@ -191,6 +200,14 @@ def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, 
                     if total <= 0:
                         continue
                     titles.setdefault(mk, canonical or r.get("movie_title"))
+                    if chain in CHANGE_ONLY_CHAINS:
+                        stamp = (r.get("snapshot_time") or "")[:19]
+                        for name, cut in cutoffs.items():
+                            if stamp and stamp <= cut:
+                                k = (mk, chain, name, r.get("theatre_name"), r.get("showtime_id"), r.get("show_date"))
+                                if k not in last or last[k][0] <= stamp:
+                                    last[k] = (stamp, reserved, total)
+                        continue
                     g = runs.setdefault((mk, chain, r.get("theatre_name"), r.get("run_id")), ["", 0.0, 0.0, 0, {}])
                     g[0] = max(g[0], (r.get("snapshot_time") or "")[:19])
                     g[1] += reserved
@@ -214,6 +231,13 @@ def lane_features(weekend_of, cutoff_names=None, data_dir=None, archives=False, 
             scale = discovered / g[3] if discovered and discovered > g[3] else 1.0
             a = agg[(mk, chain, name)]
             a[0] += g[1]; a[1] += g[2]; a[2] += 1; a[3] += g[3]; a[4] += g[1] * scale
+    read = defaultdict(set)
+    for (mk, chain, name, theatre, _sid, _date), (_stamp_, reserved, total) in last.items():
+        a = agg[(mk, chain, name)]
+        a[0] += reserved; a[1] += total; a[3] += 1; a[4] += reserved
+        read[(mk, chain, name)].add(theatre)
+    for key, theatres in read.items():
+        agg[key][2] = len(theatres)
     out = {}
     for (mk, chain, name), a in agg.items():
         out[(mk, chain, name)] = {
@@ -440,6 +464,31 @@ def update_table(weekend_of, now=None, national=None, path=None, data_dir=None, 
         writer.writerows(existing + sorted(rows, key=lambda r: (r["movie"], r["chain"], r["cutoff"])))
     os.replace(tmp, path)
     return len(rows)
+
+
+def rebuild_change_only(weekends=None, path=None, data_dir=None):
+    """Recompute the CHANGE_ONLY_CHAINS rows already on file from the lane
+    files and archives (each at its own cutoff); other rows and the theatre
+    counts are kept. Returns the number of rows changed."""
+    path = path or FEATURES_CSV
+    rows, changed = load_table(path), 0
+    for weekend in sorted({r["weekend_of"] for r in rows if not weekends or r["weekend_of"] in weekends}):
+        feats = lane_features(weekend, data_dir=data_dir, archives=True, aliases=load_aliases(weekend))
+        for r in rows:
+            if r["weekend_of"] != weekend or r["chain"] not in CHANGE_ONLY_CHAINS:
+                continue
+            new = feats.get((movie_key(r["movie"]), r["chain"], r["cutoff"]))
+            fields = ("theatres", "showings", "reserved", "capacity", "scaled_reserved", "res_per_theatre")
+            if new and any(_f(r.get(f)) != _f(new[f]) for f in fields):
+                r.update({f: new[f] for f in fields})
+                changed += 1
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    os.replace(tmp, path)
+    return changed
 
 
 # ─── Model ──────────────────────────────────────────────────────────────────

@@ -53,6 +53,50 @@ def test_features_take_each_theatres_last_run_before_the_cutoff(tmp_path):
     assert feats[("filma", "HARK", "tue")]["reserved"] == 10
 
 
+def _change_only_rows():
+    base = {"show_date": "2026-12-04", "theatre_name": "T1"}
+    return [
+        dict(base, run_id="r1", snapshot_time="2026-12-01T10:00:00Z", showtime_id="a", reserved_seats="10"),
+        dict(base, run_id="r1", snapshot_time="2026-12-01T10:00:00Z", showtime_id="b", reserved_seats="50"),
+        # the next pass read both and stored only the showing that moved
+        dict(base, run_id="r2", snapshot_time="2026-12-02T10:00:00Z", showtime_id="a", reserved_seats="12"),
+        dict(base, run_id="r3", snapshot_time="2026-12-03T22:00:00Z", showtime_id="a", reserved_seats="90"),
+    ]
+
+
+@pytest.mark.parametrize("chain", ["HARK", "ALMO"])
+def test_a_lane_that_stores_only_changes_keeps_its_unchanged_showings(tmp_path, chain):
+    _lane(tmp_path, chain, _change_only_rows())
+    feat = CP.lane_features("2026-12-04", ["thu"], data_dir=str(tmp_path))[("filma", chain, "thu")]
+    assert (feat["theatres"], feat["showings"], feat["reserved"], feat["scaled_reserved"]) == (1, 2, 62, 62)
+
+
+def test_every_lane_that_stores_only_changes_is_listed():
+    users = {"HARK": "harkins_collect.py", "ALMO": "alamo_collect.py",
+             "CNMK": "cinemark_collect.py", "REGL": "fandango_collect.py"}
+    for chain, name in users.items():
+        with open(os.path.join(ROOT, name)) as fh:
+            uses = "rows = filter_unchanged(" in fh.read()
+        assert uses == (chain in CP.CHANGE_ONLY_CHAINS), chain
+
+
+def test_rebuild_rewrites_only_the_change_only_rows(tmp_path):
+    _lane(tmp_path, "HARK", _change_only_rows())
+    table = str(tmp_path / "features.csv")
+    with open(table, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=CP.FIELDS)
+        writer.writeheader()
+        for chain in ("HARK", "CNMK"):
+            writer.writerow({"weekend_of": "2026-12-04", "movie": "Film A", "chain": chain, "cutoff": "thu", "theatres": 1,
+                             "showings": 1, "reserved": 12, "capacity": 100, "scaled_reserved": 12, "res_per_theatre": 12.0,
+                             "national_theatres": 3000, "built_at": "x", "national_known_at": "y"})
+    assert CP.rebuild_change_only(path=table, data_dir=str(tmp_path)) == 1
+    rows = {r["chain"]: r for r in CP.load_table(table)}
+    assert rows["HARK"]["reserved"] == "62" and rows["HARK"]["national_theatres"] == "3000" and rows["HARK"]["built_at"] == "x"
+    assert rows["CNMK"]["reserved"] == "12"
+    assert CP.rebuild_change_only(path=table, data_dir=str(tmp_path)) == 0
+
+
 def test_a_sampled_run_is_scaled_to_the_showings_the_theatre_listed(tmp_path):
     _lane(tmp_path, "CNMK", [
         {"run_id": "r1", "snapshot_time": "2026-12-03T10:00:00Z", "show_date": "2026-12-04", "theatre_name": "T1",
