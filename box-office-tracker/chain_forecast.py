@@ -110,6 +110,24 @@ MIN_POOLED_SHARE = 0.08
 MIN_LIBRARY = 20
 MIN_GROUP_N = 8
 GROUP_SHRINK_K = 10
+# Big previews are front-loaded: the 12 openings with $20M+ previews ran a
+# Friday of 1.2-1.7x the previews (two near 2.1) against 2.06 for the
+# fan-driven group, whose ratio over-read their Friday by 36% on average
+# (Avengers: Doomsday 2026-12-18: $72M previews x 2.06 = a $504M weekend,
+# x 1.42 = $390M). Above the knot the
+# ratio falls with the previews' size: ratio x (previews / knot) ^ slope, the
+# slope fitted through the knot on earlier openings with previews above it
+# (about -0.14: $72M previews -> x0.69). Below the knot nothing changes; an
+# all-sizes slope helped the big openings and hurt the $1-3M ones (the form
+# refuted on 2026-12-05). Friday from true previews, 270 openings, mean |log
+# error|, leave-one-out / earlier-only: all 0.259 -> 0.248 / 0.268 -> 0.250;
+# previews above $5M 0.203 -> 0.168 / 0.247 -> 0.184; $20M+ 0.310 -> 0.122 /
+# 0.398 -> 0.130; the weekend from true previews 21.1 -> 19.8% / 22.6 -> 20.6%
+# ($20M+: 30.7 -> 10.3% / 38.7 -> 10.6%). Knots $3M-$15M all win both ways.
+# Stage backtest 09-25..12-11: previews-reported 18.9 -> 18.5%, friday-seats
+# 17.3 -> 17.0%. 0 switches it off.
+PREVIEW_SIZE_KNOT_M = 5.0
+PREVIEW_SIZE_MIN_N = 8
 # The day shape moves with the school calendar: with school in, Friday is the
 # weak day (all openings since 2021: Saturday / Friday 1.24, Sunday / Saturday
 # 0.68; summer 1.08 and 0.78), most of all for family films (1.36 against 1.10
@@ -241,6 +259,9 @@ def shape_ratios(weekend_of, library=None, audience_type=None):
     }
     if len(with_previews) >= MIN_LIBRARY:
         out["fri_per_previews"] = _shrunk(with_previews, [r for r in group if r[1] > 0], lambda r: r[2] / r[1])
+        slope, n = preview_size_slope(with_previews)
+        if slope:
+            out["preview_size"] = {"knot_m": PREVIEW_SIZE_KNOT_M, "slope": slope, "n": n}
     season = season_of(weekend_of)
     in_season = [r for r in group if len(r) > 6 and season and season_of(r[6]) == season]
     if SEASON_GROUPS and len(in_season) >= MIN_GROUP_N:
@@ -251,6 +272,38 @@ def shape_ratios(weekend_of, library=None, audience_type=None):
             "sun_per_sat": _shrunk(rows, in_season, lambda r: r[4] / r[3]),
         }
     return out
+
+
+def preview_size_slope(with_previews, knot=None):
+    """(slope, n): how Friday / previews moves with the previews' size above
+    the knot, over `with_previews` (library rows with previews). Each opening
+    is measured against its own audience type's ratio, the regression runs
+    through the knot, and (0.0, n) comes back when the knot is off or fewer
+    than PREVIEW_SIZE_MIN_N openings sit above it. Pure."""
+    knot = PREVIEW_SIZE_KNOT_M if knot is None else knot
+    if not knot or knot <= 0:
+        return 0.0, 0
+    base, num, den, n = {}, 0.0, 0.0, 0
+    for r in with_previews:
+        if r[1] < knot or r[2] <= 0:
+            continue
+        if r[5] not in base:
+            base[r[5]] = _shrunk(with_previews, [g for g in with_previews if r[5] and g[5] == r[5]],
+                                 lambda g: g[2] / g[1])
+        x = math.log(r[1] / knot)
+        num += x * (math.log(r[2] / r[1]) - math.log(base[r[5]]))
+        den += x * x
+        n += 1
+    return (num / den if den > 0 and n >= PREVIEW_SIZE_MIN_N else 0.0), n
+
+
+def friday_per_previews(ratios, previews):
+    """The Friday / previews ratio for previews of this size ($M), or None."""
+    ratio = (ratios or {}).get("fri_per_previews")
+    size = (ratios or {}).get("preview_size")
+    if not ratio or not size or not previews or previews <= size["knot_m"]:
+        return ratio
+    return ratio * (previews / size["knot_m"]) ** size["slope"]
 
 
 # ─── Seat counts ────────────────────────────────────────────────────────────
@@ -403,8 +456,9 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
             candidates.append(count)
             stage = "friday-seats"
         if previews and previews > 0 and ratios.get("fri_per_previews"):
-            candidates.append(previews * ratios["fri_per_previews"])
-            how.append(f"previews x{ratios['fri_per_previews']:.2f}")
+            per_previews = friday_per_previews(ratios, previews)
+            candidates.append(previews * per_previews)
+            how.append(f"previews x{per_previews:.2f}")
             stage = stage or ("previews-reported" if "Thursday" in reported else "thursday-seats")
         if pace_friday and pace_friday.get("friday_m") and reported.get("Thursday"):
             candidates.append(pace_friday["friday_m"])

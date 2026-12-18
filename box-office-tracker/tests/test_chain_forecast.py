@@ -209,6 +209,50 @@ class ShapeRatiosTest(unittest.TestCase):
         self.assertEqual(before["shape_group"], "broad_family")
 
 
+class PreviewSizeTest(unittest.TestCase):
+    """Big previews are front-loaded: above the knot, Friday / previews falls
+    with the previews' size."""
+    # 40 ordinary openings at 2.5x; 10 big ones whose ratio is 2.5 x (previews / 5) ^ -0.2
+    BIG = [20.0, 30.0, 40.0, 50.0, 60.0] * 2
+    LIB = ([("0000-2024", 2.0, 5.0, 6.0, 4.5, "broad_adult")] * 40
+           + [("0001-2025", p, p * 2.5 * (p / 5.0) ** -0.2, 1.0, 1.0, "broad_adult") for p in BIG])
+
+    def test_slope_is_fitted_through_the_knot_on_the_big_openings(self):
+        slope, n = CF.preview_size_slope(self.LIB)
+        self.assertEqual(n, 10)
+        self.assertAlmostEqual(slope, -0.2, places=6)
+        r = CF.shape_ratios("2026-12-18", self.LIB)
+        self.assertAlmostEqual(r["fri_per_previews"], 2.5)
+        self.assertEqual(r["preview_size"]["knot_m"], 5.0)
+        self.assertAlmostEqual(CF.friday_per_previews(r, 72.0), 2.5 * (72 / 5.0) ** -0.2)
+
+    def test_previews_at_or_below_the_knot_keep_the_group_ratio(self):
+        r = CF.shape_ratios("2026-12-18", self.LIB)
+        self.assertEqual(CF.friday_per_previews(r, 5.0), 2.5)
+        self.assertEqual(CF.friday_per_previews(r, 0.4), 2.5)
+        self.assertIsNone(CF.friday_per_previews({}, 10.0))
+
+    def test_too_few_big_openings_or_the_switch_off_change_nothing(self):
+        few = self.LIB[:40] + self.LIB[40:44]
+        self.assertEqual(CF.preview_size_slope(few), (0.0, 4))
+        self.assertNotIn("preview_size", CF.shape_ratios("2026-12-18", few))
+        with mock.patch.object(CF, "PREVIEW_SIZE_KNOT_M", 0):
+            r = CF.shape_ratios("2026-12-18", self.LIB)
+        self.assertNotIn("preview_size", r)
+        self.assertEqual(CF.friday_per_previews(r, 72.0), 2.5)
+
+    def test_only_earlier_openings_fit_the_slope(self):
+        self.assertNotIn("preview_size", CF.shape_ratios("0001-2024", self.LIB))    # the big ones come later
+
+    def test_the_forecast_uses_the_sized_ratio(self):
+        ratios = CF.shape_ratios("2026-12-18", self.LIB)
+        f = CF.weekend_forecast({"Thursday": 72.0}, {}, {}, ratios)
+        expected = 72.0 * 2.5 * (72 / 5.0) ** -0.2
+        self.assertAlmostEqual(f["days"]["Friday"]["value_m"], expected, places=6)
+        small = CF.weekend_forecast({"Thursday": 2.0}, {}, {}, ratios)
+        self.assertAlmostEqual(small["days"]["Friday"]["value_m"], 5.0, places=6)
+
+
 class HeadlineGateTest(unittest.TestCase):
     """predict.chain_evidence_forecast: only when AMC was not read."""
     DETAILS_DARK = {"Friday": {"actual_override": True, "expected_theatres": 425, "n_theatres": 2}}

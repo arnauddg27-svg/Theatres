@@ -218,9 +218,11 @@ class RegalPartialListTest(unittest.TestCase):
         self.assertFalse(CC.regal_list_partial(137))                              # nothing to measure against
         self.assertFalse(CC.regal_list_partial(137, 293, min_footprint=0))        # switched off
 
-    def test_partial_day_is_reported_but_not_pooled(self):
-        inv, reads, cnmk = [], [], []
-        for date, theatres in (("2026-10-22", 40), ("2026-10-23", 100)):
+    def test_partial_day_is_scaled_or_left_out(self):
+        """A list that is a fair sample of the chain is scaled to the
+        footprint; a handful of theatres is reported, not pooled."""
+        inv, reads = [], []
+        for date, theatres in (("2026-10-22", 60), ("2026-10-23", 150), ("2026-10-24", 10)):
             for t in range(theatres):
                 inv.append({"show_date": date, "movie_title": "Clayface", "theatre_name": f"R{t}",
                             "showtime_id": f"{date}{t}", "showtime": "19:30", "chain": "REGL",
@@ -233,28 +235,35 @@ class RegalPartialListTest(unittest.TestCase):
 
         def lane(chain, w):
             return iter({"RINV": inv, "REGL": reads}.get(chain, []))
-        with mock.patch.object(CC, "_lane_rows", side_effect=lane), \
-             mock.patch.object(CC, "_price", return_value=10.0), \
-             mock.patch.object(CC, "listed_showings", return_value={}), \
-             mock.patch.object(CC.P, "load_seat_data", return_value={}), \
-             mock.patch.object(CC, "REGAL_DIRECTORY", 100):
-            out = CC.chain_day_dollars(W)
-        thu, fri = out["Clayface"]["2026-10-22"]["REGL"], out["Clayface"]["2026-10-23"]["REGL"]
-        self.assertEqual((thu["list_theatres"], fri["list_theatres"]), (40, 100))
-        self.assertTrue(thu.get("partial_list"))          # 40 theatres beside a 100-theatre Friday
-        self.assertFalse(fri.get("partial_list"))
-        self.assertFalse(CC.present("REGL", thu))
-        self.assertTrue(CC.present("REGL", fri))
-        shares = {"REGL": {"Thursday": 0.15, "Friday": 0.15}}
-        self.assertEqual(CC.estimates({"REGL": thu}, "Thursday", shares, pooled=("REGL",))["pooled_chains"], [])
-        self.assertEqual(CC.estimates({"REGL": fri}, "Friday", shares, pooled=("REGL",))["pooled_chains"], ["REGL"])
 
-    def test_regal_pooled_only_when_gate_passes(self):
-        shares = {"AMC": {"Saturday": 0.25}, "REGL": {"Saturday": 0.15}}
-        chains = {"AMC": cell(0, 2.5e6, 200), "REGL": {"seats": 0, "dollars": 1.8e6, "showings": 400,
-                                                         "theatres": 300, "sampled": 60}}
-        no = CC.estimates(chains, "Saturday", shares)
-        yes = CC.estimates(chains, "Saturday", shares, pooled=CC.POOLED_CHAINS + ("REGL",))
-        self.assertEqual(no["pooled_chains"], ["AMC"])
-        self.assertEqual(yes["pooled_chains"], ["AMC", "REGL"])
-        self.assertAlmostEqual(yes["pooled_m"], 4.3 / 0.40)
+        def run():
+            with mock.patch.object(CC, "_lane_rows", side_effect=lane), \
+                 mock.patch.object(CC, "_price", return_value=10.0), \
+                 mock.patch.object(CC, "listed_showings", return_value={}), \
+                 mock.patch.object(CC.P, "load_seat_data", return_value={}):
+                return CC.chain_day_dollars(W)["Clayface"]
+        out = run()
+        thu, fri, sat = (out[d]["REGL"] for d in ("2026-10-22", "2026-10-23", "2026-10-24"))
+        self.assertEqual((thu["list_theatres"], fri["list_theatres"], sat["list_theatres"]), (60, 150, 10))
+        # Thursday: 60 of the 150 theatres Friday's list shows -> x2.5
+        self.assertAlmostEqual(thu["list_coverage"], 0.4)
+        self.assertAlmostEqual(thu["counted_dollars"], 60 * 50 * 10.0)
+        self.assertAlmostEqual(thu["dollars"], 150 * 50 * 10.0)
+        self.assertEqual(thu["seats"], 150 * 50)
+        self.assertTrue(CC.present("REGL", thu))
+        self.assertNotIn("list_coverage", fri)                 # a complete list is left alone
+        self.assertAlmostEqual(fri["dollars"], 150 * 50 * 10.0)
+        self.assertTrue(sat.get("partial_list"))               # 10 theatres: not a sample
+        self.assertFalse(CC.present("REGL", sat))
+        shares = {"REGL": {"Saturday": 0.15, "Friday": 0.15}}
+        self.assertEqual(CC.estimates({"REGL": sat}, "Saturday", shares, pooled=("REGL",))["pooled_chains"], [])
+        self.assertEqual(CC.estimates({"REGL": fri}, "Friday", shares, pooled=("REGL",))["pooled_chains"], ["REGL"])
+        with mock.patch.object(CC, "REGAL_SCALE_LIST", False):   # switched off: every partial day is left out
+            off = run()["2026-10-22"]["REGL"]
+        self.assertTrue(off.get("partial_list"))
+        self.assertAlmostEqual(off["dollars"], 60 * 50 * 10.0)
+
+    def test_coverage_is_none_without_a_reference(self):
+        self.assertIsNone(CC.regal_list_coverage(137))
+        self.assertAlmostEqual(CC.regal_list_coverage(137, widest_regal=402), 137 / 402)
+        self.assertAlmostEqual(CC.regal_list_coverage(201, cinemark_theatres=153), 201 / (0.5 * 402))

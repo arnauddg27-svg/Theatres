@@ -74,6 +74,13 @@ REGAL_POOL_MIN_N = 8
 REGAL_DIRECTORY = int(os.environ.get("CENSUS_REGAL_DIRECTORY") or 402)
 CINEMARK_DIRECTORY = int(os.environ.get("CENSUS_CINEMARK_DIRECTORY") or 306)
 REGAL_MIN_FOOTPRINT = float(os.environ.get("CENSUS_REGAL_MIN_FOOTPRINT") or 0.75)
+# A partial list that still reached a fair sample of the chain is scaled up to
+# the expected footprint instead of being left out (as Cinemark's count is
+# scaled to its listed showings). The 137 theatres of 12-17 ran 38.0 Avengers
+# showings each on the complete Friday list against 36.3 at the other 265, so
+# the theatre ratio is a fair multiplier; 13 theatres (11-21) is not a sample.
+REGAL_SCALE_LIST = (os.environ.get("CENSUS_REGAL_SCALE_LIST") or "1") != "0"
+REGAL_SCALE_MIN_COVERAGE = float(os.environ.get("CENSUS_REGAL_SCALE_MIN_COVERAGE") or 0.25)
 DAYPARTS = ((0, 16), (16, 20), (20, 30))    # local start hour: matinee / evening / late
 # Regime starts — a chain's count on a date before these is a partial read,
 # not a census, and is neither pooled nor used to fit shares:
@@ -259,7 +266,8 @@ def chain_day_dollars(weekend_of, through_date=None):
             out[movie][date]["REGL"]["sampled"] = cell["sampled"]
             out[movie][date]["REGL"]["list_theatres"] = cell.get("day_theatres", 0)
             if regal_list_partial(cell.get("day_theatres", 0), cnmk_day[date], widest_list):
-                out[movie][date]["REGL"]["partial_list"] = True
+                scale_regal_list(out[movie][date]["REGL"],
+                                 regal_list_coverage(cell.get("day_theatres", 0), cnmk_day[date], widest_list))
     # Regal without an inventory for the day: the old lower bound (latest read
     # within REGAL_NEAR_MIN of showtime), reported only.
     near = {}
@@ -317,10 +325,31 @@ def regal_list_partial(regal_theatres, cinemark_theatres=0, widest_regal=0, min_
     `cinemark_theatres`: theatres of Cinemark's widest film that day;
     `widest_regal`: the widest Regal list of the weekend."""
     min_footprint = REGAL_MIN_FOOTPRINT if min_footprint is None else min_footprint
-    if min_footprint <= 0 or not regal_theatres:
-        return False
+    coverage = regal_list_coverage(regal_theatres, cinemark_theatres, widest_regal)
+    return bool(min_footprint > 0 and coverage is not None and coverage < min_footprint)
+
+
+def regal_list_coverage(regal_theatres, cinemark_theatres=0, widest_regal=0):
+    """Share of the expected Regal footprint a day's list reached, or None
+    when there is nothing to measure it against. Pure."""
     expected = max(min(1.0, (cinemark_theatres or 0) / CINEMARK_DIRECTORY) * REGAL_DIRECTORY, widest_regal or 0)
-    return regal_theatres < min_footprint * expected
+    if not regal_theatres or not expected:
+        return None
+    return regal_theatres / expected
+
+
+def scale_regal_list(cell, coverage):
+    """Mutates one Regal cell whose day list is partial: scaled to the
+    footprint when the list is a fair sample (REGAL_SCALE_MIN_COVERAGE),
+    otherwise flagged `partial_list` (reported, not pooled). Returns the cell."""
+    if REGAL_SCALE_LIST and coverage >= REGAL_SCALE_MIN_COVERAGE:
+        cell["counted_dollars"] = cell["dollars"]
+        cell["dollars"] = cell["dollars"] / coverage
+        cell["seats"] = int(round(cell["seats"] / coverage))
+        cell["list_coverage"] = round(coverage, 4)
+    else:
+        cell["partial_list"] = True
+    return cell
 
 
 def present(chain, cell):
