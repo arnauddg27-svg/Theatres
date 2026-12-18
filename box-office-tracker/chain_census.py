@@ -60,6 +60,20 @@ MIN_SHOWINGS = {"AMC": 50, "CNMK": 50, "ALMO": 10, "HARK": 10, "REGL": 50}   # b
 REGAL_MAX_LEAD_MIN = 60
 REGAL_MIN_READS = 30
 REGAL_POOL_MIN_N = 8
+# The Regal estimate multiplies its sample means by the showing list's count,
+# so a list that reached part of the chain scales Regal down by the missing
+# part. The collector fails such a pass, but its rows are kept and the retry
+# can be refused too: Thursday 2026-12-17 listed 137 of 402 theatres, Regal
+# read Avengers' previews at $30M beside Cinemark's $47M, and the pool fell
+# from $49.7M to $40.5M (reported: $72M). A day's list (every tracked film
+# together) now has to reach at least REGAL_MIN_FOOTPRINT of the widest
+# evidence of how much of Regal is playing them: the share of Cinemark's
+# theatres its widest film reached that day, or the widest Regal list of the
+# weekend. Below it every Regal film-day of that date is reported, not pooled,
+# and fits no share.
+REGAL_DIRECTORY = int(os.environ.get("CENSUS_REGAL_DIRECTORY") or 402)
+CINEMARK_DIRECTORY = int(os.environ.get("CENSUS_CINEMARK_DIRECTORY") or 306)
+REGAL_MIN_FOOTPRINT = float(os.environ.get("CENSUS_REGAL_MIN_FOOTPRINT") or 0.75)
 DAYPARTS = ((0, 16), (16, 20), (20, 30))    # local start hour: matinee / evening / late
 # Regime starts — a chain's count on a date before these is a partial read,
 # not a census, and is neither pooled nor used to fit shares:
@@ -234,10 +248,18 @@ def chain_day_dollars(weekend_of, through_date=None):
 
     # Regal, estimated: near-showtime sample x full showing inventory.
     est = regal_day_dollars(weekend_of, dates, through_date)
+    widest_list = max((cell.get("day_theatres", 0) for cell in est.values()), default=0)
+    cnmk_day = defaultdict(int)              # Cinemark's widest film of each day
+    for by_date in out.values():
+        for date, chains in by_date.items():
+            cnmk_day[date] = max(cnmk_day[date], (chains.get("CNMK") or {}).get("theatres", 0))
     for (movie, date), cell in est.items():
         put(movie, date, "REGL", cell["seats"], cell["dollars"], cell["showings"], cell["theatres"])
         if "REGL" in out[movie].get(date, {}):
             out[movie][date]["REGL"]["sampled"] = cell["sampled"]
+            out[movie][date]["REGL"]["list_theatres"] = cell.get("day_theatres", 0)
+            if regal_list_partial(cell.get("day_theatres", 0), cnmk_day[date], widest_list):
+                out[movie][date]["REGL"]["partial_list"] = True
     # Regal without an inventory for the day: the old lower bound (latest read
     # within REGAL_NEAR_MIN of showtime), reported only.
     near = {}
@@ -289,8 +311,21 @@ def chain_day_dollars(weekend_of, through_date=None):
     return out
 
 
+def regal_list_partial(regal_theatres, cinemark_theatres=0, widest_regal=0, min_footprint=None):
+    """True when a day's Regal showing list reached too little of the chain.
+    Pure. `regal_theatres`: theatres on the day's list, every tracked film;
+    `cinemark_theatres`: theatres of Cinemark's widest film that day;
+    `widest_regal`: the widest Regal list of the weekend."""
+    min_footprint = REGAL_MIN_FOOTPRINT if min_footprint is None else min_footprint
+    if min_footprint <= 0 or not regal_theatres:
+        return False
+    expected = max(min(1.0, (cinemark_theatres or 0) / CINEMARK_DIRECTORY) * REGAL_DIRECTORY, widest_regal or 0)
+    return regal_theatres < min_footprint * expected
+
+
 def present(chain, cell):
-    if chain == "REGL" and (not cell or cell.get("lower_bound") or cell.get("sampled", 0) < REGAL_MIN_READS):
+    if chain == "REGL" and (not cell or cell.get("lower_bound") or cell.get("partial_list")
+                            or cell.get("sampled", 0) < REGAL_MIN_READS):
         return False
     return bool(cell) and cell.get("complete", True) and cell.get("showings", 0) >= MIN_SHOWINGS.get(chain, 10)
 
@@ -322,6 +357,9 @@ def regal_day_dollars(weekend_of, dates, through_date=None):
         inv.setdefault(k, {})[(r.get("theatre_name"), r.get("showtime_id"))] = _daypart(_hour(r.get("showtime")))
     if not inv:
         return {}
+    day_theatres = defaultdict(set)          # every theatre the list reached that day, any film
+    for (_movie, date), perfs in inv.items():
+        day_theatres[date].update(th for th, _sid in perfs)
     reads = {}
     for r in _lane_rows("REGL", weekend_of):
         if (r.get("chain") or "").upper() != "REGL" or r.get("row_kind") == "regal-inventory":
@@ -387,7 +425,8 @@ def regal_day_dollars(weekend_of, dates, through_date=None):
                 seats += n * mean_all_s
                 dollars += n * mean_all_d
         out[k] = {"seats": seats, "dollars": dollars, "showings": len(perfs),
-                  "theatres": len({th for th, _ in perfs}), "sampled": len(allr)}
+                  "theatres": len({th for th, _ in perfs}), "sampled": len(allr),
+                  "day_theatres": len(day_theatres[k[1]])}
     return out
 
 

@@ -202,6 +202,53 @@ class RegalEstimatorTest(unittest.TestCase):
         self.assertFalse(CC.present("REGL", {"showings": 300, "sampled": 99, "lower_bound": True}))
         self.assertTrue(CC.present("REGL", {"showings": 300, "sampled": 40, "dollars": 1}))
 
+
+class RegalPartialListTest(unittest.TestCase):
+    """2026-12-17: the Regal showing list reached 137 of 402 theatres and the
+    estimate, which multiplies by that list's count, read Avengers' previews
+    at a third of Regal."""
+
+    def test_list_measured_against_cinemark_and_the_widest_day(self):
+        self.assertTrue(CC.regal_list_partial(137, cinemark_theatres=293))        # 12-17
+        self.assertFalse(CC.regal_list_partial(395, cinemark_theatres=295))       # a full Thursday pass
+        self.assertFalse(CC.regal_list_partial(341, cinemark_theatres=295))
+        self.assertTrue(CC.regal_list_partial(255, cinemark_theatres=295))        # 11-14
+        self.assertFalse(CC.regal_list_partial(140, cinemark_theatres=120))       # a narrow slate, fully listed
+        self.assertTrue(CC.regal_list_partial(204, widest_regal=402))             # no Cinemark count: widest day
+        self.assertFalse(CC.regal_list_partial(137))                              # nothing to measure against
+        self.assertFalse(CC.regal_list_partial(137, 293, min_footprint=0))        # switched off
+
+    def test_partial_day_is_reported_but_not_pooled(self):
+        inv, reads, cnmk = [], [], []
+        for date, theatres in (("2026-10-22", 40), ("2026-10-23", 100)):
+            for t in range(theatres):
+                inv.append({"show_date": date, "movie_title": "Clayface", "theatre_name": f"R{t}",
+                            "showtime_id": f"{date}{t}", "showtime": "19:30", "chain": "REGL",
+                            "row_kind": "regal-inventory"})
+            for i in range(40):
+                reads.append({"show_date": date, "movie_title": "Clayface", "theatre_name": f"R{i}",
+                              "showtime_id": f"{date}{i}", "showtime": "19:30", "chain": "REGL",
+                              "reserved_seats": "50", "minutes_until_showtime": "10", "notes": "sample=census",
+                              "snapshot_time": "t"})
+
+        def lane(chain, w):
+            return iter({"RINV": inv, "REGL": reads}.get(chain, []))
+        with mock.patch.object(CC, "_lane_rows", side_effect=lane), \
+             mock.patch.object(CC, "_price", return_value=10.0), \
+             mock.patch.object(CC, "listed_showings", return_value={}), \
+             mock.patch.object(CC.P, "load_seat_data", return_value={}), \
+             mock.patch.object(CC, "REGAL_DIRECTORY", 100):
+            out = CC.chain_day_dollars(W)
+        thu, fri = out["Clayface"]["2026-10-22"]["REGL"], out["Clayface"]["2026-10-23"]["REGL"]
+        self.assertEqual((thu["list_theatres"], fri["list_theatres"]), (40, 100))
+        self.assertTrue(thu.get("partial_list"))          # 40 theatres beside a 100-theatre Friday
+        self.assertFalse(fri.get("partial_list"))
+        self.assertFalse(CC.present("REGL", thu))
+        self.assertTrue(CC.present("REGL", fri))
+        shares = {"REGL": {"Thursday": 0.15, "Friday": 0.15}}
+        self.assertEqual(CC.estimates({"REGL": thu}, "Thursday", shares, pooled=("REGL",))["pooled_chains"], [])
+        self.assertEqual(CC.estimates({"REGL": fri}, "Friday", shares, pooled=("REGL",))["pooled_chains"], ["REGL"])
+
     def test_regal_pooled_only_when_gate_passes(self):
         shares = {"AMC": {"Saturday": 0.25}, "REGL": {"Saturday": 0.15}}
         chains = {"AMC": cell(0, 2.5e6, 200), "REGL": {"seats": 0, "dollars": 1.8e6, "showings": 400,
