@@ -194,7 +194,8 @@ def match_movie_slug(movie_href, target_slugs):
     # variant slug that silently zeroes a tracked film must show up in logs.
     for slug, title in target_slugs.items():
         t = _slug_tokens(slug)
-        if t and tokens and (t <= tokens or len(t & tokens) / len(t) >= 0.6):
+        if t and tokens and (t <= tokens or len(t & tokens) / len(t) >= 0.6
+                             or _lead_word(slug) == _lead_word(core) != ""):
             if core not in _NEAR_MISS_SEEN:
                 _NEAR_MISS_SEEN.add(core)
                 print(f"  slug near-miss: {core!r} vs tracked {slug!r} "
@@ -204,6 +205,82 @@ def match_movie_slug(movie_href, target_slugs):
 
 
 _NEAR_MISS_SEEN = set()
+
+
+def _lead_word(slug):
+    """First word of a slug past a leading article, when it is long enough to
+    name a franchise ('jumanji-3' -> 'jumanji'); '' otherwise."""
+    words = [w for w in (slug or "").split("-") if w]
+    if words and words[0] in ("the", "a", "an"):
+        words = words[1:]
+    return words[0] if words and len(words[0]) >= 5 and not words[0].isdigit() else ""
+
+
+# ── Listed-name fallback (2026-12-21) ────────────────────────────────────────
+# Cinemark's movie slug is not always the title. "Jumanji: Open World" lives at
+# /movies/jumanji-3: one shared token of three, under the near-miss bar, so
+# every pre pass on 2026-12-21 matched ZERO of its showings without a word in
+# the log (Harkins and Alamo, which match on the title, read it normally). The
+# theatre page's own schema.org block names every /movies/<slug> it lists, so a
+# slug whose LISTED NAME is a tracked title (or a recorded alias of one) is
+# adopted for the rest of the run. Name equality only, never a fuzzy match.
+_LISTED_NAME_RE = re.compile(
+    r'/movies/([a-z0-9\-]+)#movie[^{}]{0,160}?\\?"name\\?"\s*:\s*\\?"([^"\\]{1,120})')
+_LISTED_TRIES = {}          # slug -> page reads spent looking for its name
+LISTED_NAME_MAX_TRIES = 3
+
+
+def listed_movie_names(html):
+    """{slug: listed name} from a theatre page's schema.org Movie entries
+    (plain JSON-LD or the escaped copy in the page's data stream). A showing's
+    `workPresented` reference closes its object right after the id, so it can
+    never pair a slug with the next entry's name."""
+    out = {}
+    text = (html or "").replace("\\u0026", "&").replace("&amp;", "&")
+    for slug, name in _LISTED_NAME_RE.findall(text):
+        out.setdefault(slug, name.strip())
+    return out
+
+
+def adopt_listed_slugs(names, target_slugs, weekend_of=None):
+    """Add slug -> tracked title for each listed slug whose name is a tracked
+    title or recorded alias. Mutates target_slugs; returns what it added."""
+    from scraper import title_match_targets, _title_key
+    by_name = title_match_targets(sorted(set(target_slugs.values())), _title_key, weekend_of)
+    added = {}
+    for slug, name in (names or {}).items():
+        if slug in target_slugs:
+            continue
+        title = by_name.get(_title_key(name))
+        if title:
+            target_slugs[slug] = title
+            added[slug] = title
+            print(f"  🔗 Cinemark lists {title!r} at /movies/{slug}; matched by its "
+                  f"listed name", flush=True)
+    return added
+
+
+def learn_listed_slugs(page, entries, target_slugs, weekend_of=None):
+    """Read the page's listed names when it shows a slug no tracked title
+    matches yet. One page.content() per new slug (LISTED_NAME_MAX_TRIES at
+    most), none once every slug on the pool's pages has been seen."""
+    fresh = set()
+    for e in entries or []:
+        m = re.search(r"/movies/([a-z0-9\-]+)", e.get("movie_href", "") or "")
+        if not m or m.group(1) in target_slugs:
+            continue
+        if _LISTED_TRIES.get(m.group(1), 0) < LISTED_NAME_MAX_TRIES:
+            fresh.add(m.group(1))
+    if not fresh:
+        return {}
+    try:
+        names = listed_movie_names(page.content())
+    except Exception:
+        names = {}
+    for slug in fresh:
+        _LISTED_TRIES[slug] = (LISTED_NAME_MAX_TRIES if slug in names
+                               else _LISTED_TRIES.get(slug, 0) + 1)
+    return adopt_listed_slugs(names, target_slugs, weekend_of)
 
 
 def theatre_from_url(url):
@@ -1122,6 +1199,7 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                     print(f"  {th['slug']}: BLOCKED", flush=True)
                     continue
                 entries = harvest_entries(page)
+                learn_listed_slugs(page, entries, target_slugs, weekend_of)
                 # Remaining-weekend coverage (the AMC snapshot semantic): the
                 # dateless page serves only the CURRENT local day, so reach
                 # every other wanted date through the date picker.
@@ -1171,6 +1249,7 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                         continue
                     page.wait_for_timeout(3000)
                     extra = harvest_entries(page)
+                    learn_listed_slugs(page, extra, target_slugs, weekend_of)
                     extra = [e for e in extra
                              if (parse_seatmap_href(e.get("href", "")) or {})
                              .get("sdate", "")[:10] == want]

@@ -16,6 +16,95 @@ class CinemarkCollectTest(unittest.TestCase):
         # sitemap URL parsing, showtime selection, and row schema.
         cc._selftest()
 
+    # ── Listed-name fallback (2026-12-21) ────────────────────────────────────
+    # Cinemark lists "Jumanji: Open World" at /movies/jumanji-3; the slug match
+    # read none of its showings. Snippets are the live page's two encodings.
+    LISTED_ESCAPED = (
+        '{\\"@id\\":\\"https://www.cinemark.com/movies/dune-part-three#movie\\",'
+        '\\"@type\\":\\"Movie\\",\\"name\\":\\"Dune: Part Three\\",\\"duration\\":\\"PT2H30M\\"},'
+        '{\\"@id\\":\\"https://www.cinemark.com/movies/jumanji-3#movie\\",\\"@type\\":\\"Movie\\",'
+        '\\"name\\":\\"Jumanji: Open World\\",\\"url\\":\\"https://www.cinemark.com/movies/jumanji-3\\"},'
+        '{\\"@type\\":\\"ScreeningEvent\\",\\"workPresented\\":{\\"@id\\":'
+        '\\"https://www.cinemark.com/movies/jumanji-3#movie\\"}},'
+        '{\\"@type\\":\\"ScreeningEvent\\",\\"name\\":\\"Werwulf\\"}')
+    LISTED_PLAIN = ('{"@id":"https://www.cinemark.com/movies/jumanji-3#movie",'
+                    '"@type":"Movie","name":"Jumanji: Open World"}')
+
+    def _targets(self):
+        from fandango_collect import slugify_title
+        return {slugify_title(t): t for t in
+                ("Jumanji: Open World", "Werwulf", "Dune: Part Three")}
+
+    def test_listed_names_read_both_encodings_of_the_page(self):
+        self.assertEqual({"dune-part-three": "Dune: Part Three",
+                          "jumanji-3": "Jumanji: Open World"},
+                         cc.listed_movie_names(self.LISTED_ESCAPED))
+        self.assertEqual({"jumanji-3": "Jumanji: Open World"},
+                         cc.listed_movie_names(self.LISTED_PLAIN))
+        self.assertEqual({}, cc.listed_movie_names(""))
+        self.assertEqual({}, cc.listed_movie_names(None))
+
+    def test_a_showing_reference_never_takes_the_next_entrys_name(self):
+        html = ('{"workPresented":{"@id":"https://www.cinemark.com/movies/jumanji-3#movie"}},'
+                '{"@type":"ScreeningEvent","name":"Werwulf"}')
+        self.assertEqual({}, cc.listed_movie_names(html))
+
+    def test_a_slug_is_adopted_only_when_its_listed_name_is_a_tracked_title(self):
+        targets = self._targets()
+        self.assertIsNone(cc.match_movie_slug("/movies/jumanji-3", targets))
+        added = cc.adopt_listed_slugs(
+            {"jumanji-3": "Jumanji: Open World", "jumanji-2": "Jumanji: The Next Level",
+             "dune-part-three": "Dune: Part Three"}, targets, "2026-12-25")
+        self.assertEqual({"jumanji-3": "Jumanji: Open World"}, added)
+        self.assertEqual("Jumanji: Open World",
+                         cc.match_movie_slug("/movies/jumanji-3", targets))
+        self.assertIsNone(cc.match_movie_slug("/movies/jumanji-2", targets))
+
+    def test_adopted_slug_showings_are_selected(self):
+        from datetime import datetime, timezone
+        targets = self._targets()
+        entries = [{"href": "/TicketSeatMap/?theaterId=1&showtimeId=9&showtime=2026-12-25T19:00:00",
+                    "movie_href": "/movies/jumanji-3"}]
+        now = datetime(2026, 12, 21, 15, 0, tzinfo=timezone.utc)
+        pick = lambda: cc.select_showtimes(entries, targets, {"2026-12-25"},
+                                           "America/Chicago", now, 2, mode="pre")
+        self.assertEqual([], pick())
+        cc.adopt_listed_slugs(cc.listed_movie_names(self.LISTED_PLAIN), targets)
+        self.assertEqual(["Jumanji: Open World"], [p["title"] for p in pick()])
+
+    def test_page_is_read_once_per_unmatched_slug(self):
+        class Page:
+            reads = 0
+            def __init__(self, html): self.html = html
+            def content(self):
+                Page.reads += 1
+                return self.html
+        cc._LISTED_TRIES.clear()
+        targets = self._targets()
+        entries = [{"href": "x", "movie_href": "/movies/jumanji-3"},
+                   {"href": "x", "movie_href": "/movies/werwulf"}]
+        added = cc.learn_listed_slugs(Page(self.LISTED_PLAIN), entries, targets, "2026-12-25")
+        self.assertEqual({"jumanji-3": "Jumanji: Open World"}, added)
+        self.assertEqual(1, Page.reads)
+        cc.learn_listed_slugs(Page(self.LISTED_PLAIN), entries, targets, "2026-12-25")
+        self.assertEqual(1, Page.reads)          # every slug on the page now matches
+        # A slug the page never names stops costing a read after the cap.
+        other = [{"href": "x", "movie_href": "/movies/some-other-film"}]
+        for _ in range(cc.LISTED_NAME_MAX_TRIES + 2):
+            cc.learn_listed_slugs(Page(""), other, targets, "2026-12-25")
+        self.assertEqual(1 + cc.LISTED_NAME_MAX_TRIES, Page.reads)
+        cc._LISTED_TRIES.clear()
+
+    def test_a_shared_franchise_word_is_logged_as_a_near_miss(self):
+        import io, contextlib
+        cc._NEAR_MISS_SEEN.discard("jumanji-3")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertIsNone(cc.match_movie_slug("/movies/jumanji-3", self._targets()))
+        self.assertIn("near-miss", buf.getvalue())
+        self.assertEqual("", cc._lead_word("the-3"))
+        self.assertEqual("jumanji", cc._lead_word("the-jumanji-3"))
+
     def test_schema_is_the_fandango_superset(self):
         from fandango_collect import FANDANGO_PRE_RESERVATION_FIELDS
         self.assertEqual(FANDANGO_PRE_RESERVATION_FIELDS, cc.CINEMARK_FIELDS)
