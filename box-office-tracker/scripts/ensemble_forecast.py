@@ -21,6 +21,8 @@ combined in log space):
   pre-sales ours 34% / trade 23% / 35-65 blend 19%; after-previews 24% / 23% /
   50-50 16-17%; after-Friday ours 11-17%, trade stale.
 * Neither: the seat headline stands.
+* On opening Friday and Saturday the trade press's own weekend projection is
+  mixed in on top (W_PROJECTION, 2026-12-21).
 
 The weights are round numbers on a coarse grid from small samples. Checked by
 picking each stage's weight on the OTHER weekends only (24 films): pre-sales
@@ -33,6 +35,7 @@ import json
 import math
 import os
 import re
+import statistics
 import sys
 from datetime import datetime, timedelta
 
@@ -40,6 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.path.dirname(HERE), "data")
 PREDICTION_LOG = os.path.join(DATA_DIR, "prediction-log.csv")
 TRADE_CSV = os.path.join(DATA_DIR, "trade-forecasts.csv")
+PROJECTION_CSV = os.path.join(DATA_DIR, "trade-projections.csv")
 ENSEMBLE_LOG = os.path.join(DATA_DIR, "ensemble-log.csv")
 CALIBRATION = os.path.join(DATA_DIR, "calibration.json")
 ALIASES = os.path.join(DATA_DIR, "title-aliases.json")
@@ -72,6 +76,22 @@ W_MODEL_WITH_TRADE = {
     "presales": 0.35, "after-previews": 0.85, "after-friday": 1.0,
     "after-saturday": 1.0, "after-sunday": 1.0, "complete": 1.0,
 }
+# Weight on the trade press's projection published during the weekend
+# (fetch_trade_projections.py), mixed in log space into the number above.
+# Fitted 2026-12-21 on openings 2026-05-01..12-18 against the published number,
+# mean weekend miss: Friday's articles 0: 15.9%, 0.2: 13.8, 0.3: 13.2, 0.4: 13.5
+# (n=38; with Friday's seats in 12.2 -> 10.7, n=18); Saturday's 0: 7.3%,
+# 0.2: 6.4, 0.35: 6.0, 0.45: 5.9, 0.6: 6.2 (n=38). Better leaving one weekend
+# out and with the weight from earlier weekends only, at each stage. Saturday
+# is set under its best fit because the 15 openings since the seat counts
+# began prefer less (0.15). Stage names say how far a FRIDAY opener is, so
+# midweek-* stages (another date window) never take one.
+W_PROJECTION = {"after-previews": ("friday", 0.30), "after-friday": ("saturday", 0.35)}
+# Saturday's articles are stale once Saturday's seats are counted.
+PROJECTION_UNTIL_HOURS = 54            # Sunday 06:00Z, from Friday 00:00Z
+# The run logs its forecast some minutes before it reads the articles.
+PROJECTION_SEEN_GRACE = timedelta(hours=1)
+PROJECTION_MAX_RATIO = 2.0             # further off than this is a misread sentence
 # Weight on the other chains' pre-sales estimate before release
 # (chain_presales.py, 2026-11-28). TESTED, NOT USED: both stay 0 and the
 # estimate is only logged (seats_mid_m). Leave-one-weekend-out it looked like a
@@ -88,7 +108,7 @@ FIELDS = [
     "logged_at", "weekend_of", "movie", "forecast_stage", "model_mid_m",
     "market_mid_m", "trade_mid_m", "trade_published_gmt", "trade_kind",
     "ensemble_mid_m", "ensemble_source", "w_model", "note", "frame",
-    "seats_mid_m", "seats_chains",
+    "seats_mid_m", "seats_chains", "projection_mid_m", "projection_sources",
 ]
 
 
@@ -304,7 +324,42 @@ def presale_seats(pred, presales):
                                   table, actuals)
 
 
-def ensemble_row(pred, trade_rows, aliases=None, presales=None):
+def _utc(value):
+    try:
+        return datetime.fromisoformat((value or "")[:19])
+    except ValueError:
+        return None
+
+
+def trade_projection(pred, projections, number):
+    """{mid_m, sources, weight} from the weekend's own articles, as visible at
+    the forecast's timestamp; None when the stage takes none. Friday: median
+    of the outlets. Saturday: Variety, which covers nearly every opener; the
+    others' median only without it."""
+    day, weight = W_PROJECTION.get((pred.get("forecast_stage") or "").strip(), (None, 0.0))
+    at, friday = _utc(pred.get("logged_at")), _utc(pred.get("weekend_of"))
+    if not day or not number or not at or not friday or at >= friday + timedelta(hours=PROJECTION_UNTIL_HOURS):
+        return None
+    first = {}
+    for row in projections or []:
+        if (row.get("weekend_of"), row.get("movie"), row.get("day")) != (pred.get("weekend_of"), pred.get("movie"), day):
+            continue
+        value, published, seen = _f(row.get("value_m")), _utc(row.get("published_gmt")), _utc(row.get("seen_at"))
+        if not value or not published or not seen or published > at or seen > at + PROJECTION_SEEN_GRACE:
+            continue
+        # The outlet's earliest article of the day, in its latest wording.
+        key = (published, -seen.timestamp())
+        if row["source"] not in first or key < first[row["source"]][0]:
+            first[row["source"]] = (key, value)
+    values = {s: v for s, (_, v) in first.items() if 1 / PROJECTION_MAX_RATIO < v / number < PROJECTION_MAX_RATIO}
+    if day == "saturday" and "variety" in values:
+        values = {"variety": values["variety"]}
+    if not values:
+        return None
+    return {"mid_m": statistics.median(values.values()), "sources": "+".join(sorted(values)), "weight": weight}
+
+
+def ensemble_row(pred, trade_rows, aliases=None, presales=None, projections=None):
     model_mid = _f(pred.get("headline_mid_m"))
     # predict.py's pre-release fallback while AMC is unreadable IS the other
     # chains' pre-sales estimate. It keeps the row alive, but it gets the
@@ -348,6 +403,11 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
         seats = seats or {"mid_m": headline, "chains": "headline", "cutoff": ""}
     mid, source, w = combine(model_mid, market_mid, trade, weight_stage(pred, frame),
                              seats=seats["mid_m"] if seats else None)
+    # Not on a holiday frame: the articles project Friday-Sunday.
+    projection = trade_projection(pred, projections, mid) if compatible != "0" else None
+    if projection:
+        mid = math.exp((1 - projection["weight"]) * math.log(mid) + projection["weight"] * math.log(projection["mid_m"]))
+        source += "+projection"
     return {
         "logged_at": pred.get("logged_at"), "weekend_of": pred.get("weekend_of"),
         "movie": pred.get("movie"), "forecast_stage": pred.get("forecast_stage"),
@@ -361,6 +421,8 @@ def ensemble_row(pred, trade_rows, aliases=None, presales=None):
         "seats_mid_m": round(seats["mid_m"], 2) if seats else "",
         "seats_chains": (f"{seats['chains']} @{seats['cutoff']}".rstrip(" @")
                          + (" est-theatres" if seats.get("theatre_count") in ("imputed", "listing") else "")) if seats else "",
+        "projection_mid_m": round(projection["mid_m"], 2) if projection else "",
+        "projection_sources": projection["sources"] if projection else "",
     }
 
 
@@ -371,8 +433,8 @@ def load_predictions(path=PREDICTION_LOG):
         return list(csv.DictReader(fh))
 
 
-def build(predictions, trade_rows, aliases=None, presales=None):
-    return [ensemble_row(p, trade_rows, aliases, presales) for p in predictions if _f(p.get("headline_mid_m"))]
+def build(predictions, trade_rows, aliases=None, presales=None, projections=None):
+    return [ensemble_row(p, trade_rows, aliases, presales, projections) for p in predictions if _f(p.get("headline_mid_m"))]
 
 
 def load_presales(predictions, update=True):
@@ -458,7 +520,7 @@ def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     predictions = load_predictions()
     presales = load_presales(predictions, update="--report" not in argv)
-    rows = build(predictions, load_trade_rows(), load_aliases(), presales)
+    rows = build(predictions, load_trade_rows(), load_aliases(), presales, load_trade_rows(PROJECTION_CSV))
     if "--report" in argv:
         report(rows, load_actuals())
         return 0
@@ -475,7 +537,8 @@ def main(argv=None):
             continue
         print(f"  {movie}: combined ${row['ensemble_mid_m']}M ({row['ensemble_source']}; "
               f"model ${row['model_mid_m'] or '—'}M, market ${row['market_mid_m'] or '—'}M, "
-              f"trade ${row['trade_mid_m'] or '—'}M, other chains' pre-sales ${row['seats_mid_m'] or '—'}M)"
+              f"trade ${row['trade_mid_m'] or '—'}M, "
+              f"weekend articles ${row['projection_mid_m'] or '—'}M, other chains' pre-sales ${row['seats_mid_m'] or '—'}M)"
               f"{' — ' + row['note'] if row['note'] else ''}")
     return 0
 

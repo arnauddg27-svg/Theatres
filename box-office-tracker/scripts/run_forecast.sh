@@ -40,6 +40,7 @@ forecast() {
     python3 holdover_forecast.py || echo "::warning::holdover forecast crashed — no holdover rows this run"
     python3 holdover_forecast.py --grade || echo "::warning::holdover grading crashed — data/holdover-grades.csv not refreshed"
     python3 scripts/log_polymarket_odds.py || echo "::warning::Polymarket odds not logged this run"
+    python3 scripts/fetch_trade_projections.py || echo "::warning::trade projection fetch crashed — the combined forecast runs without this weekend's articles"
     python3 scripts/ensemble_forecast.py || echo "::warning::combined forecast crashed — data/ensemble-log.csv not refreshed"
     python3 scripts/paper_trade.py || echo "::warning::paper trading crashed — no bets placed or settled this run"
   )

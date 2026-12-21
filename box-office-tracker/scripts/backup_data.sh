@@ -31,6 +31,7 @@ PATHS=(
   movie-metadata.csv reviews.csv social-signals.csv polymarket-markets.csv
   daily-actual-overrides.csv midweek-opening-dailies.csv historical-comps.csv theatre-counts.json
   chain-presale-features.csv chain-listing-features.csv chain-pace.csv chain-pace-sunday.csv trade-forecasts.csv
+  trade-projections.csv
   theatres-all.json theatres-expansion.json showtime-links.json
 )
 

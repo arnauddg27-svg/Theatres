@@ -1043,6 +1043,14 @@ jobs:
         # into data/trade-forecasts.csv — an input to the combined forecast only.
         run: python3 scripts/fetch_trade_forecasts.py || echo "::warning::trade forecast fetch crashed — the combined forecast uses what is on file"
 
+      - name: Read this weekend's projections from the trade press
+        if: steps.finalize_guard.outputs.needs_finalize == 'true'
+        working-directory: box-office-tracker
+        # Advisory (exits 0): the weekend each opener is projected to make in
+        # Friday's and Saturday's articles, into data/trade-projections.csv —
+        # an input to the combined forecast only.
+        run: python3 scripts/fetch_trade_projections.py || echo "::warning::trade projection fetch crashed — the combined forecast runs without this weekend's articles"
+
       - name: Combined forecast (seat model + market + trade forecast)
         if: steps.finalize_guard.outputs.needs_finalize == 'true'
         working-directory: box-office-tracker
