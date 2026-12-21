@@ -144,6 +144,21 @@ def calendar_info(movie, calendar_path=None):
     return None
 
 
+def with_calendar_genres(info, movie, calendar_path=None):
+    """`info` as looked up, or the release calendar's when there is none; a
+    page that lists no usable genre borrows the calendar's.
+
+    Audit 2026-12-21: all four 2026-12-25 films had a Box Office Mojo title
+    page without genres in release week. The calendar was only asked when no
+    page existed, so every row stayed blank (no genre, no audience_type)."""
+    if info and map_genre(info["genres"])[1]:
+        return info
+    cal = calendar_info(movie, calendar_path)
+    if not info or not cal:
+        return info or cal
+    return {**info, "genres": cal["genres"], "url": f"{info['url']}, genres: {cal['url']}"}
+
+
 def load_rows():
     if not META.exists():
         return []
@@ -228,8 +243,7 @@ def main(argv):
             info = bom_lookup(movie, (weekend_of or "")[:4] or None)
         except Exception as e:
             print(f"  {movie}: lookup failed ({type(e).__name__})"); info = None
-        if info is None:
-            info = calendar_info(movie)
+        info = with_calendar_genres(info, movie)
         created, changes = fill(rows, movie, weekend_of, info)
         print(f"  {movie:32s} {'NEW ' if created else 'fill'} {', '.join(changes) or '(nothing to fill)'}"
               f"{'  <- BOM: ' + info['bom_title'] + ' ' + '/'.join(info['genres'][:3]) if info else '  <- not found'}")
