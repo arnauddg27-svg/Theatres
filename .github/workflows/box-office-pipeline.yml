@@ -813,6 +813,14 @@ jobs:
         # green while making the crash an ::error:: annotation.
         run: python3 scripts/capture_completeness.py || echo "::error::capture_completeness watchdog CRASHED — the green-but-empty net is down; fix it"
 
+      - name: Title coverage across lanes (informational)
+        working-directory: box-office-tracker
+        # 2026-12-21: Cinemark listed "Jumanji: Open World" under another
+        # address and read none of it while Harkins and Alamo did; the row
+        # counts above cannot see one film missing from one lane. Warns when a
+        # lane reads zero rows of a film the others read widely. Always exits 0.
+        run: python3 scripts/title_coverage.py || echo "::warning::title coverage check crashed — nothing compared the lanes this run"
+
       - name: Slot ledger (informational)
         working-directory: box-office-tracker
         # Every other monitor watches RUNS; a slot neither dispatch layer
