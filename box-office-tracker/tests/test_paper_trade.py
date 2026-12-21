@@ -25,6 +25,10 @@ def odds(at, prices, slug="clayface-obo", movie="Clayface", bid_ask=True):
 
 class PaperTradeTest(unittest.TestCase):
     def setUp(self):
+        # The sample market is priced at 9-11c; these tests are about the
+        # mechanics, so they run on the old floor (see the MIN_COST test).
+        self.live_floor, T.MIN_COST = T.MIN_COST, 0.03
+        self.addCleanup(setattr, T, "MIN_COST", self.live_floor)
         self.tmp = tempfile.TemporaryDirectory()
         d = self.tmp.name
         self.pred = os.path.join(d, "pred.csv")
@@ -72,6 +76,20 @@ class PaperTradeTest(unittest.TestCase):
         no = next(t for t in trades.values() if t["side"] == "NO")
         self.assertAlmostEqual(float(no["pnl"]), 1 / float(no["cost"]) - 1, places=3)
         self.assertEqual(T.settle(trades, snaps=snaps, finals={(W, "clayface"): 23.1}, provisionals={}), 0)
+
+    def test_no_bet_below_the_live_price_floor(self):
+        # Six-month replay 2026-12-21: bets at 15c or less won 1 of 50.
+        self.assertEqual(self.live_floor, 0.15)
+        T.MIN_COST = self.live_floor
+        trades, new, probs = T.place_bets(self.pred, self.odds, trades={}, ratios=RATIOS)
+        self.assertEqual((trades, new), ({}, []))
+        self.assertEqual(len(probs), 8)          # the brackets are still priced and logged
+        # A cheap bet already in the log is kept.
+        T.MIN_COST = 0.03
+        old, _, _ = T.place_bets(self.pred, self.odds, trades={}, ratios=RATIOS)
+        T.MIN_COST = self.live_floor
+        kept, new, _ = T.place_bets(self.pred, self.odds, trades=dict(old), ratios=RATIOS)
+        self.assertEqual((set(kept), new), (set(old), []))
 
     def test_every_row_fit_is_the_default_and_widens_early_headlines(self):
         # Eight earlier films whose after-Friday headlines were 30% off early in

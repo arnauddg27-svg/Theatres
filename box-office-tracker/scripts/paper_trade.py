@@ -14,7 +14,8 @@ Entry cost is the ask/bid when the snapshot has them, else the mid price
 (backfilled snapshots). One $1 bet per (weekend, film, market, bracket, side,
 forecast stage) at the first qualifying forecast of that stage; stages are
 re-priced independently because the information set changes. Costs below
-0.03 or above 0.90 are skipped (illiquid tails, nothing left to earn).
+0.15 (long shots: 1 of 50 won in the 2026-12-21 replay) or above 0.90 (nothing
+left to earn) are skipped.
 
 Settlement: the bracket containing calibration.json's actual_total (The
 Numbers final 3-day, previews folded in - what the markets resolve on).
@@ -52,7 +53,15 @@ PROB_FIELDS = ["logged_at", "weekend_of", "movie", "forecast_stage", "headline_m
                "bracket", "our_prob", "market_price", "edge_yes", "fit_n", "fit_sigma", "fit_bias"]
 OVERRIDES_CSV = os.path.join(DATA_DIR, "daily-actual-overrides.csv")
 EDGE = float(os.environ.get("PAPER_TRADE_EDGE") or 0.10)
-MIN_COST, MAX_COST = 0.03, 0.90
+# 2026-12-21: floor raised from 0.03. Six-month replay of today's model (44
+# openings, 120 $1 bets, first-of-day prices plus half the spread): bets at 15c
+# or less won 1 of 50 and lost $40, the dearer ones made $2. A floor chosen on
+# other weekends only took -$38 to -$17, on earlier weekends only -$18 to -$1.
+# It avoids losses; it is not evidence of an edge. Shrinking our odds to the
+# bet record and widening the error band were both worse. Bets already logged
+# stay in the log.
+MIN_COST = float(os.environ.get("PAPER_TRADE_MIN_COST") or 0.15)
+MAX_COST = 0.90
 FEE_BPS = float(os.environ.get("PAPER_TRADE_FEE_BPS") or 0)
 STAKE = 1.0
 FIELDS = ["bet_id", "placed_at", "weekend_of", "movie", "event_slug", "bracket", "side",
