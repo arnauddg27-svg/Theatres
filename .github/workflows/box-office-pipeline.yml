@@ -27,7 +27,7 @@ on:
         required: false
         default: 'ALL'
       phase:
-        description: 'Phase to run: collect-links (Phase 1), scrape (Phase 2), scrape-fandango (Regal/Cinemark snapshot lane), scrape-cinemark (Cinemark DIRECT lane), scrape-alamo (Alamo Drafthouse API lane), scrape-harkins (Harkins API lane), scrape-webedia (Landmark/Showcase/MJR/Flix/Epic/Marquee occupancy lane), scrape-regal (Regal showing inventory), forecast (forecast + logs without the AMC scrape), probe-chains (read-only feasibility probe), or calibrate'
+        description: 'Phase to run: collect-links (Phase 1), scrape (Phase 2), scrape-fandango (Regal/Cinemark snapshot lane), scrape-cinemark (Cinemark DIRECT lane), scrape-alamo (Alamo Drafthouse API lane), scrape-harkins (Harkins API lane), scrape-webedia (Landmark/Showcase/MJR/Flix/Epic/Marquee occupancy lane), scrape-regal (Regal showing inventory), forecast (forecast + logs without the AMC scrape), monday-paper (Monday $1 paper-bet log, no real money), probe-chains (read-only feasibility probe), or calibrate'
         required: false
         default: 'scrape'
       force:
@@ -1732,6 +1732,31 @@ jobs:
           name: cinemark-${{ github.run_id }}
           path: cinemark-logs/
           retention-days: 14
+
+  # Monday paper log (2026-12-22): polls The Numbers every 10 minutes on
+  # Monday, logs one $1 PAPER bet per market when the Sunday figure appears,
+  # settles on Tuesday. Places no orders, touches no cinema site, and is the
+  # only writer of data/monday-paper*.csv.
+  monday-paper:
+    if: github.event.inputs.phase == 'monday-paper'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 50
+      - name: Sync to latest main
+        run: |
+          git fetch --deepen=50 origin main
+          git reset --hard origin/main
+      - name: Install dependencies
+        working-directory: box-office-tracker
+        run: pip install -r requirements.txt
+      - name: Watch, log and settle
+        working-directory: box-office-tracker
+        run: python -u scripts/monday_paper.py --until 18:30 --push
 
   # ──────────────────────────────────────────────────────────────────────────
   # Forecast without the AMC scrape (2026-11-28).

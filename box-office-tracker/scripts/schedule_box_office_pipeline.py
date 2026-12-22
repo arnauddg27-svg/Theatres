@@ -613,6 +613,17 @@ SLOTS: tuple[Slot, ...] = (
         0,
         pipeline_inputs("scrape", "ALL", "false", "false", "false"),
     ),
+    # Monday paper log (scripts/monday_paper.py, owner request 2026-12-22).
+    # Monday's run polls The Numbers from 13:00Z to 18:30Z and logs a $1 paper
+    # bet per market when Sunday appears; Tuesday's run settles.
+    Slot(
+        "monday paper 13:00Z",
+        "box office monday-paper ALL",
+        frozenset({1, 2}),
+        13,
+        0,
+        pipeline_inputs("monday-paper", "ALL"),
+    ),
     Slot(
         "calibrate Wednesday 12Z",
         "box office calibrate ALL",
@@ -667,6 +678,8 @@ CINEMARK_POST_LOOKBACK_MINUTES = 360
 # as on time, so it stays due until the hour before the next forecast slot.
 FORECAST_MORNING_LOOKBACK_MINUTES = 300
 SLOT_MIN_LOOKBACK_MINUTES["forecast 10:20Z"] = FORECAST_MORNING_LOOKBACK_MINUTES
+# Useful until the figures it waits for are all out (about 18:30Z).
+SLOT_MIN_LOOKBACK_MINUTES["monday paper 13:00Z"] = 300
 # The weekly calibrate is the only run that records a finished weekend into
 # calibration.json (and rotates the lane CSVs). On 2026-12-09 the dispatch
 # outage before the self-chaining fix skipped its 12Z slot, so the 12-04
