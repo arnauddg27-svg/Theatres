@@ -2,7 +2,7 @@
   "date": "2026-12-25",
   "weekend_of": "2026-12-25",
   "collected_local_date": "2026-12-22",
-  "collected_at": "2026-12-22T22:13:11.995617+00:00",
+  "collected_at": "2026-12-22T23:06:59.140065+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -205163,8 +205163,23 @@
           "movies": {
             "Jumanji: Open World": [
               {
+                "showtime": "12:00pm",
+                "showtime_id": "149758127",
+                "format": "undefined"
+              },
+              {
                 "showtime": "12:45pm",
                 "showtime_id": "149056477",
+                "format": "undefined"
+              },
+              {
+                "showtime": "2:10pm",
+                "showtime_id": "149758038",
+                "format": "undefined"
+              },
+              {
+                "showtime": "3:10pm",
+                "showtime_id": "149758126",
                 "format": "undefined"
               },
               {
@@ -205173,8 +205188,23 @@
                 "format": "undefined"
               },
               {
+                "showtime": "5:20pm",
+                "showtime_id": "149758037",
+                "format": "undefined"
+              },
+              {
+                "showtime": "6:20pm",
+                "showtime_id": "149758125",
+                "format": "undefined"
+              },
+              {
                 "showtime": "7:15pm",
                 "showtime_id": "149056475",
+                "format": "undefined"
+              },
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "149758036",
                 "format": "undefined"
               },
               {
@@ -205190,13 +205220,33 @@
                 "format": "Thrills & Chills"
               },
               {
+                "showtime": "4:30pm",
+                "showtime_id": "149758084",
+                "format": "Thrills & Chills"
+              },
+              {
                 "showtime": "5:00pm",
                 "showtime_id": "148800679",
                 "format": "Thrills & Chills"
               },
               {
+                "showtime": "6:45pm",
+                "showtime_id": "149758005",
+                "format": "Thrills & Chills"
+              },
+              {
+                "showtime": "7:35pm",
+                "showtime_id": "149758085",
+                "format": "Thrills & Chills"
+              },
+              {
                 "showtime": "8:00pm",
                 "showtime_id": "148800680",
+                "format": "Thrills & Chills"
+              },
+              {
+                "showtime": "9:50pm",
+                "showtime_id": "149758006",
                 "format": "Thrills & Chills"
               }
             ],
@@ -205250,7 +205300,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-21T18:44:13.289195+00:00",
+          "collected_at": "2026-12-22T23:06:59.086375+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -205827,194 +205877,144 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-26",
+      "show_date": "2026-12-24",
       "movies": {
         "Jumanji: Open World": [
           {
-            "showtime": "10:45am",
-            "showtime_id": "149521158",
+            "showtime": "12:00pm",
+            "showtime_id": "149758127",
             "format": "undefined"
           },
           {
-            "showtime": "12:10pm",
-            "showtime_id": "149758045",
+            "showtime": "12:45pm",
+            "showtime_id": "149056477",
             "format": "undefined"
           },
           {
-            "showtime": "1:00pm",
-            "showtime_id": "149056489",
+            "showtime": "2:10pm",
+            "showtime_id": "149758038",
             "format": "undefined"
           },
           {
-            "showtime": "2:00pm",
-            "showtime_id": "149521157",
+            "showtime": "3:10pm",
+            "showtime_id": "149758126",
             "format": "undefined"
           },
           {
-            "showtime": "3:20pm",
-            "showtime_id": "149758044",
+            "showtime": "4:00pm",
+            "showtime_id": "149056474",
             "format": "undefined"
           },
           {
-            "showtime": "4:15pm",
-            "showtime_id": "149056488",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "5:15pm",
-            "showtime_id": "149521156",
+            "showtime": "5:20pm",
+            "showtime_id": "149758037",
             "format": "undefined"
           },
           {
-            "showtime": "6:40pm",
-            "showtime_id": "149758043",
+            "showtime": "6:20pm",
+            "showtime_id": "149758125",
             "format": "undefined"
           },
           {
-            "showtime": "7:30pm",
-            "showtime_id": "149056487",
+            "showtime": "7:15pm",
+            "showtime_id": "149056475",
             "format": "undefined"
           },
           {
             "showtime": "8:30pm",
-            "showtime_id": "149521155",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "9:50pm",
-            "showtime_id": "149758041",
+            "showtime_id": "149758036",
             "format": "undefined"
           },
           {
-            "showtime": "10:50pm",
-            "showtime_id": "149056568",
+            "showtime": "9:35pm",
+            "showtime_id": "149056476",
             "format": "undefined"
           }
         ],
         "Werwulf": [
           {
-            "showtime": "10:00am",
-            "showtime_id": "149758095",
-            "format": "Thrills & Chills"
-          },
-          {
-            "showtime": "10:50am",
-            "showtime_id": "148800653",
-            "format": "Thrills & Chills"
-          },
-          {
-            "showtime": "1:00pm",
-            "showtime_id": "149758094",
-            "format": "Thrills & Chills"
-          },
-          {
             "showtime": "2:00pm",
-            "showtime_id": "148800652",
+            "showtime_id": "148800681",
             "format": "Thrills & Chills"
           },
           {
-            "showtime": "2:40pm",
-            "showtime_id": "149758120",
+            "showtime": "4:30pm",
+            "showtime_id": "149758084",
             "format": "Thrills & Chills"
           },
           {
-            "showtime": "4:00pm",
-            "showtime_id": "149758093",
+            "showtime": "5:00pm",
+            "showtime_id": "148800679",
             "format": "Thrills & Chills"
           },
           {
-            "showtime": "4:45pm",
-            "showtime_id": "148800685",
+            "showtime": "6:45pm",
+            "showtime_id": "149758005",
             "format": "Thrills & Chills"
           },
           {
-            "showtime": "5:45pm",
-            "showtime_id": "149758119",
+            "showtime": "7:35pm",
+            "showtime_id": "149758085",
             "format": "Thrills & Chills"
           },
           {
-            "showtime": "7:00pm",
-            "showtime_id": "149758092",
+            "showtime": "8:00pm",
+            "showtime_id": "148800680",
             "format": "Thrills & Chills"
           },
           {
-            "showtime": "7:45pm",
-            "showtime_id": "148800684",
-            "format": "Thrills & Chills"
-          },
-          {
-            "showtime": "8:45pm",
-            "showtime_id": "149758118",
-            "format": "Thrills & Chills"
-          },
-          {
-            "showtime": "10:00pm",
-            "showtime_id": "149758096",
-            "format": "Thrills & Chills"
-          },
-          {
-            "showtime": "10:30pm",
-            "showtime_id": "149757983",
-            "format": "Thrills & Chills"
-          },
-          {
-            "showtime": "10:45pm",
-            "showtime_id": "148800525",
+            "showtime": "9:50pm",
+            "showtime_id": "149758006",
             "format": "Thrills & Chills"
           }
         ],
         "Mr. Irrelevant": [
           {
-            "showtime": "12:45pm",
-            "showtime_id": "149056448",
+            "showtime": "12:40pm",
+            "showtime_id": "149056461",
             "format": "undefined"
           },
           {
-            "showtime": "1:30pm",
-            "showtime_id": "149757980",
+            "showtime": "3:00pm",
+            "showtime_id": "149056370",
             "format": "undefined"
           },
           {
-            "showtime": "4:00pm",
-            "showtime_id": "149056447",
+            "showtime": "6:15pm",
+            "showtime_id": "149056369",
             "format": "undefined"
           },
           {
-            "showtime": "7:10pm",
-            "showtime_id": "149056446",
-            "format": "undefined"
-          },
-          {
-            "showtime": "10:15pm",
-            "showtime_id": "149056444",
+            "showtime": "9:30pm",
+            "showtime_id": "149056372",
             "format": "undefined"
           }
         ],
         "The Angry Birds Movie 3": [
           {
             "showtime": "11:15am",
-            "showtime_id": "149056570",
+            "showtime_id": "149056470",
             "format": "undefined"
           },
           {
             "showtime": "2:00pm",
-            "showtime_id": "149056569",
+            "showtime_id": "149056469",
             "format": "RealD 3D"
           },
           {
-            "showtime": "3:45pm",
-            "showtime_id": "149056379",
+            "showtime": "4:45pm",
+            "showtime_id": "149056468",
             "format": "undefined"
           },
           {
-            "showtime": "6:30pm",
-            "showtime_id": "149056380",
+            "showtime": "7:30pm",
+            "showtime_id": "149056466",
             "format": "undefined"
           },
           {
-            "showtime": "9:15pm",
-            "showtime_id": "149056381",
-            "format": "Open Caption (On-screen Subtitles)"
+            "showtime": "10:10pm",
+            "showtime_id": "149056467",
+            "format": "undefined"
           }
         ]
       }
@@ -206037,6 +206037,16 @@
                 "format": "PRIME at AMC"
               },
               {
+                "showtime": "1:45pm",
+                "showtime_id": "149852038",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "2:45pm",
+                "showtime_id": "149852204",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:10pm",
                 "showtime_id": "149179155",
                 "format": "RealD 3D"
@@ -206052,6 +206062,21 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "5:45pm",
+                "showtime_id": "149852454",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:00pm",
+                "showtime_id": "149852206",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:00pm",
+                "showtime_id": "149852423",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "7:30pm",
                 "showtime_id": "149179223",
                 "format": "PRIME at AMC"
@@ -206059,6 +206084,11 @@
               {
                 "showtime": "8:00pm",
                 "showtime_id": "149179156",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:00pm",
+                "showtime_id": "149852455",
                 "format": "Laser at AMC"
               },
               {
@@ -206079,8 +206109,18 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "5:00pm",
+                "showtime_id": "149852421",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "7:00pm",
                 "showtime_id": "148940587",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "8:00pm",
+                "showtime_id": "149852422",
                 "format": "Laser at AMC"
               },
               {
@@ -206149,7 +206189,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617766+00:00",
+          "collected_at": "2026-12-22T23:06:59.086392+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -206570,6 +206610,16 @@
             "format": "PRIME at AMC"
           },
           {
+            "showtime": "1:45pm",
+            "showtime_id": "149852038",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "2:45pm",
+            "showtime_id": "149852204",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "3:10pm",
             "showtime_id": "149179155",
             "format": "RealD 3D"
@@ -206585,6 +206635,21 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "5:45pm",
+            "showtime_id": "149852454",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:00pm",
+            "showtime_id": "149852206",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "149852423",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "7:30pm",
             "showtime_id": "149179223",
             "format": "PRIME at AMC"
@@ -206592,6 +206657,11 @@
           {
             "showtime": "8:00pm",
             "showtime_id": "149179156",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:00pm",
+            "showtime_id": "149852455",
             "format": "Laser at AMC"
           },
           {
@@ -206612,8 +206682,18 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "5:00pm",
+            "showtime_id": "149852421",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "7:00pm",
             "showtime_id": "148940587",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "8:00pm",
+            "showtime_id": "149852422",
             "format": "Laser at AMC"
           },
           {
@@ -206746,7 +206826,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617759+00:00",
+          "collected_at": "2026-12-22T23:06:59.086387+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -206823,7 +206903,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.618978+00:00",
+          "collected_at": "2026-12-22T23:06:59.086532+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -206977,7 +207057,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.619187+00:00",
+          "collected_at": "2026-12-22T23:06:59.086560+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -208073,8 +208153,33 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "1:15pm",
+                "showtime_id": "149829680",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "1:45pm",
+                "showtime_id": "149829710",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "2:00pm",
+                "showtime_id": "149829737",
+                "format": "RealD 3D"
+              },
+              {
                 "showtime": "3:15pm",
                 "showtime_id": "149132467",
+                "format": "RealD 3D"
+              },
+              {
+                "showtime": "4:30pm",
+                "showtime_id": "149829679",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "5:15pm",
+                "showtime_id": "149829736",
                 "format": "RealD 3D"
               },
               {
@@ -208083,8 +208188,28 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "7:45pm",
+                "showtime_id": "149829678",
+                "format": "RealD 3D"
+              },
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "149829688",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "9:45pm",
                 "showtime_id": "149132469",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:15pm",
+                "showtime_id": "149829662",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "11:00pm",
+                "showtime_id": "149829681",
                 "format": "Laser at AMC"
               }
             ],
@@ -208113,6 +208238,16 @@
                 "showtime": "10:00pm",
                 "showtime_id": "148809008",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:30pm",
+                "showtime_id": "149829762",
+                "format": "Open Caption (On-screen Subtitles)"
+              },
+              {
+                "showtime": "11:00pm",
+                "showtime_id": "149829704",
+                "format": "Laser at AMC"
               }
             ],
             "Mr. Irrelevant": [
@@ -208138,6 +208273,11 @@
               }
             ],
             "The Angry Birds Movie 3": [
+              {
+                "showtime": "10:00am",
+                "showtime_id": "149829669",
+                "format": "Laser at AMC"
+              },
               {
                 "showtime": "11:00am",
                 "showtime_id": "149132587",
@@ -208165,7 +208305,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617780+00:00",
+          "collected_at": "2026-12-22T23:06:59.086403+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -208491,8 +208631,33 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "1:15pm",
+            "showtime_id": "149829680",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "1:45pm",
+            "showtime_id": "149829710",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "2:00pm",
+            "showtime_id": "149829737",
+            "format": "RealD 3D"
+          },
+          {
             "showtime": "3:15pm",
             "showtime_id": "149132467",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "4:30pm",
+            "showtime_id": "149829679",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "5:15pm",
+            "showtime_id": "149829736",
             "format": "RealD 3D"
           },
           {
@@ -208501,8 +208666,28 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "7:45pm",
+            "showtime_id": "149829678",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "8:30pm",
+            "showtime_id": "149829688",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "9:45pm",
             "showtime_id": "149132469",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:15pm",
+            "showtime_id": "149829662",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "11:00pm",
+            "showtime_id": "149829681",
             "format": "Laser at AMC"
           }
         ],
@@ -208531,6 +208716,16 @@
             "showtime": "10:00pm",
             "showtime_id": "148809008",
             "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:30pm",
+            "showtime_id": "149829762",
+            "format": "Open Caption (On-screen Subtitles)"
+          },
+          {
+            "showtime": "11:00pm",
+            "showtime_id": "149829704",
+            "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
@@ -208556,6 +208751,11 @@
           }
         ],
         "The Angry Birds Movie 3": [
+          {
+            "showtime": "10:00am",
+            "showtime_id": "149829669",
+            "format": "Laser at AMC"
+          },
           {
             "showtime": "11:00am",
             "showtime_id": "149132587",
@@ -210082,7 +210282,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617336+00:00",
+          "collected_at": "2026-12-22T23:06:59.086089+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -210386,8 +210586,28 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "1:00pm",
+                "showtime_id": "149847353",
+                "format": "RealD 3D"
+              },
+              {
+                "showtime": "2:00pm",
+                "showtime_id": "149847581",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:05pm",
                 "showtime_id": "149185830",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:05pm",
+                "showtime_id": "149847583",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "5:20pm",
+                "showtime_id": "149847580",
                 "format": "Laser at AMC"
               },
               {
@@ -210396,8 +210616,23 @@
                 "format": "RealD 3D"
               },
               {
+                "showtime": "7:10pm",
+                "showtime_id": "149847582",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "8:15pm",
+                "showtime_id": "149847305",
+                "format": "RealD 3D"
+              },
+              {
                 "showtime": "9:15pm",
                 "showtime_id": "149185832",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:00pm",
+                "showtime_id": "149847521",
                 "format": "Laser at AMC"
               }
             ],
@@ -210408,13 +210643,28 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "3:00pm",
+                "showtime_id": "149847422",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "4:55pm",
                 "showtime_id": "148964792",
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "5:55pm",
+                "showtime_id": "149847424",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "6:40pm",
                 "showtime_id": "148964753",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "8:55pm",
+                "showtime_id": "149847426",
                 "format": "Laser at AMC"
               },
               {
@@ -210447,33 +210697,38 @@
             ],
             "The Angry Birds Movie 3": [
               {
-                "showtime": "10:00am",
+                "showtime": "10:15am",
                 "showtime_id": "149185903",
                 "format": "RealD 3D"
               },
               {
-                "showtime": "12:35pm",
+                "showtime": "11:15am",
+                "showtime_id": "149847613",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "1:15pm",
                 "showtime_id": "149185904",
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "3:15pm",
+                "showtime": "4:05pm",
                 "showtime_id": "149185905",
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "5:55pm",
+                "showtime": "6:45pm",
                 "showtime_id": "149185906",
                 "format": "RealD 3D"
               },
               {
-                "showtime": "8:45pm",
+                "showtime": "9:20pm",
                 "showtime_id": "149185907",
                 "format": "Laser at AMC"
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617368+00:00",
+          "collected_at": "2026-12-22T23:06:59.086117+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -210799,8 +211054,28 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "1:00pm",
+            "showtime_id": "149847353",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "2:00pm",
+            "showtime_id": "149847581",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "3:05pm",
             "showtime_id": "149185830",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:05pm",
+            "showtime_id": "149847583",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "5:20pm",
+            "showtime_id": "149847580",
             "format": "Laser at AMC"
           },
           {
@@ -210809,8 +211084,23 @@
             "format": "RealD 3D"
           },
           {
+            "showtime": "7:10pm",
+            "showtime_id": "149847582",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "8:15pm",
+            "showtime_id": "149847305",
+            "format": "RealD 3D"
+          },
+          {
             "showtime": "9:15pm",
             "showtime_id": "149185832",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "149847521",
             "format": "Laser at AMC"
           }
         ],
@@ -210821,13 +211111,28 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "3:00pm",
+            "showtime_id": "149847422",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "4:55pm",
             "showtime_id": "148964792",
             "format": "Laser at AMC"
           },
           {
+            "showtime": "5:55pm",
+            "showtime_id": "149847424",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "6:40pm",
             "showtime_id": "148964753",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "8:55pm",
+            "showtime_id": "149847426",
             "format": "Laser at AMC"
           },
           {
@@ -210860,27 +211165,32 @@
         ],
         "The Angry Birds Movie 3": [
           {
-            "showtime": "10:00am",
+            "showtime": "10:15am",
             "showtime_id": "149185903",
             "format": "RealD 3D"
           },
           {
-            "showtime": "12:35pm",
+            "showtime": "11:15am",
+            "showtime_id": "149847613",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "1:15pm",
             "showtime_id": "149185904",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "3:15pm",
+            "showtime": "4:05pm",
             "showtime_id": "149185905",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:55pm",
+            "showtime": "6:45pm",
             "showtime_id": "149185906",
             "format": "RealD 3D"
           },
           {
-            "showtime": "8:45pm",
+            "showtime": "9:20pm",
             "showtime_id": "149185907",
             "format": "Laser at AMC"
           }
@@ -211002,7 +211312,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617379+00:00",
+          "collected_at": "2026-12-22T23:06:59.086127+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -211528,9 +211838,21 @@
                 "showtime_id": "149147547",
                 "format": "Laser at AMC"
               }
+            ],
+            "The Angry Birds Movie 3": [
+              {
+                "showtime": "2:00pm",
+                "showtime_id": "149852503",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:25pm",
+                "showtime_id": "149852502",
+                "format": "Laser at AMC"
+              }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617388+00:00",
+          "collected_at": "2026-12-22T23:06:59.086135+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -211642,6 +211964,18 @@
             "showtime_id": "149147547",
             "format": "Laser at AMC"
           }
+        ],
+        "The Angry Birds Movie 3": [
+          {
+            "showtime": "2:00pm",
+            "showtime_id": "149852503",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:25pm",
+            "showtime_id": "149852502",
+            "format": "Laser at AMC"
+          }
         ]
       }
     },
@@ -211652,6 +211986,11 @@
         "2026-12-24": {
           "movies": {
             "Jumanji: Open World": [
+              {
+                "showtime": "12:00pm",
+                "showtime_id": "149851937",
+                "format": "Laser at AMC"
+              },
               {
                 "showtime": "1:30pm",
                 "showtime_id": "149147802",
@@ -211668,7 +212007,7 @@
                 "format": "PRIME at AMC"
               },
               {
-                "showtime": "10:15pm",
+                "showtime": "10:20pm",
                 "showtime_id": "149147765",
                 "format": "Laser at AMC"
               }
@@ -211690,6 +212029,11 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "6:00pm",
+                "showtime_id": "149851898",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "8:00pm",
                 "showtime_id": "148948598",
                 "format": "Laser at AMC"
@@ -211697,6 +212041,11 @@
               {
                 "showtime": "8:40pm",
                 "showtime_id": "149555134",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "8:55pm",
+                "showtime_id": "149851878",
                 "format": "Laser at AMC"
               },
               {
@@ -211754,13 +212103,13 @@
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "9:30pm",
+                "showtime": "9:35pm",
                 "showtime_id": "149147570",
                 "format": "Laser at AMC"
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617395+00:00",
+          "collected_at": "2026-12-22T23:06:59.086141+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -212091,6 +212440,11 @@
       "movies": {
         "Jumanji: Open World": [
           {
+            "showtime": "12:00pm",
+            "showtime_id": "149851937",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "1:30pm",
             "showtime_id": "149147802",
             "format": "PRIME at AMC"
@@ -212106,7 +212460,7 @@
             "format": "PRIME at AMC"
           },
           {
-            "showtime": "10:15pm",
+            "showtime": "10:20pm",
             "showtime_id": "149147765",
             "format": "Laser at AMC"
           }
@@ -212128,6 +212482,11 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "6:00pm",
+            "showtime_id": "149851898",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "8:00pm",
             "showtime_id": "148948598",
             "format": "Laser at AMC"
@@ -212135,6 +212494,11 @@
           {
             "showtime": "8:40pm",
             "showtime_id": "149555134",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "8:55pm",
+            "showtime_id": "149851878",
             "format": "Laser at AMC"
           },
           {
@@ -212192,7 +212556,7 @@
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:30pm",
+            "showtime": "9:35pm",
             "showtime_id": "149147570",
             "format": "Laser at AMC"
           }
@@ -214156,7 +214520,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617428+00:00",
+          "collected_at": "2026-12-22T23:06:59.086151+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -214479,7 +214843,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.618185+00:00",
+          "collected_at": "2026-12-22T23:06:59.086521+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -214638,7 +215002,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.619119+00:00",
+          "collected_at": "2026-12-22T23:06:59.086487+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -215312,7 +215676,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617441+00:00",
+          "collected_at": "2026-12-22T23:06:59.086159+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -215743,7 +216107,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617449+00:00",
+          "collected_at": "2026-12-22T23:06:59.086173+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -216297,6 +216661,11 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "9:15pm",
+                "showtime_id": "149830094",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "9:45pm",
                 "showtime_id": "149194153",
                 "format": "PRIME at AMC"
@@ -216352,7 +216721,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617455+00:00",
+          "collected_at": "2026-12-22T23:06:59.086184+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -216807,6 +217176,11 @@
           {
             "showtime": "8:00pm",
             "showtime_id": "148882321",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:15pm",
+            "showtime_id": "149830094",
             "format": "Laser at AMC"
           },
           {
@@ -217363,6 +217737,16 @@
                 "format": "undefined"
               },
               {
+                "showtime": "1:00pm",
+                "showtime_id": "149837293",
+                "format": "GXL"
+              },
+              {
+                "showtime": "1:00pm",
+                "showtime_id": "149837571",
+                "format": "GXL"
+              },
+              {
                 "showtime": "3:00pm",
                 "showtime_id": "149072356",
                 "format": "undefined"
@@ -217371,6 +217755,16 @@
                 "showtime": "3:00pm",
                 "showtime_id": "149072571",
                 "format": "undefined"
+              },
+              {
+                "showtime": "4:15pm",
+                "showtime_id": "149837292",
+                "format": "GXL"
+              },
+              {
+                "showtime": "4:15pm",
+                "showtime_id": "149837572",
+                "format": "GXL"
               },
               {
                 "showtime": "6:00pm",
@@ -217383,6 +217777,16 @@
                 "format": "undefined"
               },
               {
+                "showtime": "7:30pm",
+                "showtime_id": "149837290",
+                "format": "GXL"
+              },
+              {
+                "showtime": "7:30pm",
+                "showtime_id": "149837573",
+                "format": "GXL"
+              },
+              {
                 "showtime": "9:00pm",
                 "showtime_id": "149072358",
                 "format": "undefined"
@@ -217391,6 +217795,16 @@
                 "showtime": "9:00pm",
                 "showtime_id": "149072573",
                 "format": "undefined"
+              },
+              {
+                "showtime": "10:45pm",
+                "showtime_id": "149837291",
+                "format": "GXL"
+              },
+              {
+                "showtime": "10:45pm",
+                "showtime_id": "149837574",
+                "format": "GXL"
               }
             ],
             "Werwulf": [
@@ -217510,7 +217924,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617483+00:00",
+          "collected_at": "2026-12-22T23:06:59.086196+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -218081,6 +218495,16 @@
             "format": "undefined"
           },
           {
+            "showtime": "1:00pm",
+            "showtime_id": "149837293",
+            "format": "GXL"
+          },
+          {
+            "showtime": "1:00pm",
+            "showtime_id": "149837571",
+            "format": "GXL"
+          },
+          {
             "showtime": "3:00pm",
             "showtime_id": "149072356",
             "format": "undefined"
@@ -218089,6 +218513,16 @@
             "showtime": "3:00pm",
             "showtime_id": "149072571",
             "format": "undefined"
+          },
+          {
+            "showtime": "4:15pm",
+            "showtime_id": "149837292",
+            "format": "GXL"
+          },
+          {
+            "showtime": "4:15pm",
+            "showtime_id": "149837572",
+            "format": "GXL"
           },
           {
             "showtime": "6:00pm",
@@ -218101,6 +218535,16 @@
             "format": "undefined"
           },
           {
+            "showtime": "7:30pm",
+            "showtime_id": "149837290",
+            "format": "GXL"
+          },
+          {
+            "showtime": "7:30pm",
+            "showtime_id": "149837573",
+            "format": "GXL"
+          },
+          {
             "showtime": "9:00pm",
             "showtime_id": "149072358",
             "format": "undefined"
@@ -218109,6 +218553,16 @@
             "showtime": "9:00pm",
             "showtime_id": "149072573",
             "format": "undefined"
+          },
+          {
+            "showtime": "10:45pm",
+            "showtime_id": "149837291",
+            "format": "GXL"
+          },
+          {
+            "showtime": "10:45pm",
+            "showtime_id": "149837574",
+            "format": "GXL"
           }
         ],
         "Werwulf": [
@@ -218329,7 +218783,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617477+00:00",
+          "collected_at": "2026-12-22T23:06:59.086205+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -218853,7 +219307,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617490+00:00",
+          "collected_at": "2026-12-22T23:06:59.086215+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -219260,9 +219714,19 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "1:30pm",
+                "showtime_id": "149872194",
+                "format": "XL at AMC"
+              },
+              {
                 "showtime": "4:15pm",
                 "showtime_id": "149107986",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:45pm",
+                "showtime_id": "149872195",
+                "format": "XL at AMC"
               },
               {
                 "showtime": "7:00pm",
@@ -219270,9 +219734,19 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "8:00pm",
+                "showtime_id": "149872197",
+                "format": "XL at AMC"
+              },
+              {
                 "showtime": "10:15pm",
                 "showtime_id": "149108258",
                 "format": "RealD 3D"
+              },
+              {
+                "showtime": "11:00pm",
+                "showtime_id": "149872199",
+                "format": "XL at AMC"
               }
             ],
             "Werwulf": [
@@ -219341,13 +219815,13 @@
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "9:30pm",
+                "showtime": "11:00pm",
                 "showtime_id": "149107993",
-                "format": "Laser at AMC"
+                "format": "RealD 3D"
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617598+00:00",
+          "collected_at": "2026-12-22T23:06:59.086295+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -219683,9 +220157,19 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "1:30pm",
+            "showtime_id": "149872194",
+            "format": "XL at AMC"
+          },
+          {
             "showtime": "4:15pm",
             "showtime_id": "149107986",
             "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:45pm",
+            "showtime_id": "149872195",
+            "format": "XL at AMC"
           },
           {
             "showtime": "7:00pm",
@@ -219693,9 +220177,19 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "8:00pm",
+            "showtime_id": "149872197",
+            "format": "XL at AMC"
+          },
+          {
             "showtime": "10:15pm",
             "showtime_id": "149108258",
             "format": "RealD 3D"
+          },
+          {
+            "showtime": "11:00pm",
+            "showtime_id": "149872199",
+            "format": "XL at AMC"
           }
         ],
         "Werwulf": [
@@ -219764,9 +220258,9 @@
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:30pm",
+            "showtime": "11:00pm",
             "showtime_id": "149107993",
-            "format": "Laser at AMC"
+            "format": "RealD 3D"
           }
         ]
       }
@@ -219784,13 +220278,28 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "1:30pm",
+                "showtime_id": "149855926",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:15pm",
                 "showtime_id": "149112724",
                 "format": "RealD 3D"
               },
               {
+                "showtime": "4:40pm",
+                "showtime_id": "149855925",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "6:30pm",
                 "showtime_id": "149112663",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:55pm",
+                "showtime_id": "149855924",
                 "format": "Laser at AMC"
               },
               {
@@ -219808,6 +220317,11 @@
               {
                 "showtime": "5:00pm",
                 "showtime_id": "148848603",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:30pm",
+                "showtime_id": "149855813",
                 "format": "Laser at AMC"
               },
               {
@@ -219866,7 +220380,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617511+00:00",
+          "collected_at": "2026-12-22T23:06:59.086234+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -220177,13 +220691,28 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "1:30pm",
+            "showtime_id": "149855926",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "3:15pm",
             "showtime_id": "149112724",
             "format": "RealD 3D"
           },
           {
+            "showtime": "4:40pm",
+            "showtime_id": "149855925",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "6:30pm",
             "showtime_id": "149112663",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "7:55pm",
+            "showtime_id": "149855924",
             "format": "Laser at AMC"
           },
           {
@@ -220201,6 +220730,11 @@
           {
             "showtime": "5:00pm",
             "showtime_id": "148848603",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:30pm",
+            "showtime_id": "149855813",
             "format": "Laser at AMC"
           },
           {
@@ -220355,7 +220889,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617517+00:00",
+          "collected_at": "2026-12-22T23:06:59.086242+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -220854,7 +221388,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617531+00:00",
+          "collected_at": "2026-12-22T23:06:59.086251+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -220983,7 +221517,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.618043+00:00",
+          "collected_at": "2026-12-22T23:06:59.086498+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -221406,7 +221940,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617538+00:00",
+          "collected_at": "2026-12-22T23:06:59.086259+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -223035,7 +223569,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617557+00:00",
+          "collected_at": "2026-12-22T23:06:59.086270+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -224318,7 +224852,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617591+00:00",
+          "collected_at": "2026-12-22T23:06:59.086287+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -224875,6 +225409,11 @@
                 "format": "PRIME 3D"
               },
               {
+                "showtime": "4:50pm",
+                "showtime_id": "149854995",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "6:00pm",
                 "showtime_id": "149183027",
                 "format": "Laser at AMC"
@@ -224883,6 +225422,11 @@
                 "showtime": "6:55pm",
                 "showtime_id": "149182980",
                 "format": "PRIME 3D"
+              },
+              {
+                "showtime": "8:00pm",
+                "showtime_id": "149854861",
+                "format": "Laser at AMC"
               },
               {
                 "showtime": "9:10pm",
@@ -224907,6 +225451,11 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "7:00pm",
+                "showtime_id": "149854443",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "8:00pm",
                 "showtime_id": "148948637",
                 "format": "Laser at AMC"
@@ -224915,6 +225464,11 @@
                 "showtime": "10:00pm",
                 "showtime_id": "148948674",
                 "format": "PRIME at AMC"
+              },
+              {
+                "showtime": "10:50pm",
+                "showtime_id": "149854242",
+                "format": "Laser at AMC"
               }
             ],
             "Mr. Irrelevant": [
@@ -224926,6 +225480,11 @@
               {
                 "showtime": "3:00pm",
                 "showtime_id": "149715829",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:10pm",
+                "showtime_id": "149854323",
                 "format": "Laser at AMC"
               },
               {
@@ -224946,6 +225505,11 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "1:15pm",
+                "showtime_id": "149854199",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "1:40pm",
                 "showtime_id": "149161134",
                 "format": "RealD 3D"
@@ -224956,13 +225520,23 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "6:45pm",
+                "showtime_id": "149854658",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "7:00pm",
                 "showtime_id": "149161130",
                 "format": "RealD 3D"
+              },
+              {
+                "showtime": "9:55pm",
+                "showtime_id": "149854198",
+                "format": "Laser at AMC"
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617725+00:00",
+          "collected_at": "2026-12-22T23:06:59.086368+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -225383,6 +225957,11 @@
             "format": "PRIME 3D"
           },
           {
+            "showtime": "4:50pm",
+            "showtime_id": "149854995",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "6:00pm",
             "showtime_id": "149183027",
             "format": "Laser at AMC"
@@ -225391,6 +225970,11 @@
             "showtime": "6:55pm",
             "showtime_id": "149182980",
             "format": "PRIME 3D"
+          },
+          {
+            "showtime": "8:00pm",
+            "showtime_id": "149854861",
+            "format": "Laser at AMC"
           },
           {
             "showtime": "9:10pm",
@@ -225415,6 +225999,11 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "7:00pm",
+            "showtime_id": "149854443",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "8:00pm",
             "showtime_id": "148948637",
             "format": "Laser at AMC"
@@ -225423,6 +226012,11 @@
             "showtime": "10:00pm",
             "showtime_id": "148948674",
             "format": "PRIME at AMC"
+          },
+          {
+            "showtime": "10:50pm",
+            "showtime_id": "149854242",
+            "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
@@ -225434,6 +226028,11 @@
           {
             "showtime": "3:00pm",
             "showtime_id": "149715829",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:10pm",
+            "showtime_id": "149854323",
             "format": "Laser at AMC"
           },
           {
@@ -225454,6 +226053,11 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "1:15pm",
+            "showtime_id": "149854199",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "1:40pm",
             "showtime_id": "149161134",
             "format": "RealD 3D"
@@ -225464,9 +226068,19 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "6:45pm",
+            "showtime_id": "149854658",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "7:00pm",
             "showtime_id": "149161130",
             "format": "RealD 3D"
+          },
+          {
+            "showtime": "9:55pm",
+            "showtime_id": "149854198",
+            "format": "Laser at AMC"
           }
         ]
       }
@@ -225484,8 +226098,28 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "1:00pm",
+                "showtime_id": "149855004",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "2:00pm",
+                "showtime_id": "149854537",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:15pm",
                 "showtime_id": "149086551",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:15pm",
+                "showtime_id": "149855006",
+                "format": "RealD 3D"
+              },
+              {
+                "showtime": "5:15pm",
+                "showtime_id": "149854538",
                 "format": "Laser at AMC"
               },
               {
@@ -225494,9 +226128,24 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "7:30pm",
+                "showtime_id": "149855007",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "8:30pm",
+                "showtime_id": "149854540",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "9:40pm",
                 "showtime_id": "149086553",
                 "format": "RealD 3D"
+              },
+              {
+                "showtime": "10:45pm",
+                "showtime_id": "149855009",
+                "format": "Laser at AMC"
               }
             ],
             "Werwulf": [
@@ -225511,8 +226160,18 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "6:15pm",
+                "showtime_id": "149854529",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "8:00pm",
                 "showtime_id": "148877786",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:30pm",
+                "showtime_id": "149854531",
                 "format": "Laser at AMC"
               },
               {
@@ -225541,12 +226200,22 @@
                 "showtime": "9:20pm",
                 "showtime_id": "149086290",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "11:00pm",
+                "showtime_id": "149854296",
+                "format": "Laser at AMC"
               }
             ],
             "The Angry Birds Movie 3": [
               {
                 "showtime": "11:15am",
                 "showtime_id": "149086436",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "11:15am",
+                "showtime_id": "149855162",
                 "format": "Laser at AMC"
               },
               {
@@ -225568,10 +226237,15 @@
                 "showtime": "10:00pm",
                 "showtime_id": "149086771",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:00pm",
+                "showtime_id": "149855163",
+                "format": "RealD 3D"
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617605+00:00",
+          "collected_at": "2026-12-22T23:06:59.086305+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -225897,8 +226571,28 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "1:00pm",
+            "showtime_id": "149855004",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "2:00pm",
+            "showtime_id": "149854537",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "3:15pm",
             "showtime_id": "149086551",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:15pm",
+            "showtime_id": "149855006",
+            "format": "RealD 3D"
+          },
+          {
+            "showtime": "5:15pm",
+            "showtime_id": "149854538",
             "format": "Laser at AMC"
           },
           {
@@ -225907,9 +226601,24 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "7:30pm",
+            "showtime_id": "149855007",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "8:30pm",
+            "showtime_id": "149854540",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "9:40pm",
             "showtime_id": "149086553",
             "format": "RealD 3D"
+          },
+          {
+            "showtime": "10:45pm",
+            "showtime_id": "149855009",
+            "format": "Laser at AMC"
           }
         ],
         "Werwulf": [
@@ -225924,8 +226633,18 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "6:15pm",
+            "showtime_id": "149854529",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "8:00pm",
             "showtime_id": "148877786",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:30pm",
+            "showtime_id": "149854531",
             "format": "Laser at AMC"
           },
           {
@@ -225954,12 +226673,22 @@
             "showtime": "9:20pm",
             "showtime_id": "149086290",
             "format": "Laser at AMC"
+          },
+          {
+            "showtime": "11:00pm",
+            "showtime_id": "149854296",
+            "format": "Laser at AMC"
           }
         ],
         "The Angry Birds Movie 3": [
           {
             "showtime": "11:15am",
             "showtime_id": "149086436",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "11:15am",
+            "showtime_id": "149855162",
             "format": "Laser at AMC"
           },
           {
@@ -225981,6 +226710,11 @@
             "showtime": "10:00pm",
             "showtime_id": "149086771",
             "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "149855163",
+            "format": "RealD 3D"
           }
         ]
       }
@@ -226704,7 +227438,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617632+00:00",
+          "collected_at": "2026-12-22T23:06:59.086317+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -227211,13 +227945,28 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "2:30pm",
+                "showtime_id": "149769103",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "4:10pm",
                 "showtime_id": "149349996",
                 "format": "RealD 3D"
               },
               {
+                "showtime": "5:40pm",
+                "showtime_id": "149769104",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "7:30pm",
                 "showtime_id": "149349995",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:00pm",
+                "showtime_id": "149769105",
                 "format": "Laser at AMC"
               }
             ],
@@ -227235,6 +227984,11 @@
               {
                 "showtime": "8:20pm",
                 "showtime_id": "148922732",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:45pm",
+                "showtime_id": "149769146",
                 "format": "Laser at AMC"
               }
             ],
@@ -227278,7 +228032,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-21T18:44:13.289054+00:00",
+          "collected_at": "2026-12-22T23:06:59.086324+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -227690,154 +228444,99 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-26",
+      "show_date": "2026-12-24",
       "movies": {
         "Jumanji: Open World": [
           {
-            "showtime": "10:10am",
-            "showtime_id": "149349870",
+            "showtime": "12:45pm",
+            "showtime_id": "149349997",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "12:15pm",
-            "showtime_id": "149769145",
+            "showtime": "2:30pm",
+            "showtime_id": "149769103",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:20pm",
-            "showtime_id": "149349869",
+            "showtime": "4:10pm",
+            "showtime_id": "149349996",
             "format": "RealD 3D"
           },
           {
-            "showtime": "3:25pm",
-            "showtime_id": "149769144",
+            "showtime": "5:40pm",
+            "showtime_id": "149769104",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:35pm",
-            "showtime_id": "149349867",
+            "showtime": "7:30pm",
+            "showtime_id": "149349995",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:40pm",
-            "showtime_id": "149769142",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "7:45pm",
-            "showtime_id": "149349868",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "9:50pm",
-            "showtime_id": "149769143",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:50pm",
-            "showtime_id": "149349888",
+            "showtime": "9:00pm",
+            "showtime_id": "149769105",
             "format": "Laser at AMC"
           }
         ],
         "Werwulf": [
           {
-            "showtime": "10:00am",
-            "showtime_id": "148922729",
+            "showtime": "2:00pm",
+            "showtime_id": "148922730",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:15pm",
-            "showtime_id": "148922728",
+            "showtime": "5:15pm",
+            "showtime_id": "148922731",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:10pm",
-            "showtime_id": "149769127",
+            "showtime": "8:20pm",
+            "showtime_id": "148922732",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:30pm",
-            "showtime_id": "148922726",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "7:40pm",
-            "showtime_id": "148922725",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:05pm",
-            "showtime_id": "149769226",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "11:00pm",
-            "showtime_id": "148922727",
+            "showtime": "9:45pm",
+            "showtime_id": "149769146",
             "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
           {
-            "showtime": "10:40am",
-            "showtime_id": "149349942",
+            "showtime": "1:35pm",
+            "showtime_id": "149349950",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:45pm",
-            "showtime_id": "149349941",
+            "showtime": "4:45pm",
+            "showtime_id": "149349949",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:50pm",
-            "showtime_id": "149349940",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "7:55pm",
-            "showtime_id": "149349938",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "11:00pm",
-            "showtime_id": "149349939",
+            "showtime": "7:50pm",
+            "showtime_id": "149349948",
             "format": "Laser at AMC"
           }
         ],
         "The Angry Birds Movie 3": [
           {
-            "showtime": "10:30am",
-            "showtime_id": "149350002",
+            "showtime": "11:00am",
+            "showtime_id": "149350069",
             "format": "RealD 3D"
           },
           {
-            "showtime": "1:25pm",
-            "showtime_id": "149350001",
+            "showtime": "1:40pm",
+            "showtime_id": "149350068",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "3:45pm",
-            "showtime_id": "149769214",
+            "showtime": "4:25pm",
+            "showtime_id": "149350067",
             "format": "RealD 3D"
           },
           {
-            "showtime": "4:20pm",
-            "showtime_id": "149350000",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "7:25pm",
-            "showtime_id": "149349998",
+            "showtime": "7:05pm",
+            "showtime_id": "149350066",
             "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:00pm",
-            "showtime_id": "149769215",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "10:05pm",
-            "showtime_id": "149349999",
-            "format": "RealD 3D"
           }
         ]
       }
@@ -228487,6 +229186,11 @@
                 "showtime": "9:15pm",
                 "showtime_id": "149034707",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:15pm",
+                "showtime_id": "149768177",
+                "format": "Laser at AMC"
               }
             ],
             "Werwulf": [
@@ -228521,9 +229225,19 @@
                 "showtime": "8:00pm",
                 "showtime_id": "149034922",
                 "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:30pm",
+                "showtime_id": "149768211",
+                "format": "Laser at AMC"
               }
             ],
             "The Angry Birds Movie 3": [
+              {
+                "showtime": "10:00am",
+                "showtime_id": "149768194",
+                "format": "Laser at AMC"
+              },
               {
                 "showtime": "12:30pm",
                 "showtime_id": "149034789",
@@ -228545,13 +229259,13 @@
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "9:30pm",
+                "showtime": "9:00pm",
                 "showtime_id": "149034951",
                 "format": "Laser at AMC"
               }
             ]
           },
-          "collected_at": "2026-12-21T18:44:13.289079+00:00",
+          "collected_at": "2026-12-22T23:06:59.086331+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -228963,143 +229677,118 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-25",
+      "show_date": "2026-12-24",
       "movies": {
         "Jumanji: Open World": [
           {
-            "showtime": "10:15am",
-            "showtime_id": "149546254",
-            "format": "Laser at AMC"
-          },
-          {
             "showtime": "12:15pm",
-            "showtime_id": "149034708",
+            "showtime_id": "149034705",
             "format": "Laser at AMC"
           },
           {
             "showtime": "1:15pm",
-            "showtime_id": "149546253",
+            "showtime_id": "149559052",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "2:30pm",
-            "showtime_id": "149768220",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "3:30pm",
-            "showtime_id": "149034801",
+            "showtime": "3:00pm",
+            "showtime_id": "149034803",
             "format": "RealD 3D"
           },
           {
             "showtime": "4:15pm",
-            "showtime_id": "149546252",
+            "showtime_id": "149559053",
             "format": "Laser at AMC"
           },
           {
             "showtime": "6:00pm",
-            "showtime_id": "149034703",
+            "showtime_id": "149034706",
             "format": "Laser at AMC"
           },
           {
             "showtime": "7:15pm",
-            "showtime_id": "149546251",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "8:00pm",
-            "showtime_id": "149768222",
+            "showtime_id": "149559054",
             "format": "Laser at AMC"
           },
           {
             "showtime": "9:15pm",
-            "showtime_id": "149034704",
+            "showtime_id": "149034707",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:30pm",
-            "showtime_id": "149739326",
+            "showtime": "10:15pm",
+            "showtime_id": "149768177",
             "format": "Laser at AMC"
           }
         ],
         "Werwulf": [
           {
-            "showtime": "12:30pm",
-            "showtime_id": "148760023",
-            "format": "Laser at AMC"
-          },
-          {
             "showtime": "3:00pm",
-            "showtime_id": "148760065",
+            "showtime_id": "148760067",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:45pm",
-            "showtime_id": "148759940",
+            "showtime": "6:15pm",
+            "showtime_id": "148759937",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:00pm",
-            "showtime_id": "148759942",
+            "showtime": "9:30pm",
+            "showtime_id": "148759939",
             "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
           {
-            "showtime": "11:15am",
-            "showtime_id": "149559055",
+            "showtime": "1:45pm",
+            "showtime_id": "149034920",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "2:15pm",
-            "showtime_id": "149034923",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "4:45pm",
-            "showtime_id": "149034857",
+            "showtime": "5:00pm",
+            "showtime_id": "149034921",
             "format": "Laser at AMC"
           },
           {
             "showtime": "8:00pm",
-            "showtime_id": "149034924",
+            "showtime_id": "149034922",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "11:00pm",
-            "showtime_id": "149768379",
+            "showtime": "10:30pm",
+            "showtime_id": "149768211",
             "format": "Laser at AMC"
           }
         ],
         "The Angry Birds Movie 3": [
           {
             "showtime": "10:00am",
-            "showtime_id": "149183707",
+            "showtime_id": "149768194",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "12:45pm",
-            "showtime_id": "149034788",
+            "showtime": "12:30pm",
+            "showtime_id": "149034789",
             "format": "Laser at AMC"
           },
           {
             "showtime": "3:15pm",
-            "showtime_id": "149034693",
+            "showtime_id": "149034695",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:30pm",
-            "showtime_id": "149034784",
+            "showtime": "5:15pm",
+            "showtime_id": "149034786",
             "format": "RealD 3D"
           },
           {
-            "showtime": "7:45pm",
-            "showtime_id": "149034785",
+            "showtime": "8:00pm",
+            "showtime_id": "149034787",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:30pm",
-            "showtime_id": "149034952",
+            "showtime": "9:00pm",
+            "showtime_id": "149034951",
             "format": "Laser at AMC"
           }
         ]
@@ -229220,7 +229909,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617657+00:00",
+          "collected_at": "2026-12-22T23:06:59.086336+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -229834,7 +230523,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617671+00:00",
+          "collected_at": "2026-12-22T23:06:59.086348+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -232694,7 +233383,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-21T18:44:13.289149+00:00",
+          "collected_at": "2026-12-22T23:06:59.086356+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -233011,103 +233700,98 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-26",
+      "show_date": "2026-12-24",
       "movies": {
         "Jumanji: Open World": [
           {
-            "showtime": "10:15am",
-            "showtime_id": "149186492",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "1:15pm",
-            "showtime_id": "149186491",
+            "showtime": "1:00pm",
+            "showtime_id": "149186482",
             "format": "Laser at AMC"
           },
           {
             "showtime": "4:15pm",
-            "showtime_id": "149186490",
+            "showtime_id": "149186481",
             "format": "RealD 3D"
           },
           {
             "showtime": "7:15pm",
-            "showtime_id": "149186488",
+            "showtime_id": "149186551",
             "format": "Laser at AMC"
           },
           {
             "showtime": "10:15pm",
-            "showtime_id": "149186489",
+            "showtime_id": "149186569",
             "format": "RealD 3D"
           }
         ],
         "Werwulf": [
           {
-            "showtime": "10:45am",
-            "showtime_id": "149016848",
+            "showtime": "2:00pm",
+            "showtime_id": "149016838",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:50pm",
-            "showtime_id": "149016847",
+            "showtime": "4:35pm",
+            "showtime_id": "149016876",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "5:00pm",
-            "showtime_id": "149016846",
+            "showtime": "7:45pm",
+            "showtime_id": "149016877",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:00pm",
-            "showtime_id": "149016845",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:30pm",
-            "showtime_id": "149016874",
+            "showtime": "10:45pm",
+            "showtime_id": "149016878",
             "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
           {
             "showtime": "12:45pm",
-            "showtime_id": "149186694",
+            "showtime_id": "149186685",
             "format": "Laser at AMC"
           },
           {
             "showtime": "3:45pm",
-            "showtime_id": "149186693",
+            "showtime_id": "149186684",
             "format": "Laser at AMC"
           },
           {
             "showtime": "6:45pm",
-            "showtime_id": "149186691",
+            "showtime_id": "149186682",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:45pm",
-            "showtime_id": "149186692",
+            "showtime": "9:50pm",
+            "showtime_id": "149186683",
             "format": "Laser at AMC"
           }
         ],
         "The Angry Birds Movie 3": [
           {
-            "showtime": "12:45pm",
-            "showtime_id": "149186624",
+            "showtime": "10:30am",
+            "showtime_id": "149186556",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "1:15pm",
+            "showtime_id": "149186554",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "3:45pm",
+            "showtime_id": "149186553",
             "format": "RealD 3D"
           },
           {
-            "showtime": "3:30pm",
-            "showtime_id": "149186623",
+            "showtime": "6:30pm",
+            "showtime_id": "149186552",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:15pm",
-            "showtime_id": "149186621",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "9:00pm",
-            "showtime_id": "149186622",
+            "showtime": "9:15pm",
+            "showtime_id": "149186555",
             "format": "RealD 3D"
           }
         ]
@@ -239457,6 +240141,11 @@
             ],
             "Werwulf": [
               {
+                "showtime": "2:00pm",
+                "showtime_id": "149853608",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "2:45pm",
                 "showtime_id": "149531672",
                 "format": "Laser at AMC"
@@ -239467,13 +240156,23 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "7:50pm",
+                "showtime_id": "149853607",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "8:45pm",
                 "showtime_id": "149531670",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:20pm",
+                "showtime_id": "149853560",
                 "format": "Laser at AMC"
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617839+00:00",
+          "collected_at": "2026-12-22T23:06:59.086420+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -239654,6 +240353,11 @@
         ],
         "Werwulf": [
           {
+            "showtime": "2:00pm",
+            "showtime_id": "149853608",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "2:45pm",
             "showtime_id": "149531672",
             "format": "Laser at AMC"
@@ -239664,8 +240368,18 @@
             "format": "Laser at AMC"
           },
           {
+            "showtime": "7:50pm",
+            "showtime_id": "149853607",
+            "format": "Laser at AMC"
+          },
+          {
             "showtime": "8:45pm",
             "showtime_id": "149531670",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:20pm",
+            "showtime_id": "149853560",
             "format": "Laser at AMC"
           }
         ]
@@ -242389,7 +243103,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617825+00:00",
+          "collected_at": "2026-12-22T23:06:59.086411+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-25": {
@@ -243675,7 +244389,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.619105+00:00",
+          "collected_at": "2026-12-22T23:06:59.086549+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-24": {
@@ -243747,7 +244461,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617413+00:00",
+          "collected_at": "2026-12-22T23:06:59.086381+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -244121,7 +244835,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617570+00:00",
+          "collected_at": "2026-12-22T23:06:59.086279+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -245067,7 +245781,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617664+00:00",
+          "collected_at": "2026-12-22T23:06:59.086342+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-27": {
@@ -246293,6 +247007,11 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "12:50pm",
+                "showtime_id": "149787353",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:10pm",
                 "showtime_id": "149014889",
                 "format": "RealD 3D"
@@ -246300,6 +247019,11 @@
               {
                 "showtime": "6:20pm",
                 "showtime_id": "149014888",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:00pm",
+                "showtime_id": "149787354",
                 "format": "Laser at AMC"
               },
               {
@@ -246380,7 +247104,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-21T18:44:13.289249+00:00",
+          "collected_at": "2026-12-22T23:06:59.086398+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -246648,134 +247372,109 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-27",
+      "show_date": "2026-12-24",
       "movies": {
         "Jumanji: Open World": [
           {
-            "showtime": "11:00am",
-            "showtime_id": "149787474",
-            "format": "XL at AMC"
-          },
-          {
             "showtime": "12:00pm",
-            "showtime_id": "149787490",
+            "showtime_id": "149014890",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:05pm",
-            "showtime_id": "149014904",
+            "showtime": "12:50pm",
+            "showtime_id": "149787353",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "3:10pm",
+            "showtime_id": "149014889",
             "format": "RealD 3D"
           },
           {
-            "showtime": "3:20pm",
-            "showtime_id": "149787491",
+            "showtime": "6:20pm",
+            "showtime_id": "149014888",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:15pm",
-            "showtime_id": "149014903",
-            "format": "Open Caption (On-screen Subtitles)"
-          },
-          {
-            "showtime": "6:00pm",
-            "showtime_id": "149787476",
-            "format": "XL at AMC"
-          },
-          {
-            "showtime": "6:45pm",
-            "showtime_id": "149787492",
+            "showtime": "7:00pm",
+            "showtime_id": "149787354",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:30pm",
-            "showtime_id": "149014901",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "10:00pm",
-            "showtime_id": "149787493",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:50pm",
-            "showtime_id": "149014902",
+            "showtime": "9:20pm",
+            "showtime_id": "149366910",
             "format": "Laser at AMC"
           }
         ],
         "Werwulf": [
           {
-            "showtime": "10:00am",
-            "showtime_id": "148753412",
-            "format": "Open Caption (On-screen Subtitles)"
-          },
-          {
-            "showtime": "1:15pm",
-            "showtime_id": "148753413",
+            "showtime": "2:00pm",
+            "showtime_id": "148753399",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:30pm",
-            "showtime_id": "148753414",
+            "showtime": "5:15pm",
+            "showtime_id": "148753400",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:45pm",
-            "showtime_id": "148753415",
+            "showtime": "8:30pm",
+            "showtime_id": "148753401",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "11:00pm",
-            "showtime_id": "148753416",
+            "showtime": "9:30pm",
+            "showtime_id": "149366913",
             "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
           {
-            "showtime": "12:45pm",
-            "showtime_id": "149014806",
+            "showtime": "12:00pm",
+            "showtime_id": "149014842",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:00pm",
-            "showtime_id": "149014807",
+            "showtime": "3:10pm",
+            "showtime_id": "149014843",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:15pm",
-            "showtime_id": "149014808",
+            "showtime": "6:15pm",
+            "showtime_id": "149014844",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:30pm",
-            "showtime_id": "149014809",
+            "showtime": "9:25pm",
+            "showtime_id": "149366908",
             "format": "Laser at AMC"
           }
         ],
         "The Angry Birds Movie 3": [
           {
-            "showtime": "10:35am",
-            "showtime_id": "149014711",
+            "showtime": "11:15am",
+            "showtime_id": "149014733",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:20pm",
-            "showtime_id": "149014712",
-            "format": "Open Caption (On-screen Subtitles)"
-          },
-          {
-            "showtime": "4:00pm",
-            "showtime_id": "149014713",
+            "showtime": "1:55pm",
+            "showtime_id": "149014734",
             "format": "RealD 3D"
           },
           {
-            "showtime": "6:45pm",
-            "showtime_id": "149014714",
+            "showtime": "4:35pm",
+            "showtime_id": "149014735",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:30pm",
-            "showtime_id": "149014715",
+            "showtime": "7:15pm",
+            "showtime_id": "149014736",
             "format": "RealD 3D"
+          },
+          {
+            "showtime": "9:00pm",
+            "showtime_id": "149366918",
+            "format": "Laser at AMC"
           }
         ]
       }
@@ -246954,7 +247653,7 @@
               {
                 "showtime": "12:00pm",
                 "showtime_id": "149064863",
-                "format": "Laser at AMC"
+                "format": "undefined"
               },
               {
                 "showtime": "1:10pm",
@@ -246969,7 +247668,7 @@
               {
                 "showtime": "3:10pm",
                 "showtime_id": "149064861",
-                "format": "Laser at AMC"
+                "format": "undefined"
               },
               {
                 "showtime": "4:20pm",
@@ -246984,7 +247683,7 @@
               {
                 "showtime": "6:20pm",
                 "showtime_id": "149064859",
-                "format": "Laser at AMC"
+                "format": "undefined"
               },
               {
                 "showtime": "7:30pm",
@@ -247026,7 +247725,7 @@
               {
                 "showtime": "9:30pm",
                 "showtime_id": "148810457",
-                "format": "Laser at AMC"
+                "format": "Thrills & Chills"
               },
               {
                 "showtime": "10:40pm",
@@ -247084,7 +247783,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617496+00:00",
+          "collected_at": "2026-12-22T23:06:59.086224+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -247433,7 +248132,7 @@
           {
             "showtime": "12:00pm",
             "showtime_id": "149064863",
-            "format": "Laser at AMC"
+            "format": "undefined"
           },
           {
             "showtime": "1:10pm",
@@ -247448,7 +248147,7 @@
           {
             "showtime": "3:10pm",
             "showtime_id": "149064861",
-            "format": "Laser at AMC"
+            "format": "undefined"
           },
           {
             "showtime": "4:20pm",
@@ -247463,7 +248162,7 @@
           {
             "showtime": "6:20pm",
             "showtime_id": "149064859",
-            "format": "Laser at AMC"
+            "format": "undefined"
           },
           {
             "showtime": "7:30pm",
@@ -247505,7 +248204,7 @@
           {
             "showtime": "9:30pm",
             "showtime_id": "148810457",
-            "format": "Laser at AMC"
+            "format": "Thrills & Chills"
           },
           {
             "showtime": "10:40pm",
@@ -250201,7 +250900,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617618+00:00",
+          "collected_at": "2026-12-22T23:06:59.086311+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -250617,6 +251316,11 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "12:45pm",
+                "showtime_id": "149788044",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "3:15pm",
                 "showtime_id": "149062418",
                 "format": "Laser at AMC"
@@ -250627,7 +251331,12 @@
                 "format": "Laser at AMC"
               },
               {
-                "showtime": "10:00pm",
+                "showtime": "8:30pm",
+                "showtime_id": "149788030",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:45pm",
                 "showtime_id": "149062424",
                 "format": "Laser at AMC"
               }
@@ -250639,13 +251348,33 @@
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "3:00pm",
+                "showtime_id": "149788011",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "5:05pm",
                 "showtime_id": "148806253",
                 "format": "Laser at AMC"
               },
               {
+                "showtime": "5:30pm",
+                "showtime_id": "149788033",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:30pm",
+                "showtime_id": "149788041",
+                "format": "Laser at AMC"
+              },
+              {
                 "showtime": "8:10pm",
                 "showtime_id": "148806254",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:30pm",
+                "showtime_id": "149788042",
                 "format": "Laser at AMC"
               }
             ],
@@ -250663,6 +251392,11 @@
               {
                 "showtime": "6:15pm",
                 "showtime_id": "149070087",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:15pm",
+                "showtime_id": "149788076",
                 "format": "Laser at AMC"
               },
               {
@@ -250699,7 +251433,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-21T18:44:13.289382+00:00",
+          "collected_at": "2026-12-22T23:06:59.086427+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-26": {
@@ -251097,199 +251831,129 @@
         }
       },
       "showtime_window_version": "sat-sun-10-23-v1",
-      "show_date": "2026-12-27",
+      "show_date": "2026-12-24",
       "movies": {
         "Jumanji: Open World": [
           {
-            "showtime": "10:40am",
-            "showtime_id": "149810348",
+            "showtime": "12:00pm",
+            "showtime_id": "149062416",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "11:30am",
-            "showtime_id": "149810411",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "12:10pm",
-            "showtime_id": "149062085",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "2:00pm",
-            "showtime_id": "149810350",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "2:35pm",
-            "showtime_id": "149810414",
+            "showtime": "12:45pm",
+            "showtime_id": "149788044",
             "format": "Laser at AMC"
           },
           {
             "showtime": "3:15pm",
-            "showtime_id": "149062087",
+            "showtime_id": "149062418",
             "format": "Laser at AMC"
-          },
-          {
-            "showtime": "4:15pm",
-            "showtime_id": "149810231",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "5:45pm",
-            "showtime_id": "149810398",
-            "format": "RealD 3D"
           },
           {
             "showtime": "6:30pm",
-            "showtime_id": "149062089",
-            "format": "RealD 3D"
-          },
-          {
-            "showtime": "8:30pm",
-            "showtime_id": "149810356",
+            "showtime_id": "149062422",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "10:45pm",
-            "showtime_id": "149062180",
+            "showtime": "8:30pm",
+            "showtime_id": "149788030",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:45pm",
+            "showtime_id": "149062424",
             "format": "Laser at AMC"
           }
         ],
         "Werwulf": [
           {
-            "showtime": "10:30am",
-            "showtime_id": "149810293",
+            "showtime": "2:00pm",
+            "showtime_id": "148806252",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "11:30am",
-            "showtime_id": "148806122",
+            "showtime": "3:00pm",
+            "showtime_id": "149788011",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:30pm",
-            "showtime_id": "149810295",
+            "showtime": "5:05pm",
+            "showtime_id": "148806253",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "2:30pm",
-            "showtime_id": "148806121",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "4:30pm",
-            "showtime_id": "149810297",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "5:25pm",
-            "showtime_id": "148806119",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "6:45pm",
-            "showtime_id": "149810477",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "7:15pm",
-            "showtime_id": "149810207",
+            "showtime": "5:30pm",
+            "showtime_id": "149788033",
             "format": "Laser at AMC"
           },
           {
             "showtime": "7:30pm",
-            "showtime_id": "149810298",
+            "showtime_id": "149788041",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:30pm",
-            "showtime_id": "148806120",
+            "showtime": "8:10pm",
+            "showtime_id": "148806254",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "8:45pm",
-            "showtime_id": "149810449",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "9:45pm",
-            "showtime_id": "149810276",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:45pm",
-            "showtime_id": "149810463",
+            "showtime": "10:30pm",
+            "showtime_id": "149788042",
             "format": "Laser at AMC"
           }
         ],
         "Mr. Irrelevant": [
           {
-            "showtime": "10:10am",
-            "showtime_id": "149070112",
+            "showtime": "12:00pm",
+            "showtime_id": "149070085",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:15pm",
-            "showtime_id": "149070113",
+            "showtime": "3:10pm",
+            "showtime_id": "149070086",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "4:20pm",
-            "showtime_id": "149070114",
+            "showtime": "6:15pm",
+            "showtime_id": "149070087",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "7:25pm",
-            "showtime_id": "149070115",
+            "showtime": "7:15pm",
+            "showtime_id": "149788076",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "9:45pm",
-            "showtime_id": "149810479",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "10:35pm",
-            "showtime_id": "149070133",
+            "showtime": "9:15pm",
+            "showtime_id": "149070088",
             "format": "Laser at AMC"
           }
         ],
         "The Angry Birds Movie 3": [
           {
-            "showtime": "10:35am",
-            "showtime_id": "149070188",
+            "showtime": "10:20am",
+            "showtime_id": "149070091",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "1:10pm",
-            "showtime_id": "149070189",
+            "showtime": "12:55pm",
+            "showtime_id": "149070092",
             "format": "RealD 3D"
           },
           {
-            "showtime": "3:45pm",
-            "showtime_id": "149070190",
+            "showtime": "3:30pm",
+            "showtime_id": "149070093",
             "format": "Laser at AMC"
           },
           {
-            "showtime": "6:00pm",
-            "showtime_id": "149810445",
-            "format": "Laser at AMC"
-          },
-          {
-            "showtime": "6:25pm",
-            "showtime_id": "149070191",
+            "showtime": "6:10pm",
+            "showtime_id": "149070094",
             "format": "RealD 3D"
           },
           {
-            "showtime": "9:00pm",
-            "showtime_id": "149070192",
+            "showtime": "8:45pm",
+            "showtime_id": "149070095",
             "format": "Laser at AMC"
-          },
-          {
-            "showtime": "9:00pm",
-            "showtime_id": "149810418",
-            "format": "RealD 3D"
           }
         ]
       }
@@ -252846,7 +253510,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-22T17:21:31.617706+00:00",
+          "collected_at": "2026-12-22T23:06:59.086361+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         },
         "2026-12-27": {
@@ -253384,8 +254048,8 @@
   },
   "link_coverage": {
     "ratio": 1.0,
-    "fresh": 72,
-    "expected": 72,
+    "fresh": 264,
+    "expected": 264,
     "min_ratio": 0.9,
     "degraded": false
   }
