@@ -82,7 +82,7 @@ def fetch_events():
 
 def holdover_week(title):
     """2 for '"X" 2nd Weekend Box Office', None for anything else."""
-    m = re.match(r'^\s*"[^"]+"\s+(\d+)(?:st|nd|rd|th)\s+weekend\s+box\s+office\s*$',
+    m = re.match(r'^\s*"[^"]+"\s+(\d+)(?:st|nd|rd|th)\s+weekend\s+box\s+office\s*\??\s*$',
                  (title or "").replace("\u201c", '"').replace("\u201d", '"'), re.I)
     return int(m.group(1)) if m and int(m.group(1)) >= 2 else None
 
@@ -209,6 +209,28 @@ def quoted_book(quotes):
     return bool(quotes) and usable >= QUOTED_MIN_SHARE * len(quotes)
 
 
+def disjoint_brackets(parsed):
+    """A ladder of "$40M+", "$45M+", "$50M+" questions (first seen on the
+    2026-12-25 second weekends) as the ranges it implies: <40, 40-45, 45-50,
+    50+. Each rung contains the ones above it, so read as ranges its lowest
+    rung was always the favourite and the prices summed to well over 1.
+    Anything but a pure ladder comes back unchanged. `parsed` is sorted
+    [(low key, (low, high), label, price)]."""
+    if len(parsed) < 2 or any(hi is not None or lo is None for _, (lo, hi), _, _ in parsed):
+        return parsed
+    out, above = [], 1.0
+    first = parsed[0][1][0]
+    chance = [min(1.0, p) for *_, p in parsed]
+    for i in range(1, len(chance)):
+        chance[i] = min(chance[i], chance[i - 1])       # a higher rung cannot be likelier
+    out.append((float("-inf"), (None, first), f"<{first:g}m", above - chance[0]))
+    for i, (key, (lo, _), _, _) in enumerate(parsed):
+        hi = parsed[i + 1][1][0] if i + 1 < len(parsed) else None
+        label = f"{lo:g}m-{hi:g}m" if hi is not None else f"{lo:g}m+"
+        out.append((key, (lo, hi), label, chance[i] - (chance[i + 1] if hi is not None else 0.0)))
+    return out
+
+
 def market_summary(brackets, mid_m, quotes=None):
     """brackets: [(label, yes_price)] for one event at one moment; quotes:
     [(best_bid, best_ask)] of the same brackets, when logged."""
@@ -221,6 +243,7 @@ def market_summary(brackets, mid_m, quotes=None):
     if not parsed:
         return {}
     parsed.sort()
+    parsed = disjoint_brackets(parsed)
     total = sum(p for *_, p in parsed) or 1.0
     fav = max(parsed, key=lambda b: b[3])
     out = {"poly_favorite": fav[2], "poly_favorite_prob": round(fav[3], 4)}

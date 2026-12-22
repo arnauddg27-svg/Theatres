@@ -44,7 +44,23 @@ class OddsLogTest(unittest.TestCase):
     def test_holdover_week(self):
         self.assertEqual(L.holdover_week('"Wildwood" 2nd Weekend Box Office'), 2)
         self.assertEqual(L.holdover_week("\u201cX\u201d 3rd Weekend Box Office"), 3)
+        self.assertEqual(L.holdover_week('"Dune: Part Three" 2nd Weekend Box Office?'), 2)
+        import holdover
+        self.assertTrue(holdover.TITLE_RE.match('"Dune: Part Three" 2nd Weekend Box Office?'))
+        self.assertIsNone(holdover.TITLE_RE.match('"Dune: Part Three" 2nd Weekend Box Office? 5-Day'))
         self.assertIsNone(L.holdover_week('"X" Opening Weekend Box Office'))
+
+    def test_a_ladder_of_open_ended_brackets_is_read_as_ranges(self):
+        ladder = [("$40M+", 0.70), ("$45M+", 0.60), ("$50M+", 0.25), ("$55M+", 0.17)]
+        got = L.market_summary(ladder, 47.0)
+        self.assertEqual(got["poly_favorite"], "45m-50m")
+        self.assertEqual((got["poly_bracket"], got["poly_bracket_prob"]), ("45m-50m", 0.35))
+        self.assertAlmostEqual(got["poly_implied_mid_m"], 46.43, places=2)
+        self.assertEqual(L.market_summary(ladder, 38.0)["poly_bracket"], "<40m")
+        normal = [("<10m", 0.2), ("10m-12m", 0.5), ("12m+", 0.3)]
+        self.assertEqual(L.market_summary(normal, 11.0)["poly_favorite"], "10m-12m")
+
+    def test_opening_titles_are_still_not_holdovers(self):
         self.assertIsNone(L.holdover_week('"X" 1st Weekend Box Office'))
 
     def test_weekend_from_market_end_date(self):

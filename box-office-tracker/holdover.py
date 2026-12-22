@@ -38,7 +38,9 @@ DAILY_ACTUALS_CSV = DATA_DIR / "daily-actual-overrides.csv"
 FIELDS = ["weekend_of", "movie", "weekend_num", "opening_weekend_of", "event_slug",
           "volume", "first_seen"]
 SEARCH_URL = "https://gamma-api.polymarket.com/public-search"
-TITLE_RE = re.compile(r'^\s*"([^"]+)"\s+(\d+)(?:st|nd|rd|th)\s+weekend\s+box\s+office\s*$', re.I)
+# Some titles end in "?" ('"Dune: Part Three" 2nd Weekend Box Office?', 2026-12-22:
+# neither Avengers' nor Dune's second weekend was registered or collected).
+TITLE_RE = re.compile(r'^\s*"([^"]+)"\s+(\d+)(?:st|nd|rd|th)\s+weekend\s+box\s+office\s*\??\s*$', re.I)
 _LIVE_DONE = set()
 
 
