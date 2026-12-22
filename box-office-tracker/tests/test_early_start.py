@@ -98,6 +98,15 @@ class EarlyRegalSlotsTest(unittest.TestCase):
         self.assertEqual(weekly, early)
         self.assertTrue(all("fandango_order" not in s.inputs for s in schedule.SLOTS if s.only_date))
 
+    def test_reconcile_ledger_expects_them_on_the_one_monday_only(self):
+        import datetime as dt
+        def early(d):
+            return [s.name for _, s in schedule.expected_slots_for_date(dt.date.fromisoformat(d))
+                    if s.name.startswith("snapshot fandango early")]
+        self.assertEqual(9, len(early("2026-12-14")))
+        for other in ("2026-12-07", "2026-12-21", "2026-12-28"):
+            self.assertEqual([], early(other), other)
+
     def test_no_weekly_slot_carries_a_date(self):
         self.assertEqual(9, sum(1 for s in schedule.SLOTS if s.only_date))
 

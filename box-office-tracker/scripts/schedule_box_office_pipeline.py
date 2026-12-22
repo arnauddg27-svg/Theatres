@@ -887,8 +887,14 @@ def expected_slots_for_date(date: dt.date) -> list[tuple[dt.datetime, Slot]]:
     for slot in SLOTS:
         scheduled_at = dt.datetime(date.year, date.month, date.day,
                                    slot.hour, slot.minute, tzinfo=dt.timezone.utc)
-        if cron_dow(scheduled_at) in slot.cron_days:
-            out.append((scheduled_at, slot))
+        if cron_dow(scheduled_at) not in slot.cron_days:
+            continue
+        # One-off slots (only_date) are due on that date only -- same rule as
+        # due_slots(); without it the ledger flags them NEVER DISPATCHED on
+        # every later matching weekday.
+        if slot.only_date and date.isoformat() != slot.only_date:
+            continue
+        out.append((scheduled_at, slot))
     return sorted(out, key=lambda item: item[0])
 
 
