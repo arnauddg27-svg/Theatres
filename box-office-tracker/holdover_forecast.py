@@ -161,6 +161,38 @@ def weekday_forecast(base_total, daily, weekend, pair, fitted, days=("Thursday",
     return None
 
 
+def load_early_week(path=SHAPE_JSON):
+    """{calendar key: {pair: {multiplier, band_q10_q90, ...}}} or {}."""
+    try:
+        with open(path) as f:
+            return json.load(f).get("early_week") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def early_week_forecast(daily, weekend, label, pair, fitted):
+    """(mid, low, high, gross_m) from the Monday + Tuesday before a weekend
+    with Christmas Day or New Year's Day on its Friday (or the one before),
+    or None. The flat drop holds every opening alike; what a film took on its
+    first two weekdays says how front-loaded it was
+    (scripts/holdover_backtest.py early_week_fit: the December 18 openings of
+    1998, 2009 and 2015, mean |log error| 0.189 -> 0.144 leave-one-film-out;
+    35 December openings of 1998-2025, each against its own calendar, agree)."""
+    line = ((fitted or {}).get(label) or {}).get(pair)
+    if not line or not daily:
+        return None
+    friday = datetime.strptime(weekend, "%Y-%m-%d").date()
+    try:
+        days = [float(daily[friday - timedelta(days=off)][1]) for off in (4, 3)]
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+    if min(days) <= 0:
+        return None
+    mid = sum(days) * line["multiplier"]
+    q10, q90 = line["band_q10_q90"]
+    return mid, mid * q10, mid * q90, sum(days)
+
+
 def load_holiday(path=SHAPE_JSON):
     """{'thanksgiving': {'target': {...}, 'base': {...}}} or {} (scripts/holdover_backtest.py)."""
     try:
@@ -270,7 +302,10 @@ def fetch_daily(movie, weekend_of):
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
         import import_thenumbers_daily as N
-        return N.fetch_daily_table(movie, int(weekend_of[:4]), weekend_of=weekend_of) or {}
+        table = N.fetch_daily_table(movie, int(weekend_of[:4]), weekend_of=weekend_of) or {}
+        if not table:
+            print(f"  ⚠️  {movie}: The Numbers daily table not read — this week's weekdays are not in the forecast")
+        return table
     except Exception as exc:
         print(f"  ⚠️  {movie}: daily table fetch failed ({type(exc).__name__})")
         return {}
@@ -531,6 +566,12 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
         if from_weekday:
             mid, low, high, stage, weekday, gross = from_weekday
             base_label = f"{base_label}, held to this {weekday}'s ${gross:.2f}M"
+    elif stage == "prior":
+        from_early = early_week_forecast(daily, weekend, holiday_label, pair, load_early_week())
+        if from_early:
+            mid, low, high, gross = from_early
+            stage = "mon_tue_known"
+            base_label = f"{base_label}, held to this Monday + Tuesday's ${gross:.2f}M"
     latest = max((d for d in known), key=DAYS.index, default=None)
     return {"weekend_of": weekend, "movie": movie, "weekend_num": n, "opening_weekend_of": opening,
             "opening_m": (round(sum(o[d] for d in DAYS) + (o.get("Thursday") or 0), 3)

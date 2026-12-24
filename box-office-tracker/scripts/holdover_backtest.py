@@ -170,16 +170,19 @@ def fetch_all(cache_path=None, log=print, comps_csv=None, extra_rows=None):
         if w:
             first = min(daily)
             fri = friday or first + timedelta(days=(4 - first.weekday()) % 7)
-            weekdays = {}
+            weekdays, early = {}, {}
             for n in (2, 3):
                 target = fri + timedelta(days=7 * (n - 1))
+                first_two = [daily.get(target - timedelta(days=off)) for off in (4, 3)]      # its Monday, Tuesday
+                if all(v and v[1] > 0 for v in first_two):
+                    early[n] = sum(v[1] for v in first_two)
                 got = {day: daily[target - timedelta(days=off)][1] for day, off in (("Thursday", 1), ("Wednesday", 2))
                        if daily.get(target - timedelta(days=off)) and daily[target - timedelta(days=off)][1] > 0}
                 if got:
                     weekdays[n] = got
             films.append({"movie": r["movie"], "year": r["release_year"],
                           "genre": r.get("genre", ""), "audience": r.get("audience_type", ""), "w": w,
-                          "opening_friday": fri, "weekdays": weekdays})
+                          "opening_friday": fri, "weekdays": weekdays, "early_week": early})
     return films
 
 
@@ -261,6 +264,7 @@ def _pair_rows(films):
             o, k = w[b], w[n]
             r = {d: k[d] / o[d] for d in DAYS}
             rows.append({"movie": f["movie"], "pair": f"{b}-{n}", "o": o, "k": k,
+                         "opened": fri, "early": (f.get("early_week") or {}).get(n),
                          "group": audience_group(f.get("audience")),
                          "role": holiday_role(fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))),
                          "calendar": calendar_key(fri + timedelta(days=7 * (b - 1)), fri + timedelta(days=7 * (n - 1))),
@@ -407,6 +411,53 @@ def calendar_fit(films, extras):
                    for pair in sorted({r["pair"] for r in sel})}
         fitted["by_pair"] = {pair: got for pair, got in by_pair.items() if got}
         out[key] = fitted
+    return out
+
+
+def early_week_fit(films):
+    """{calendar key: {pair: {multiplier, n_films, band_q10_q90, backtest_mean_abs_log}}}:
+    the weekend as a multiple of the Monday + Tuesday before it, for weekends
+    with Christmas Day or New Year's Day on a Friday (weekday_fit leaves those
+    out, and its Wednesday / Thursday are the holiday's own eve).
+
+    The flat drop reads a front-loaded opening like the others: 2026-12-25 it
+    had Avengers: Doomsday at $348M after a $91M Monday + Tuesday. Kept only
+    where it beats the same films' median drop both leave-one-film-out and
+    from earlier years alone (mean |log error|)."""
+    def flat(rows):
+        return statistics.median(r["drop"] for r in rows)
+
+    def multiple(rows):
+        return math.exp(statistics.mean(math.log(_total(r["k"]) / r["early"]) for r in rows))
+
+    out = {}
+    rows = [r for r in _pair_rows(films) if r["calendar"] and not r["role"] and r.get("early")]
+    for key, pair in sorted({(r["calendar"], r["pair"]) for r in rows}):
+        sel = [r for r in rows if (r["calendar"], r["pair"]) == (key, pair)]
+        if len({r["movie"] for r in sel}) < HOLIDAY_MIN_FILMS:
+            continue
+        backtest, ratios = {}, []
+        for name, use in (("film_out", lambda t, r: t is not r),
+                          ("earlier_years", lambda t, r: t["opened"].year < r["opened"].year)):
+            errors = {"drop": [], "early_week": []}
+            for r in sel:
+                rest = [t for t in sel if use(t, r)]
+                if not rest:
+                    continue
+                truth = _total(r["k"])
+                by_drop = (_total(r["o"]) + r["o"].get("previews", 0)) * flat(rest) / truth
+                by_week = r["early"] * multiple(rest) / truth
+                errors["drop"].append(abs(math.log(by_drop)))
+                errors["early_week"].append(abs(math.log(by_week)))
+                if name == "film_out":
+                    ratios.append(1 / by_week)
+            backtest[name] = {k: round(statistics.mean(v), 4) for k, v in errors.items()} if errors["drop"] else None
+        if not all(got and got["early_week"] < got["drop"] for got in backtest.values()):
+            continue
+        out.setdefault(key, {})[pair] = {
+            "multiplier": round(multiple(sel), 4), "n_films": len(sel),
+            "band_q10_q90": [round(_quantile(ratios, 0.1), 4), round(_quantile(ratios, 0.9), 4)],
+            "backtest_mean_abs_log": backtest}
     return out
 
 
@@ -622,11 +673,24 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true", help=f"write {os.path.relpath(OUT_JSON)}")
     ap.add_argument("--write-holiday", action="store_true",
                     help="add or refresh only the holiday multipliers in the file, leaving the fitted shapes")
+    ap.add_argument("--write-early-week", action="store_true",
+                    help="fit and write only the Christmas / New Year Monday + Tuesday multiples")
     ap.add_argument("--write-weekday", action="store_true",
                     help="add or refresh only the weekday lines in the file, leaving everything else")
     ap.add_argument("--no-recent", action="store_true",
                     help=f"leave out this year's openings from {os.path.relpath(CALIBRATION_JSON)}")
     args = ap.parse_args(argv)
+    if args.write_early_week:
+        fitted = early_week_fit(fetch_all(args.cache, comps_csv=HOLIDAY_COMPS_CSV))
+        print(json.dumps(fitted, indent=1))
+        with open(OUT_JSON) as f:
+            current = json.load(f)
+        current["early_week"] = fitted
+        current["early_week_fitted_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with open(OUT_JSON, "w") as f:
+            json.dump(current, f, indent=2)
+            f.write("\n")
+        return 0
     extra = extra_comp_rows()
     films = fetch_all(args.cache, extra_rows=extra + ([] if args.no_recent else recent_rows()))
     extra_movies = {r["movie"] for r in extra}
@@ -689,7 +753,8 @@ def main(argv=None):
     out = {"fitted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "source": "scripts/holdover_backtest.py over data/historical-comps.csv, data/holdover-extra-comps.csv "
                      "and this year's openings from data/calibration.json (The Numbers dailies)",
-           "weekends": {}, "holiday": holiday, "weekday": weekday}
+           "weekends": {}, "holiday": holiday, "weekday": weekday,
+           "early_week": early_week_fit(extras)}
     for b, n in ((1, 2), (1, 3), (2, 3)):
         p = fit(films, n, b)
         if not p:

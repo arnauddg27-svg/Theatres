@@ -803,5 +803,28 @@
         }
       }
     }
-  }
+  },
+  "early_week": {
+    "ordinary>christmas-fri": {
+      "1-2": {
+        "multiplier": 2.2472,
+        "n_films": 6,
+        "band_q10_q90": [
+          0.8194,
+          1.2147
+        ],
+        "backtest_mean_abs_log": {
+          "film_out": {
+            "drop": 0.1891,
+            "early_week": 0.1438
+          },
+          "earlier_years": {
+            "drop": 0.2051,
+            "early_week": 0.1758
+          }
+        }
+      }
+    }
+  },
+  "early_week_fitted_at": "2026-12-24T14:28:59Z"
 }

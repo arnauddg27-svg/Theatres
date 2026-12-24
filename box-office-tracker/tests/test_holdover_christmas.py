@@ -116,6 +116,74 @@ class ShapeFileTest(unittest.TestCase):
         self.assertLess(pooled["drop"] / shapes["2-3"]["drop"], shape["drop"] / shapes["1-2"]["drop"])
 
 
+class EarlyWeekTest(unittest.TestCase):
+    """The week's Monday + Tuesday before a Christmas Friday (2026-12-24: the
+    flat drop had Avengers: Doomsday at $348M after a $91M Monday + Tuesday)."""
+    LINE = {"ordinary>christmas-fri": {"1-2": {"multiplier": 2.0, "band_q10_q90": [0.8, 1.2]}}}
+    DAILY = {date(2026, 12, 21): ("1", 50.0), date(2026, 12, 22): ("1", 40.0)}
+
+    def _films(self, week_of):
+        """Openings that hold at different rates; `week_of(weekend 2)` = its Monday + Tuesday."""
+        films = []
+        for i, (year, hold) in enumerate(((1998, 0.9), (1998, 0.5), (2009, 1.0), (2009, 0.4), (2015, 0.8), (2015, 0.3))):
+            f = _film(f"Xmas {i}", date(year, 12, 18), w2=(hold, hold, hold))
+            f["early_week"] = {2: week_of(28.0 * hold, i)}
+            films.append(f)
+        return films
+
+    def test_kept_where_the_early_week_tells_the_films_apart(self):
+        got = B.early_week_fit(self._films(lambda weekend, i: weekend / 2.0))["ordinary>christmas-fri"]["1-2"]
+        self.assertAlmostEqual(got["multiplier"], 2.0, places=3)
+        self.assertEqual(got["n_films"], 6)
+
+    def test_not_kept_where_it_does_not(self):
+        self.assertEqual(B.early_week_fit(self._films(lambda weekend, i: (1.0, 30.0)[i % 2])), {})
+
+    def test_too_few_films_or_no_weekdays_fit_nothing(self):
+        films = self._films(lambda weekend, i: weekend / 2.0)
+        self.assertEqual(B.early_week_fit(films[:4]), {})
+        self.assertEqual(B.early_week_fit([_film(f"X {i}", date(2015, 12, 18)) for i in range(6)]), {})
+
+    def test_the_forecast_is_the_two_days_times_the_multiple(self):
+        got = H.early_week_forecast(self.DAILY, "2026-12-25", "ordinary>christmas-fri", "1-2", self.LINE)
+        self.assertEqual(got, (180.0, 144.0, 216.0, 90.0))
+
+    def test_nothing_until_both_days_are_reported_or_without_a_fit(self):
+        monday = {date(2026, 12, 21): ("1", 50.0)}
+        self.assertIsNone(H.early_week_forecast(monday, "2026-12-25", "ordinary>christmas-fri", "1-2", self.LINE))
+        self.assertIsNone(H.early_week_forecast(self.DAILY, "2026-12-25", "", "1-2", self.LINE))
+        self.assertIsNone(H.early_week_forecast(self.DAILY, "2026-12-25", "ordinary>christmas-fri", "2-3", self.LINE))
+        self.assertIsNone(H.early_week_forecast(self.DAILY, "2026-12-25", "ordinary>christmas-fri", "1-2", {}))
+
+    def _avengers(self, table):
+        """film_forecast on the week's real table (The Numbers, 2026-12-24)."""
+        entry = {"weekend_of": "2026-12-25", "movie": "Avengers: Doomsday", "weekend_num": "2",
+                 "opening_weekend_of": "2026-12-18"}
+        import json
+        from unittest import mock
+        shapes = json.load(open(os.path.join(ROOT, "data", "holdover-day-shape.json")))["weekends"]
+        with mock.patch.object(H, "fetch_daily", return_value=table):
+            return H.film_forecast(entry, shapes, actuals_path=os.devnull, census=False)
+
+    def test_a_front_loaded_opening_is_called_from_its_monday_and_tuesday(self):
+        table = {date(2026, 12, 17): ("P", 75.0), date(2026, 12, 18): ("1", 182.294), date(2026, 12, 19): ("1", 100.596),
+                 date(2026, 12, 20): ("1", 82.427), date(2026, 12, 21): ("1", 47.207), date(2026, 12, 22): ("1", 43.616)}
+        got = self._avengers(table)
+        self.assertEqual(got["forecast_stage"], "mon_tue_known")
+        self.assertTrue(180 < got["headline_mid_m"] < 230)                # the flat drop: 348
+        self.assertLess(got["headline_low_m"], got["headline_mid_m"])
+        del table[date(2026, 12, 22)]
+        self.assertEqual(self._avengers(table)["forecast_stage"], "prior")
+        table.update({date(2026, 12, 22): ("1", 43.616), date(2026, 12, 25): ("1", 60.0)})
+        self.assertEqual(self._avengers(table)["forecast_stage"], "fri_known")      # a reported Friday takes over
+
+    def test_the_file_carries_a_line_that_beat_the_drop_both_ways(self):
+        line = H.load_early_week()["ordinary>christmas-fri"]["1-2"]
+        self.assertTrue(1.9 < line["multiplier"] < 2.7)
+        for got in line["backtest_mean_abs_log"].values():
+            self.assertLess(got["early_week"], got["drop"])
+
+
 class DropCriterionTest(unittest.TestCase):
     def test_one_collapse_does_not_veto_a_multiplier_the_other_films_share(self):
         ordinary = [_film(f"Ord {i}", date(2024, 3, 1) + timedelta(days=7 * i)) for i in range(8)]
