@@ -75,3 +75,32 @@ class NotesWeekendTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CombinedMarketTest(unittest.TestCase):
+    """A "Dune" + "Avengers" combined ladder was read as Dune's own market
+    (EV ~$450M vs ~$82M, weekend 2026-12-18)."""
+
+    def test_scraper_skips_combined_market(self):
+        self.assertTrue(scraper.is_comparison_box_office_market(
+            '"Dune: Part Three" + "Avengers: Doomsday" Combined Opening Weekend Box Office'))
+        self.assertFalse(scraper.is_comparison_box_office_market(
+            '"Dune: Part Three" Opening Weekend Box Office'))
+
+    def test_predict_loader_ignores_combined_rows(self):
+        rows = [
+            {"date": "2026-12-18", "movie_title": "Dune: Part Three",
+             "market_url": "https://polymarket.com/event/dune-part-three-opening-weekend-box-office",
+             "market_question": 'Will "Dune: Part Three" Opening Weekend Box Office be between 70m and 90m?',
+             "market_id": "d1", "volume": "100", "notes": "weekend_of=2026-12-18"},
+            {"date": "2026-12-19", "movie_title": "Dune: Part Three",
+             "market_url": "https://polymarket.com/event/dune-part-three-avengers-doomsday-combined-opening-weekend-box-office",
+             "market_question": 'Will "Dune: Part Three" + "Avengers: Doomsday" Combined Opening Weekend Box Office be at least 450m?',
+             "market_id": "c1", "volume": "900", "notes": "weekend_of=2026-12-18"},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "polymarket-markets.csv")
+            write_markets(p, rows)
+            with mock.patch.object(predict, "POLY_CSV", p):
+                data = predict.load_polymarket_data("2026-12-18")
+        self.assertEqual([r["market_id"] for r in data["Dune: Part Three"]], ["d1"])

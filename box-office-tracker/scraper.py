@@ -2513,6 +2513,11 @@ def is_comparison_box_office_market(title):
     outside_quotes = re.sub(r'"[^"]+"', " ", normalized).lower()
     if re.search(r"\bvs\.?\b", outside_quotes):
         return True
+    # Combined markets ("A" + "B" Combined Opening Weekend Box Office) settle
+    # on the SUM of two films; tagged as the first film they doubled its
+    # market EV (Dune: Part Three read ~$450M vs its own ~$82M, Dec 2026).
+    if "+" in outside_quotes or re.search(r"\bcombined\b", outside_quotes):
+        return True
     return len(quoted_spans) >= 2 and bool(re.search(r"\bvs\.?\b", lowered))
 
 

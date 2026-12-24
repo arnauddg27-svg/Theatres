@@ -2160,6 +2160,21 @@ def weekend_from_notes(notes):
     return m.group(1) if m else ""
 
 
+def _is_multi_title_poly_row(row):
+    """True for a combined ("A" + "B") or head-to-head market row.
+
+    Those settle on two films' sum or difference, so they are not one film's
+    bracket ladder. Rows saved before the scraper skipped them sat under the
+    first film's title and could win its event pick (Dune: Part Three's EV read
+    ~$450M -- the Dune + Avengers combined ladder -- Dec 2026)."""
+    slug = (row.get("market_url", "") or "").rstrip("/").rsplit("/", 1)[-1].lower()
+    if "combined" in slug or "-vs-" in slug:
+        return True
+    question = (row.get("market_question", "") or "").replace("\u201c", '"').replace("\u201d", '"')
+    outside = re.sub(r'"[^"]+"', " ", question).lower()
+    return question.count('"') >= 4 and ("+" in outside or bool(re.search(r"\b(?:combined|vs\.?)\b", outside)))
+
+
 def load_polymarket_data(weekend_of=None, through_date=None):
     """Load Polymarket bracket rows for one opening weekend, deduped by market.
 
@@ -2176,6 +2191,8 @@ def load_polymarket_data(weekend_of=None, through_date=None):
         for idx, row in enumerate(csv.DictReader(f)):
             movie = row.get("movie_title", "")
             if not movie:
+                continue
+            if _is_multi_title_poly_row(row):
                 continue
             date_str = row.get("date", "").strip()
             if through_date and date_str and date_str > through_date:
