@@ -61,9 +61,11 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
         # at 02:30Z, the Alamo walk-in loop at 02:40Z (UTC Sunday = a
         # Saturday show night) and the Fandango lane at 03:00Z — a Regal
         # census slot on a show night since 2026-10-27 (sorted by scheduled_at).
+        # The 00:50Z Harkins pre pass stays due for 3 h (2026-12-25) so a
+        # pass that failed at its deadline is still retried.
         names = [slot.name for _, slot in due]
         self.assertEqual(
-            ["webedia 02:15Z", "snapshot 02:30Z", "alamo post loop 02:40Z", "harkins post 02:55Z",
+            ["harkins pre 00:50Z", "webedia 02:15Z", "snapshot 02:30Z", "alamo post loop 02:40Z", "harkins post 02:55Z",
              "snapshot fandango census 03Z"],
             [name for name in names if not name.startswith("cinemark day")],
         )
@@ -91,6 +93,18 @@ class ScheduleBoxOfficePipelineTest(unittest.TestCase):
         self.assertNotIn("cinemark post 06:20Z s0", due(12, 30))
         self.assertFalse(names & due(13, 0))
         self.assertNotIn("webedia 06:15Z", due(8, 0))           # other slots keep the general lookback
+
+    def test_a_harkins_pre_pass_that_hit_its_deadline_is_still_due_for_a_retry(self):
+        # 2026-12-24: the 12:50Z pass ran 13:01-13:59Z and failed at its
+        # deadline; the 75-minute lookback closed at 14:05Z and it was never retried.
+        import datetime as dt
+        due = lambda h, m: {s.name for _, s in schedule.candidate_due_slots(
+            now=dt.datetime(2026, 12, 24, h, m, tzinfo=dt.timezone.utc), lookback_minutes=75,
+            mode="primary", fallback_grace_minutes=0)}
+        self.assertIn("harkins pre 12:50Z", due(14, 30))
+        self.assertIn("harkins pre 12:50Z", due(15, 45))
+        self.assertNotIn("harkins pre 12:50Z", due(16, 0))       # gone before the 16:50Z pass
+        self.assertNotIn("alamo pre 12:40Z", due(14, 30))         # other slots keep the general lookback
 
     def test_the_morning_forecast_stays_due_until_the_afternoon_one(self):
         import datetime as dt

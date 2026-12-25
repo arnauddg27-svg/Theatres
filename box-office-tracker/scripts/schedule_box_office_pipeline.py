@@ -691,6 +691,15 @@ CALIBRATE_LOOKBACK_MINUTES = 1440
 SLOT_MIN_LOOKBACK_MINUTES["calibrate Wednesday 12Z"] = CALIBRATE_LOOKBACK_MINUTES
 SLOT_MIN_LOOKBACK_MINUTES.update({f"cinemark post 06:20Z s{s}": CINEMARK_POST_LOOKBACK_MINUTES
                                   for s in range(CINEMARK_POST_SLICES)})
+# A Harkins pre pass that hits its 3300 s deadline fails so the slot is
+# retried (the retry resumes the unread theatres). But the failed run itself
+# ends ~58 min after it starts, and a late start (2026-12-24: 12:50Z slot ran
+# 13:01-13:59Z, 20:50Z ran 21:00-21:58Z) left under 10 min of the general
+# 75-minute lookback: neither was retried, and 8 of 32 theatres stayed unread.
+# The next pre pass is at least 4 h later, so three hours is safe.
+HARKINS_PRE_LOOKBACK_MINUTES = 180
+SLOT_MIN_LOOKBACK_MINUTES.update({f"harkins pre {h:02d}:50Z": HARKINS_PRE_LOOKBACK_MINUTES
+                                  for h in (0, 12, 16, 20)})
 
 
 def candidate_due_slots(
