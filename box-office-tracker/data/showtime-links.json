@@ -2,7 +2,7 @@
   "date": "2027-01-01",
   "weekend_of": "2027-01-01",
   "collected_local_date": "2026-12-28",
-  "collected_at": "2026-12-28T13:12:18.502219+00:00",
+  "collected_at": "2026-12-28T14:07:23.341908+00:00",
   "showtime_window_version": "sat-sun-10-23-v1",
   "showtime_windows": {
     "default": "17:00-23:00",
@@ -39,7 +39,7 @@
               }
             ]
           },
-          "collected_at": "2026-12-28T13:12:18.501610+00:00",
+          "collected_at": "2026-12-28T14:07:23.340701+00:00",
           "showtime_window_version": "sat-sun-10-23-v1"
         }
       },
@@ -69,11 +69,912 @@
           }
         ]
       }
+    },
+    "AMC Bradley Square 12": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "2:45pm",
+                "showtime_id": "149901340",
+                "format": "undefined"
+              },
+              {
+                "showtime": "4:30pm",
+                "showtime_id": "149901346",
+                "format": "undefined"
+              },
+              {
+                "showtime": "7:15pm",
+                "showtime_id": "149901348",
+                "format": "undefined"
+              },
+              {
+                "showtime": "10:00pm",
+                "showtime_id": "149901347",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340518+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "2:45pm",
+            "showtime_id": "149901340",
+            "format": "undefined"
+          },
+          {
+            "showtime": "4:30pm",
+            "showtime_id": "149901346",
+            "format": "undefined"
+          },
+          {
+            "showtime": "7:15pm",
+            "showtime_id": "149901348",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "149901347",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Broadstreet 7": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "1:00pm",
+                "showtime_id": "149822963",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:00pm",
+                "showtime_id": "149822962",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:45pm",
+                "showtime_id": "149822961",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:00pm",
+                "showtime_id": "149822929",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340542+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "1:00pm",
+            "showtime_id": "149822963",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:00pm",
+            "showtime_id": "149822962",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:45pm",
+            "showtime_id": "149822961",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "149822929",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Majestic 6": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:02:19.008128+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC Anderson Towne Center 9": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:07:23.340710+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC Annapolis Mall 11": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:00pm",
+                "showtime_id": "149806057",
+                "format": "undefined"
+              },
+              {
+                "showtime": "2:45pm",
+                "showtime_id": "149806058",
+                "format": "undefined"
+              },
+              {
+                "showtime": "5:30pm",
+                "showtime_id": "149806059",
+                "format": "undefined"
+              },
+              {
+                "showtime": "8:15pm",
+                "showtime_id": "149806060",
+                "format": "undefined"
+              },
+              {
+                "showtime": "10:55pm",
+                "showtime_id": "149806061",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340717+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:00pm",
+            "showtime_id": "149806057",
+            "format": "undefined"
+          },
+          {
+            "showtime": "2:45pm",
+            "showtime_id": "149806058",
+            "format": "undefined"
+          },
+          {
+            "showtime": "5:30pm",
+            "showtime_id": "149806059",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:15pm",
+            "showtime_id": "149806060",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:55pm",
+            "showtime_id": "149806061",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Antioch 8": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "1:00pm",
+                "showtime_id": "149823138",
+                "format": "undefined"
+              },
+              {
+                "showtime": "4:00pm",
+                "showtime_id": "149823137",
+                "format": "undefined"
+              },
+              {
+                "showtime": "8:00pm",
+                "showtime_id": "149361820",
+                "format": "undefined"
+              },
+              {
+                "showtime": "10:45pm",
+                "showtime_id": "149823139",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340726+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "1:00pm",
+            "showtime_id": "149823138",
+            "format": "undefined"
+          },
+          {
+            "showtime": "4:00pm",
+            "showtime_id": "149823137",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:00pm",
+            "showtime_id": "149361820",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:45pm",
+            "showtime_id": "149823139",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Avenue Forsyth 12": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:07:23.340738+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC Aviation 12": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "8:00pm",
+                "showtime_id": "149637716",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340747+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "8:00pm",
+            "showtime_id": "149637716",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Bay Plaza Cinema 13": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:45pm",
+                "showtime_id": "149873608",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "3:45pm",
+                "showtime_id": "149873607",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:30pm",
+                "showtime_id": "149552971",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "10:10pm",
+                "showtime_id": "149873546",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:02:19.008223+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:45pm",
+            "showtime_id": "149873608",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "3:45pm",
+            "showtime_id": "149873607",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:30pm",
+            "showtime_id": "149552971",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "10:10pm",
+            "showtime_id": "149873546",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Boulevard 10": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:07:23.340487+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC Brick Plaza 10": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:07:23.340534+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC Brunswick Square 13": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:45pm",
+                "showtime_id": "149890501",
+                "format": "undefined"
+              },
+              {
+                "showtime": "3:30pm",
+                "showtime_id": "149890500",
+                "format": "undefined"
+              },
+              {
+                "showtime": "6:00pm",
+                "showtime_id": "149890413",
+                "format": "undefined"
+              },
+              {
+                "showtime": "9:45pm",
+                "showtime_id": "149890367",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340553+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:45pm",
+            "showtime_id": "149890501",
+            "format": "undefined"
+          },
+          {
+            "showtime": "3:30pm",
+            "showtime_id": "149890500",
+            "format": "undefined"
+          },
+          {
+            "showtime": "6:00pm",
+            "showtime_id": "149890413",
+            "format": "undefined"
+          },
+          {
+            "showtime": "9:45pm",
+            "showtime_id": "149890367",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Clifton Commons 16": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "1:30pm",
+                "showtime_id": "149760287",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:30pm",
+                "showtime_id": "149760288",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:30pm",
+                "showtime_id": "149371288",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340578+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "1:30pm",
+            "showtime_id": "149760287",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:30pm",
+            "showtime_id": "149760288",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "7:30pm",
+            "showtime_id": "149371288",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Colonial 18": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "1:30pm",
+                "showtime_id": "149856215",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "4:15pm",
+                "showtime_id": "149856217",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "7:00pm",
+                "showtime_id": "149315923",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "9:45pm",
+                "showtime_id": "149856219",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340588+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "1:30pm",
+            "showtime_id": "149856215",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "4:15pm",
+            "showtime_id": "149856217",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "149315923",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "9:45pm",
+            "showtime_id": "149856219",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Columbia 14": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "7:00pm",
+                "showtime_id": "149350325",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340595+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "149350325",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Columbus 10": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:00pm",
+                "showtime_id": "149912373",
+                "format": "undefined"
+              },
+              {
+                "showtime": "4:40pm",
+                "showtime_id": "149912379",
+                "format": "undefined"
+              },
+              {
+                "showtime": "7:45pm",
+                "showtime_id": "149912378",
+                "format": "undefined"
+              },
+              {
+                "showtime": "10:45pm",
+                "showtime_id": "149912375",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340603+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:00pm",
+            "showtime_id": "149912373",
+            "format": "undefined"
+          },
+          {
+            "showtime": "4:40pm",
+            "showtime_id": "149912379",
+            "format": "undefined"
+          },
+          {
+            "showtime": "7:45pm",
+            "showtime_id": "149912378",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:45pm",
+            "showtime_id": "149912375",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Columbus Park 15": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "8:15pm",
+                "showtime_id": "149199229",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340611+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "8:15pm",
+            "showtime_id": "149199229",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Courthouse Plaza 8": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:07:23.340620+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC East Hanover 12": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:30pm",
+                "showtime_id": "149768721",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "3:15pm",
+                "showtime_id": "149768720",
+                "format": "Laser at AMC"
+              },
+              {
+                "showtime": "6:00pm",
+                "showtime_id": "149768719",
+                "format": "Laser at AMC"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340665+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:30pm",
+            "showtime_id": "149768721",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "3:15pm",
+            "showtime_id": "149768720",
+            "format": "Laser at AMC"
+          },
+          {
+            "showtime": "6:00pm",
+            "showtime_id": "149768719",
+            "format": "Laser at AMC"
+          }
+        ]
+      }
+    },
+    "AMC Academy 8": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {},
+          "collected_at": "2026-12-28T14:07:23.340682+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1",
+          "empty": true
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1"
+    },
+    "AMC New Brunswick 18": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:05pm",
+                "showtime_id": "149833171",
+                "format": "undefined"
+              },
+              {
+                "showtime": "3:30pm",
+                "showtime_id": "149833182",
+                "format": "undefined"
+              },
+              {
+                "showtime": "5:15pm",
+                "showtime_id": "149833172",
+                "format": "undefined"
+              },
+              {
+                "showtime": "7:00pm",
+                "showtime_id": "149209770",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340692+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:05pm",
+            "showtime_id": "149833171",
+            "format": "undefined"
+          },
+          {
+            "showtime": "3:30pm",
+            "showtime_id": "149833182",
+            "format": "undefined"
+          },
+          {
+            "showtime": "5:15pm",
+            "showtime_id": "149833172",
+            "format": "undefined"
+          },
+          {
+            "showtime": "7:00pm",
+            "showtime_id": "149209770",
+            "format": "undefined"
+          }
+        ]
+      }
+    },
+    "AMC Bayou 15": {
+      "tz": "ET",
+      "cohort": "core",
+      "dates": {
+        "2026-12-31": {
+          "movies": {
+            "Pendulum": [
+              {
+                "showtime": "12:00pm",
+                "showtime_id": "149313065",
+                "format": "undefined"
+              },
+              {
+                "showtime": "2:45pm",
+                "showtime_id": "149313066",
+                "format": "undefined"
+              },
+              {
+                "showtime": "5:30pm",
+                "showtime_id": "149313067",
+                "format": "undefined"
+              },
+              {
+                "showtime": "8:15pm",
+                "showtime_id": "149313068",
+                "format": "undefined"
+              },
+              {
+                "showtime": "10:00pm",
+                "showtime_id": "149826365",
+                "format": "undefined"
+              }
+            ]
+          },
+          "collected_at": "2026-12-28T14:07:23.340759+00:00",
+          "showtime_window_version": "sat-sun-10-23-v1"
+        }
+      },
+      "showtime_window_version": "sat-sun-10-23-v1",
+      "show_date": "2026-12-31",
+      "movies": {
+        "Pendulum": [
+          {
+            "showtime": "12:00pm",
+            "showtime_id": "149313065",
+            "format": "undefined"
+          },
+          {
+            "showtime": "2:45pm",
+            "showtime_id": "149313066",
+            "format": "undefined"
+          },
+          {
+            "showtime": "5:30pm",
+            "showtime_id": "149313067",
+            "format": "undefined"
+          },
+          {
+            "showtime": "8:15pm",
+            "showtime_id": "149313068",
+            "format": "undefined"
+          },
+          {
+            "showtime": "10:00pm",
+            "showtime_id": "149826365",
+            "format": "undefined"
+          }
+        ]
+      }
     }
   },
   "link_coverage": {
-    "ratio": 0.0013,
-    "fresh": 1,
+    "ratio": 0.029,
+    "fresh": 23,
     "expected": 792,
     "min_ratio": 0.9,
     "degraded": true
