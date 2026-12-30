@@ -116,6 +116,7 @@ MIN_POOLED_SHARE = 0.08
 # -> 22.2%) and Sunday worse on earlier weekends (3.1 -> 4.2%): Saturday only.
 THIN_SATURDAY_SHARE = 0.015
 THIN_SATURDAY_WEIGHT = 0.5
+THIN_SATURDAY_SIGMA = 0.10      # n=18, measured 0.086 / 0.099 on earlier weekends (Cinemark's own count: 0.055)
 MIN_LIBRARY = 20
 MIN_GROUP_N = 8
 GROUP_SHRINK_K = 10
@@ -425,7 +426,7 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     seats = {d: pooled(cells_by_day.get(d), d, shares, pool) for d in DAYS}
     if not reported and not any(v for v, _ in seats.values()):
         return None
-    days, stage = {}, None
+    days, stage, thin_sigma = {}, None, 0.0
 
     # Thursday previews
     if "Thursday" in reported:
@@ -498,17 +499,17 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     else:
         value, how = shape_sat, f"Friday x{ratios['sat_per_fri']:.2f}"
         if "Friday" in reported:
-            weight = SATURDAY_CARRY_WEIGHT
+            weight, sigma_floor = SATURDAY_CARRY_WEIGHT, 0.0
             est, note = carried(carry_cells, shares, "Saturday", "Friday", friday, pool)
             if not est and THIN_SATURDAY_WEIGHT > 0 and not any(
                     CC.present("CNMK", (carry_cells.get(d) or {}).get("CNMK")) for d in ("Friday", "Saturday")):
-                weight = THIN_SATURDAY_WEIGHT
+                weight, sigma_floor = THIN_SATURDAY_WEIGHT, THIN_SATURDAY_SIGMA
                 est, note = carried(carry_cells, shares, "Saturday", "Friday", friday, ("ALMO", "HARK"),
                                     THIN_SATURDAY_SHARE, 2)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sat <= CARRY_VS_SHAPE[1]:
                 value = math.exp(weight * math.log(est) + (1 - weight) * math.log(shape_sat))
                 how = f"seats {note} carried from Friday, averaged with {how}"
-                stage = "saturday-seats"
+                stage, thin_sigma = "saturday-seats", sigma_floor
         elif seats["Saturday"][0] and stage == "friday-seats":
             value = math.sqrt(seats["Saturday"][0] * shape_sat)
             how = "seats " + "+".join(seats["Saturday"][1]) + f", averaged with {how}"
@@ -542,6 +543,8 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     mid = sum(v for v, _ in days.values())
     known = sum(v for d, (v, how) in days.items() if how == "reported" or how.startswith("inside Friday"))
     sigma = STAGE_SIGMA.get(stage, 0.30)
+    if stage == "saturday-seats":
+        sigma = max(sigma, thin_sigma)
     # The stage sd is on the weekend total; reported dollars are a floor.
     low = max(known, mid * math.exp(-1.2816 * sigma))
     high = max(mid, mid * math.exp(1.2816 * sigma)) if mid > known else mid

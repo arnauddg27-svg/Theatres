@@ -1,4 +1,5 @@
 """Saturday from Alamo + Harkins when Cinemark is missing (2026-12-30)."""
+import math
 import os
 import sys
 import unittest
@@ -38,6 +39,15 @@ class ThinSaturdayTest(unittest.TestCase):
         with mock.patch.object(CF, "THIN_SATURDAY_WEIGHT", 0):
             self.assertEqual(saturday(every, every)[0], got)
         self.assertAlmostEqual(got["value_m"], 15.0 ** 0.75 * 10.0 ** 0.25, places=6)
+
+    def test_its_range_is_wider_than_cinemarks(self):
+        def width(chains):
+            got = CF.weekend_forecast({"Thursday": 2.0, "Friday": 10.0},
+                                      {d: day(10.0, chains) for d in ("Friday", "Saturday")}, SHARES, RATIOS)
+            self.assertEqual(got["stage"], "saturday-seats")
+            return got["high_m"] / got["mid_m"]
+        self.assertAlmostEqual(width(("ALMO", "HARK")), math.exp(1.2816 * CF.THIN_SATURDAY_SIGMA), places=6)
+        self.assertLess(width(("CNMK", "ALMO", "HARK")), width(("ALMO", "HARK")))
 
     def test_off_switch_and_sunday_left_alone(self):
         with mock.patch.object(CF, "THIN_SATURDAY_WEIGHT", 0):
