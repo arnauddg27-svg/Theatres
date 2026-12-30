@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fandango_collect import filter_unchanged  # noqa: E402
 from fandango_collect import append_unique_fandango_rows, resolve_target_title, slugify_title  # noqa: E402
+import holdover  # noqa: E402
 import small_film_gate  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -361,6 +362,7 @@ def collect(weekend_of=None, titles=None, mode="pre", now_utc=None):
         if already_read:
             todo = sum(1 for t in theatres if str(t["id"]) not in already_read)
             print(f"↻ Resuming the pass cut at {started}: {todo} theatre(s) not read yet go first.", flush=True)
+    done = holdover.read_once_done(weekend_of, HARKINS_CSV) if theatres else set()
     for i, th in enumerate(theatres, 1):
         if time.monotonic() > deadline:
             # Unread by EVERY attempt of this slot: what the 20% rule judges.
@@ -386,6 +388,9 @@ def collect(weekend_of=None, titles=None, mode="pre", now_utc=None):
                     except Exception:
                         titles_by_id[mid] = ""
             for perf, title in pick_performances(day, titles_by_id, target, now_utc, mode):
+                if f"{th['id']}:{perf['sessionId']}" in done:
+                    totals["read_once_skipped"] += 1
+                    continue
                 totals["matched"] += 1
                 try:
                     if th["id"] not in vista_ids:

@@ -51,19 +51,21 @@ WINDOW_HOURS = 36          # every pre lane runs at least daily
 MIN_THEATRES = 10          # a lane "reads" a film from this many theatres
 MIN_OTHER_LANES = 2        # lanes that must read the film before a zero is a gap
 MIN_LANE_THEATRES = 10     # the lane is reading this weekend at all
+READ_ONCE_LANES = ("alamo", "harkins")   # see holdover.READ_ONCE_TITLES
 WIDE_SHARE = 0.5           # of the reading lane's widest film that weekend
 
 
-def theatres_read(rows, since, until):
+def theatres_read(rows, since, until, read_once=None):
     """{weekend_of: {film: {"theatres": n, "first": time, "last": time}}} for
     one lane's rows read in [since, until] (ISO strings; snapshot_time
-    compares as text). Pure."""
+    compares as text). `read_once(weekend, film)`: a film the lane reads once
+    per showing, counted from any time up to `until`. Pure."""
     seen = defaultdict(lambda: defaultdict(lambda: {"th": set(), "first": "", "last": ""}))
     for r in rows:
         when = r.get("snapshot_time") or ""
-        if not (since <= when <= until):
-            continue
         weekend, film = r.get("weekend_of") or "", (r.get("movie_title") or "").strip()
+        if when > until or (when < since and not (read_once and read_once(weekend, film))):
+            continue
         if not (weekend and film):
             continue
         cell = seen[weekend][film]
@@ -119,7 +121,16 @@ def main(argv=None):
            else datetime.now(timezone.utc))
     since = (now - timedelta(hours=WINDOW_HOURS)).strftime("%Y-%m-%dT%H:%M:%S")
     until = now.strftime("%Y-%m-%dT%H:%M:%S") + "Z"
-    by_lane = {lane: theatres_read(_rows(os.path.join(DATA_DIR, name)), since, until)
+    sys.path.insert(0, os.path.dirname(DATA_DIR))
+    import holdover
+    keys = {}
+
+    def read_once(weekend, film):
+        if weekend not in keys:
+            keys[weekend] = holdover.read_once_keys(weekend)
+        return holdover.title_key(film) in keys[weekend]
+    by_lane = {lane: theatres_read(_rows(os.path.join(DATA_DIR, name)), since, until,
+                                   read_once if lane in READ_ONCE_LANES else None)
                for lane, name in LANES.items()}
     for wk in sorted({wk for lane in by_lane.values() for wk in lane}):
         films = sorted({f for lane in by_lane.values() for f in lane.get(wk, {})})

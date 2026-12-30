@@ -212,6 +212,34 @@ def without_holdovers(titles, weekend_of, label="", path=None, actuals_path=None
     return kept
 
 
+# Owner decision 2026-12-30: stop the repeated advance seat reads of these two
+# at Alamo and Harkins; no forecast uses them and they took half of Alamo's
+# 25-minute pass. Each showing is still read ONCE: both chains drop a showing
+# from the schedule when it starts, so the post-show count (which the holdover
+# forecast does use) can only find it in a stored advance row.
+READ_ONCE_TITLES = ("Avengers: Doomsday", "Dune: Part Three")
+
+
+def read_once_keys(weekend_of, path=None, actuals_path=None):
+    """Title keys read once per showing on `weekend_of`: listed AND a holdover."""
+    keys = {title_key(t) for t in READ_ONCE_TITLES}
+    return keys & holdover_keys(weekend_of, path, actuals_path)
+
+
+def read_once_done(weekend_of, csv_path, path=None, actuals_path=None):
+    """{showtime_id} of read-once showings `csv_path` already holds a row for."""
+    keys = read_once_keys(weekend_of, path, actuals_path)
+    if not keys:
+        return set()
+    try:
+        with open(csv_path, newline="") as f:
+            return {r.get("showtime_id") for r in csv.DictReader(f)
+                    if r.get("weekend_of") == weekend_of and r.get("showtime_id")
+                    and title_key(r.get("movie_title")) in keys}
+    except OSError:
+        return set()
+
+
 POLY_CSV = DATA_DIR / "polymarket-markets.csv"
 PREDICTION_LOG = DATA_DIR / "prediction-log.csv"
 _NOTES_WEEKEND_RE = re.compile(r"weekend_of=(\d{4}-\d{2}-\d{2})")

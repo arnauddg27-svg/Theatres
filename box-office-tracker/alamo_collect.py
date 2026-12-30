@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fandango_collect import (  # noqa: E402
     FANDANGO_PRE_RESERVATION_FIELDS, append_unique_fandango_rows, filter_unchanged,
     resolve_target_title, slugify_title)
+import holdover  # noqa: E402
 import small_film_gate  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -335,6 +336,10 @@ def collect(weekend_of=None, titles=None, mode="pre", now_utc=None):
                 continue
             picks += select_sessions(sched, target, dates, now_utc, mode)
             time.sleep(ALAMO_SLEEP_SEC)
+        done = holdover.read_once_done(weekend_of, ALAMO_CSV)
+        kept = [p for p in picks if session_key(p[0]) not in done]
+        totals["read_once_skipped"] = len(picks) - len(kept)
+        picks = kept
     if ALAMO_MAX_SESSIONS:
         picks = picks[:ALAMO_MAX_SESSIONS]
     totals["matched"] = len(picks)
@@ -415,7 +420,8 @@ def main():
         print("=== Alamo post loop total === " + " ".join(f"{k}={v}" for k, v in sorted(total.items())), flush=True)
         return 0
     t = collect(mode=mode)
-    if mode == "pre" and t.get("markets", 0) >= 5 and t.get("matched", 0) == 0 and t.get("market_errors", 0) == 0:
+    if mode == "pre" and t.get("markets", 0) >= 5 and t.get("matched", 0) == 0 and t.get("market_errors", 0) == 0 \
+            and not t.get("read_once_skipped", 0):
         print("::warning::Alamo pre pass matched no tracked showings (titles not playing, or a slug mismatch)")
     # Loud-fail only when a real batch failed: a single stored session whose
     # seat plan has gone (Harkins post 06:55Z 2026-09-28: matched=1, errors=1)
