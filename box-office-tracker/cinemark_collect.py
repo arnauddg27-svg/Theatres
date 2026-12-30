@@ -779,6 +779,21 @@ def harvest_entries(page):
       })""") or []
 
 
+# A dated page renders its showtimes in the browser after the document loads.
+# A fixed 2.5 s was enough until 2026-12-28, when every pre pass of the new
+# weekend read the dated pages of 51 theatres and saw no showtime for the day.
+DATED_PAGE_WAIT_S = 10.0
+
+
+def wait_for_date(page, want, wait_s=DATED_PAGE_WAIT_S, step_ms=500):
+    """True once the page lists a showtime of `want`; False after wait_s."""
+    for i in range(max(1, int(wait_s * 1000 / step_ms))):
+        page.wait_for_timeout(step_ms)
+        if want in entry_dates(harvest_entries(page)):
+            return True
+    return False
+
+
 def entry_dates(entries):
     dates = set()
     for e in entries:
@@ -1243,17 +1258,15 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                     # The redesigned site (2026-09-23) honours ?showDate=:
                     # load the dated page directly; the click-the-carousel
                     # path stays as the fallback for the old layout.
-                    how = None
+                    how, dated, nav_error = None, None, ""
                     try:
-                        page.goto(f"{BASE}/theatres/{th['slug']}?showDate={want}",
-                                  wait_until="domcontentloaded", timeout=30000)
-                        page.wait_for_timeout(2500)
-                        if any((parse_seatmap_href(e.get("href", "")) or {})
-                               .get("sdate", "")[:10] == want
-                               for e in harvest_entries(page)):
+                        dated = page.goto(f"{BASE}/theatres/{th['slug']}?showDate={want}",
+                                          wait_until="domcontentloaded", timeout=30000)
+                        # A refusal is not waited on: only a served page can still render.
+                        if getattr(dated, "status", 200) == 200 and wait_for_date(page, want):
                             how = "url:showDate"
-                    except Exception:
-                        how = None
+                    except Exception as e:
+                        how, nav_error = None, f"{type(e).__name__}: {str(e)[:80]}"
                     if not how:
                         try:
                             how = page.evaluate(DATE_NAV_JS, want)
@@ -1269,6 +1282,15 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                                 census = None
                             print(f"    date-nav: no control for {want}; "
                                   f"census={census}", flush=True)
+                            try:
+                                print(empty_page_diagnostic(
+                                    f"{th.get('slug', '?')}?showDate={want}",
+                                    getattr(dated, "status", None), page.title(),
+                                    page.inner_text("body")[:2000])
+                                    + f" listed={sorted(entry_dates(harvest_entries(page)))}"
+                                    + (f" error={nav_error}" if nav_error else ""), flush=True)
+                            except Exception:
+                                pass
                         continue
                     page.wait_for_timeout(3000)
                     extra = harvest_entries(page)

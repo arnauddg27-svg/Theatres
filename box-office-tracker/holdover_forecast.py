@@ -297,12 +297,15 @@ def reported_days(weekend_of, movie, path=DAILY_CSV):
     return {d: g for d, (_, g) in latest.items() if g > 0}
 
 
-def fetch_daily(movie, weekend_of):
-    """The film's whole daily table from The Numbers ({date: (rank, gross_m)})."""
+def fetch_daily(movie, opening_weekend_of):
+    """The film's whole daily table from The Numbers ({date: (rank, gross_m)}).
+    The page is named after the RELEASE year, so it is looked up by the opening
+    weekend: by the forecast weekend, 2027-01-01 asked for 'Jumanji-(2027)' and
+    no holdover was read (2026-12-30 audit)."""
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
         import import_thenumbers_daily as N
-        table = N.fetch_daily_table(movie, int(weekend_of[:4]), weekend_of=weekend_of) or {}
+        table = N.fetch_daily_table(movie, int(opening_weekend_of[:4]), weekend_of=opening_weekend_of) or {}
         if not table:
             print(f"  ⚠️  {movie}: The Numbers daily table not read — this week's weekdays are not in the forecast")
         return table
@@ -519,12 +522,15 @@ def forecast(base_days, known, shape, band_days=None):
 def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fetch=True):
     weekend, movie = entry["weekend_of"], entry["movie"]
     n, opening = int(entry["weekend_num"]), entry["opening_weekend_of"]
-    daily = fetch_daily(movie, weekend) if fetch else {}
+    daily = fetch_daily(movie, opening) if fetch else {}
     o = {**reported_days(opening, movie, actuals_path), **table_days(daily, opening, opening=True)}
     actual = {**{d: g for d, g in reported_days(weekend, movie, actuals_path).items() if d in DAYS},
               **table_days(daily, weekend)}
     prev = (datetime.strptime(weekend, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
-    prev_days = table_days(daily, prev) if n >= 3 else {}
+    # Last weekend's days are in our own file too: without The Numbers' table a
+    # 3rd weekend was projected from the opening (Avengers $295M, 2026-12-28).
+    prev_days = ({**{d: g for d, g in reported_days(prev, movie, actuals_path).items() if d in DAYS},
+                  **table_days(daily, prev)} if n >= 3 else {})
     if n >= 3 and all(prev_days.get(d) for d in DAYS) and f"{n - 1}-{n}" in shape_by_pair:
         base, shape, base_label = prev_days, shape_by_pair[f"{n - 1}-{n}"], f"wk{n - 1}"
     else:

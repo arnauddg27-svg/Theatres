@@ -79,6 +79,13 @@ def fetch_daily_table(title, year, weekend_of=None):
     audit) that no guessed slug reaches."""
     page = None
     urls = slug_candidates(title, year)
+    if weekend_of and str(weekend_of)[5:7] == "01":
+        # A January weekend is mostly films released in December, whose page
+        # carries the year before; ahead of the undated slug, which can be an
+        # older film of the same name.
+        dated = f"-({year})"
+        before = [u.replace(dated, f"-({year - 1})") for u in urls if u.endswith(dated)]
+        urls = [u for u in urls if u.endswith(dated)] + before + [u for u in urls if not u.endswith(dated)]
     if weekend_of:
         urls = list(dict.fromkeys(C.numbers_chart_movie_urls(title, str(weekend_of)) + urls))
     for url in urls:
