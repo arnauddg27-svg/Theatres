@@ -116,6 +116,26 @@ class ShapeFileTest(unittest.TestCase):
         self.assertLess(pooled["drop"] / shapes["2-3"]["drop"], shape["drop"] / shapes["1-2"]["drop"])
 
 
+class HonestBandTest(unittest.TestCase):
+    """2026-12-30: ranges fitted on 6-14 holiday films were narrower than the
+    ordinary weekend's, fitted on 250."""
+
+    def test_wider_side_of_each(self):
+        self.assertEqual(H.honest_band([0.73, 1.06], [0.66, 1.33]), [0.66, 1.33])
+        self.assertEqual(H.honest_band([0.60, 1.06], [0.66, 1.33]), [0.60, 1.33])
+        self.assertEqual(H.honest_band([0.73, 1.06], None), [0.73, 1.06])
+
+    def test_no_holiday_range_is_narrower_than_the_ordinary_one(self):
+        import json
+        shapes = json.load(open(os.path.join(ROOT, "data", "holdover-day-shape.json")))["weekends"]
+        for pair in ("1-2", "2-3"):
+            plain = shapes[pair]["band_q10_q90"]["prior"]
+            shape, label = H.holiday_shape(shapes[pair], "2026-12-25", "2027-01-01", H.load_holiday(), pair=pair)
+            self.assertEqual(label, "christmas-fri>newyear-fri")
+            low, high = shape["band_q10_q90"]["prior"]
+            self.assertTrue(low <= plain[0] and high >= plain[1])
+
+
 class EarlyWeekTest(unittest.TestCase):
     """The week's Monday + Tuesday before a Christmas Friday (2026-12-24: the
     flat drop had Avengers: Doomsday at $348M after a $91M Monday + Tuesday)."""

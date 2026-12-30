@@ -107,6 +107,15 @@ DAY_COMPLETE_UTC_HOUR = 10
 # Alamo and Harkins together sell about 3% of US tickets: too thin to stand
 # for the country on their own (Cinemark alone is about 13%).
 MIN_POOLED_SHARE = 0.08
+# Saturday carried from a reported Friday when Cinemark is missing (its site
+# has refused the runners since 2026-12-28): the day-to-day ratio of Alamo and
+# Harkins, both needed, averaged evenly with the day shape. 0 turns it off.
+# Backtest 2026-12-30, 37 openings with Cinemark taken out, Saturday night:
+# weekend miss 10.6 -> 9.3% leaving one weekend out, 10.8 -> 9.9% on earlier
+# weekends only (0.75: 9.1 / 10.6%). The same stand-in made Friday worse (18.6
+# -> 22.2%) and Sunday worse on earlier weekends (3.1 -> 4.2%): Saturday only.
+THIN_SATURDAY_SHARE = 0.015
+THIN_SATURDAY_WEIGHT = 0.5
 MIN_LIBRARY = 20
 MIN_GROUP_N = 8
 GROUP_SHRINK_K = 10
@@ -321,7 +330,7 @@ def pooled(cells, day, shares, pool=POOL, chains=None):
     return sum(cells[c]["dollars"] for c in chains) / den / 1e6, list(chains)
 
 
-def carried(cells_by_day, shares, day, prev, prev_reported, pool=POOL):
+def carried(cells_by_day, shares, day, prev, prev_reported, pool=POOL, min_share=None, min_chains=1):
     """reported(prev) x pooled(day) / pooled(prev) over the chains counted on
     both days, or (None, reason) when the counts cannot be trusted.
 
@@ -353,10 +362,11 @@ def carried(cells_by_day, shares, day, prev, prev_reported, pool=POOL):
         elif sa < MIN_TARGET_SHOWINGS * sb or ta < MIN_TARGET_THEATRES * tb:
             continue
         chains.append(c)
-    if not chains or not prev_reported or prev_reported <= 0:
+    if len(chains) < max(1, min_chains) or not prev_reported or prev_reported <= 0:
         return None, "no chain counted on both days"
+    min_share = MIN_POOLED_SHARE if min_share is None else min_share
     den_a, den_b = sum(shares[c][day] for c in chains), sum(shares[c][prev] for c in chains)
-    if den_a < MIN_POOLED_SHARE or den_b < MIN_POOLED_SHARE:
+    if den_a < min_share or den_b < min_share:
         return None, "no chain counted on both days"
     now = sum(a[c]["dollars"] * scale_a.get(c, 1.0) for c in chains) / den_a / 1e6
     before = sum(b[c]["dollars"] * scale_b.get(c, 1.0) for c in chains) / den_b / 1e6
@@ -488,10 +498,15 @@ def weekend_forecast(reported, cells_by_day, shares, ratios, pool=POOL, pace_fri
     else:
         value, how = shape_sat, f"Friday x{ratios['sat_per_fri']:.2f}"
         if "Friday" in reported:
+            weight = SATURDAY_CARRY_WEIGHT
             est, note = carried(carry_cells, shares, "Saturday", "Friday", friday, pool)
+            if not est and THIN_SATURDAY_WEIGHT > 0 and not any(
+                    CC.present("CNMK", (carry_cells.get(d) or {}).get("CNMK")) for d in ("Friday", "Saturday")):
+                weight = THIN_SATURDAY_WEIGHT
+                est, note = carried(carry_cells, shares, "Saturday", "Friday", friday, ("ALMO", "HARK"),
+                                    THIN_SATURDAY_SHARE, 2)
             if est and CARRY_VS_SHAPE[0] <= est / shape_sat <= CARRY_VS_SHAPE[1]:
-                value = math.exp(SATURDAY_CARRY_WEIGHT * math.log(est)
-                                 + (1 - SATURDAY_CARRY_WEIGHT) * math.log(shape_sat))
+                value = math.exp(weight * math.log(est) + (1 - weight) * math.log(shape_sat))
                 how = f"seats {note} carried from Friday, averaged with {how}"
                 stage = "saturday-seats"
         elif seats["Saturday"][0] and stage == "friday-seats":

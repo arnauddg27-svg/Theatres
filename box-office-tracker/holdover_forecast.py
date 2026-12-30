@@ -170,6 +170,17 @@ def load_early_week(path=SHAPE_JSON):
         return {}
 
 
+def honest_band(narrow, ordinary):
+    """The wider of two (q10, q90) bands on each side. The Christmas and New
+    Year fits rest on 6 to 14 films, too few to place a 10% or a 90% point:
+    their bands came out narrower than the ordinary weekend's (250 films) and
+    held on neither December 25 film. Graded 2026-12-30: 8 of 15 pre-Friday
+    calls inside a range meant to hold 12."""
+    if not ordinary:
+        return list(narrow)
+    return [min(narrow[0], ordinary[0]), max(narrow[1], ordinary[1])]
+
+
 def early_week_forecast(daily, weekend, label, pair, fitted):
     """(mid, low, high, gross_m) from the Monday + Tuesday before a weekend
     with Christmas Day or New Year's Day on its Friday (or the one before),
@@ -261,7 +272,9 @@ def holiday_shape(shape, base_weekend, weekend, holiday, pair=None, audience=Non
         # The pre-weekend call's band comes from the same holiday films: the
         # ordinary band is far too tight for it (The Force Awakens held at
         # 0.61 of what the other December 18 openings imply).
-        adjusted["band_q10_q90"] = dict(adjusted["band_q10_q90"], prior=list(fitted["prior_band_q10_q90"]))
+        adjusted["band_q10_q90"] = dict(
+            adjusted["band_q10_q90"],
+            prior=honest_band(fitted["prior_band_q10_q90"], adjusted["band_q10_q90"].get("prior")))
     return adjusted, label
 
 
@@ -576,6 +589,8 @@ def film_forecast(entry, shape_by_pair, actuals_path=DAILY_CSV, census=True, fet
         from_early = early_week_forecast(daily, weekend, holiday_label, pair, load_early_week())
         if from_early:
             mid, low, high, gross = from_early
+            q10, q90 = honest_band((low / mid, high / mid), (shape.get("band_q10_q90") or {}).get("prior"))
+            low, high = mid * q10, mid * q90
             stage = "mon_tue_known"
             base_label = f"{base_label}, held to this Monday + Tuesday's ${gross:.2f}M"
     latest = max((d for d in known), key=DAYS.index, default=None)
