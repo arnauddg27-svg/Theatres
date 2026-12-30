@@ -212,18 +212,15 @@ def without_holdovers(titles, weekend_of, label="", path=None, actuals_path=None
     return kept
 
 
-# Owner decision 2026-12-30: stop the repeated advance seat reads of these two
-# at Alamo and Harkins; no forecast uses them and they took half of Alamo's
-# 25-minute pass. Each showing is still read ONCE: both chains drop a showing
-# from the schedule when it starts, so the post-show count (which the holdover
-# forecast does use) can only find it in a stored advance row.
-READ_ONCE_TITLES = ("Avengers: Doomsday", "Dune: Part Three")
-
-
+# Owner decision 2026-12-30: no repeated advance seat reads of holdovers at
+# Alamo and Harkins (first Avengers and Dune, then every returning film); no
+# forecast uses them and they were most of Alamo's 25-minute pass. Each showing
+# is still read ONCE: both chains drop a showing from the schedule when it
+# starts, so the post-show count (which the holdover forecast does use) can
+# only find it in a stored advance row. Openers keep every read (pre-sales).
 def read_once_keys(weekend_of, path=None, actuals_path=None):
-    """Title keys read once per showing on `weekend_of`: listed AND a holdover."""
-    keys = {title_key(t) for t in READ_ONCE_TITLES}
-    return keys & holdover_keys(weekend_of, path, actuals_path)
+    """Title keys read once per showing on `weekend_of`: its holdovers."""
+    return holdover_keys(weekend_of, path, actuals_path)
 
 
 def read_once_done(weekend_of, csv_path, path=None, actuals_path=None):

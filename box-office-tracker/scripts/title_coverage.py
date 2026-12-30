@@ -51,7 +51,7 @@ WINDOW_HOURS = 36          # every pre lane runs at least daily
 MIN_THEATRES = 10          # a lane "reads" a film from this many theatres
 MIN_OTHER_LANES = 2        # lanes that must read the film before a zero is a gap
 MIN_LANE_THEATRES = 10     # the lane is reading this weekend at all
-READ_ONCE_LANES = ("alamo", "harkins")   # see holdover.READ_ONCE_TITLES
+READ_ONCE_LANES = ("alamo", "harkins")   # see holdover.read_once_keys
 WIDE_SHARE = 0.5           # of the reading lane's widest film that weekend
 
 

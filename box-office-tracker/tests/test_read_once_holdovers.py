@@ -1,4 +1,4 @@
-"""2026-12-30: Avengers and Dune are read once per showing at Alamo/Harkins."""
+"""2026-12-30: holdovers are read once per showing at Alamo/Harkins."""
 import csv
 import os
 import sys
@@ -43,8 +43,8 @@ class Base(unittest.TestCase):
 
 
 class ReadOnceTest(Base):
-    def test_only_the_two_named_holdovers(self):
-        self._write([("Avengers: Doomsday", "7:1"), ("Dune: Part Three", "7:2"), ("Jumanji: Open World", "7:3")])
+    def test_every_holdover_and_no_opener(self):
+        self._write([("Avengers: Doomsday", "7:1"), ("Dune: Part Three", "7:2"), ("Pendulum", "7:3")])
         self.assertEqual(H.read_once_done(WK, self.csv), {"7:1", "7:2"})
 
     def test_an_opening_weekend_is_never_cut(self):
@@ -65,7 +65,7 @@ class AlamoPassTest(Base):
             return {"cinemaId": "7", "sessionId": sid, "businessDateClt": "2026-12-31",
                     "showTimeUtc": "2027-01-01T01:00:00", "showTimeClt": "2026-12-31T19:00:00"}
         picks = [(sess("1"), {}, "Avengers: Doomsday"), (sess("2"), {}, "Avengers: Doomsday"),
-                 (sess("3"), {}, "Jumanji: Open World")]
+                 (sess("3"), {}, "Pendulum")]
         read = []
 
         def get(path, timeout=30):
@@ -82,7 +82,7 @@ class AlamoPassTest(Base):
                 mock.patch.object(A, "filter_unchanged", side_effect=lambda rows, _p: rows), \
                 mock.patch.object(A, "append_unique_fandango_rows", return_value=(0, 0)), \
                 mock.patch.object(A.time, "sleep"):
-            t = A.collect(weekend_of=WK, titles=["Avengers: Doomsday", "Jumanji: Open World"], now_utc=NOW)
+            t = A.collect(weekend_of=WK, titles=["Avengers: Doomsday", "Pendulum"], now_utc=NOW)
         self.assertEqual(sorted(read), ["2", "3"])
         self.assertEqual((t["read_once_skipped"], t["matched"]), (1, 2))
 
@@ -100,7 +100,7 @@ class HarkinsPassTest(Base):
                 read.append(url.rsplit("/", 1)[1])
             return {"data": {"theatre": {"value": [{"id": "0001"}]}}}
         perfs = [({"sessionId": "1"}, "Avengers: Doomsday"), ({"sessionId": "2"}, "Dune: Part Three"),
-                 ({"sessionId": "3"}, "Jumanji: Open World")]
+                 ({"sessionId": "3"}, "Pendulum")]
         with mock.patch.object(K, "HARKINS_CSV", self.csv), mock.patch.object(K, "_get", side_effect=get), \
                 mock.patch.object(K, "window_dates", return_value=["2026-12-31"]), \
                 mock.patch.object(K, "pick_performances", return_value=perfs), \
