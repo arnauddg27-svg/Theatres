@@ -10319,7 +10319,7 @@
       },
       "data_outage": true,
       "data_outage_reason": "AMC seat rows cover under 10% of the film's theatres Friday-Sunday (flagged by the 2026-11-28 audit)",
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "I Play Rocky",
@@ -10442,7 +10442,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23",
+      "actuals_verified_at": "2026-12-30",
       "actuals_revision": {
         "as_of_date": "2026-12-02",
         "previous": {
@@ -10648,7 +10648,7 @@
       "data_outage": true,
       "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Hershey",
@@ -10726,7 +10726,7 @@
       "data_outage": true,
       "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Hexed",
@@ -10804,7 +10804,7 @@
       "data_outage": true,
       "data_outage_reason": "No replay possible from the AMC rows on file; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Behemoth!",
@@ -10904,7 +10904,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Violent Night 2",
@@ -11001,7 +11001,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "George Michael: The Faith Tour",
@@ -11081,7 +11081,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Zero A.D.: The Birth of Christ",
@@ -11197,7 +11197,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Elsinore",
@@ -11234,7 +11234,7 @@
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true,
-      "actuals_verified_at": "2026-12-23"
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Avengers: Doomsday",
@@ -11352,7 +11352,8 @@
       "daily_actuals_source": "https://www.the-numbers.com/movie/Avengers-Doomsday-(2026)",
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
-      "replay_unavailable": true
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-30"
     },
     {
       "movie": "Dune: Part Three",
@@ -11465,6 +11466,474 @@
       "actual_source": "The Numbers auto-calibrate",
       "actual_status": "final",
       "daily_actuals_source": "https://www.the-numbers.com/movie/Dune-Part-Three-(2026)",
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true,
+      "actuals_verified_at": "2026-12-30"
+    },
+    {
+      "movie": "Jumanji: Open World",
+      "weekend_of": "2026-12-25",
+      "date": "2026-12-30",
+      "predicted_mid": 55.84,
+      "predicted_low": 54.08,
+      "predicted_high": 57.66,
+      "actual_total": 55.61,
+      "daily_actuals": {
+        "Thursday": 5.6,
+        "Friday": 20.33,
+        "Saturday": 16.79,
+        "Sunday": 12.89
+      },
+      "daily_predictions": {},
+      "error_pct": 0.4,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 55.84,
+        "low_m": 54.08,
+        "high_m": 57.66,
+        "logged_at": "2026-12-28T10:26:48Z",
+        "source": "chain-evidence",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 63,
+        "checkpoints": {
+          "tuesday_noon_et": {
+            "mid_m": 34.23,
+            "logged_at": "2026-12-22T15:13:13Z",
+            "cutoff": "2026-12-22T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 15.63,
+            "high_m": 74.99,
+            "error_pct": -38.45,
+            "in_range": true
+          },
+          "thursday_noon_et": {
+            "mid_m": 37.11,
+            "logged_at": "2026-12-24T15:08:02Z",
+            "cutoff": "2026-12-24T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 21.79,
+            "high_m": 63.21,
+            "error_pct": -33.27,
+            "in_range": true
+          },
+          "friday_noon_et": {
+            "mid_m": 51.15,
+            "logged_at": "2026-12-25T16:34:57Z",
+            "cutoff": "2026-12-25T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-previews",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 47.52,
+            "low_m": 37.13,
+            "high_m": 70.47,
+            "error_pct": -8.02,
+            "baseline_error_pct": -14.55,
+            "absolute_error_improvement_pp": 6.53,
+            "in_range": true
+          },
+          "saturday_noon_et": {
+            "mid_m": 66.27,
+            "logged_at": "2026-12-26T16:35:09Z",
+            "cutoff": "2026-12-26T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 66.5,
+            "low_m": 57.55,
+            "high_m": 76.3,
+            "error_pct": 19.16,
+            "baseline_error_pct": 19.58,
+            "absolute_error_improvement_pp": 0.42,
+            "in_range": false
+          },
+          "sunday_noon_et": {
+            "mid_m": 54.94,
+            "logged_at": "2026-12-27T16:24:19Z",
+            "cutoff": "2026-12-27T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-saturday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 62.61,
+            "low_m": 51.53,
+            "high_m": 58.58,
+            "error_pct": -1.21,
+            "baseline_error_pct": 12.58,
+            "absolute_error_improvement_pp": 11.37,
+            "in_range": true
+          }
+        },
+        "thursday_mid_m": 55.66,
+        "thursday_logged_at": "2026-12-26T15:04:53Z"
+      },
+      "live_error_pct": 0.4,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Jumanji-Open-World-(2026)",
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true
+    },
+    {
+      "movie": "Mr. Irrelevant",
+      "weekend_of": "2026-12-25",
+      "date": "2026-12-30",
+      "predicted_mid": 9.01,
+      "predicted_low": 8.73,
+      "predicted_high": 9.3,
+      "actual_total": 9.5,
+      "daily_actuals": {
+        "Thursday": 1.16,
+        "Friday": 3.26,
+        "Saturday": 2.75,
+        "Sunday": 2.33
+      },
+      "daily_predictions": {},
+      "error_pct": -5.2,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 9.01,
+        "low_m": 8.73,
+        "high_m": 9.3,
+        "logged_at": "2026-12-28T10:26:48Z",
+        "source": "chain-evidence",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 63,
+        "checkpoints": {
+          "tuesday_noon_et": {
+            "mid_m": 7.92,
+            "logged_at": "2026-12-22T15:13:13Z",
+            "cutoff": "2026-12-22T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 3.62,
+            "high_m": 17.35,
+            "error_pct": -16.63,
+            "in_range": true
+          },
+          "thursday_noon_et": {
+            "mid_m": 9.66,
+            "logged_at": "2026-12-24T15:08:02Z",
+            "cutoff": "2026-12-24T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 5.67,
+            "high_m": 16.45,
+            "error_pct": 1.68,
+            "in_range": true
+          },
+          "friday_noon_et": {
+            "mid_m": 7.79,
+            "logged_at": "2026-12-25T16:34:57Z",
+            "cutoff": "2026-12-25T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-previews",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 4.97,
+            "high_m": 12.2,
+            "error_pct": -18.0,
+            "in_range": true
+          },
+          "saturday_noon_et": {
+            "mid_m": 10.45,
+            "logged_at": "2026-12-26T16:35:09Z",
+            "cutoff": "2026-12-26T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 12.79,
+            "low_m": 9.08,
+            "high_m": 12.03,
+            "error_pct": 10.0,
+            "baseline_error_pct": 34.63,
+            "absolute_error_improvement_pp": 24.63,
+            "in_range": true
+          },
+          "sunday_noon_et": {
+            "mid_m": 9.23,
+            "logged_at": "2026-12-27T16:24:19Z",
+            "cutoff": "2026-12-27T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 12.79,
+            "low_m": 8.6,
+            "high_m": 9.9,
+            "error_pct": -2.84,
+            "baseline_error_pct": 34.63,
+            "absolute_error_improvement_pp": 31.79,
+            "in_range": true
+          }
+        },
+        "thursday_mid_m": 12.14,
+        "thursday_logged_at": "2026-12-26T15:04:54Z"
+      },
+      "live_error_pct": -5.2,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Mr-Irrelevant-(2026)",
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true
+    },
+    {
+      "movie": "The Angry Birds Movie 3",
+      "weekend_of": "2026-12-25",
+      "date": "2026-12-30",
+      "predicted_mid": 11.55,
+      "predicted_low": 11.55,
+      "predicted_high": 11.55,
+      "actual_total": 9.65,
+      "daily_actuals": {
+        "Thursday": 1.9,
+        "Friday": 3.15,
+        "Saturday": 3.46,
+        "Sunday": 3.04
+      },
+      "daily_predictions": {},
+      "error_pct": 0.0,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 11.55,
+        "low_m": 11.55,
+        "high_m": 11.55,
+        "logged_at": "2026-12-28T10:26:48Z",
+        "source": "midweek-reported-days",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 63,
+        "checkpoints": {
+          "tuesday_noon_et": {
+            "mid_m": 8.8,
+            "logged_at": "2026-12-22T15:13:13Z",
+            "cutoff": "2026-12-22T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "low_m": 4.02,
+            "high_m": 19.28,
+            "error_pct": -23.81,
+            "in_range": true
+          },
+          "thursday_noon_et": {
+            "mid_m": 7.49,
+            "logged_at": "2026-12-24T15:08:02Z",
+            "cutoff": "2026-12-24T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "low_m": 4.4,
+            "high_m": 12.76,
+            "error_pct": -35.15,
+            "in_range": true
+          },
+          "friday_noon_et": {
+            "mid_m": 9.1,
+            "logged_at": "2026-12-25T16:34:57Z",
+            "cutoff": "2026-12-25T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "low_m": 5.07,
+            "high_m": 16.32,
+            "error_pct": -21.21,
+            "in_range": true
+          },
+          "saturday_noon_et": {
+            "mid_m": 12.35,
+            "logged_at": "2026-12-26T16:35:09Z",
+            "cutoff": "2026-12-26T17:00:00Z",
+            "source": "midweek-reported-days",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "midweek-after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 14.62,
+            "low_m": 9.85,
+            "high_m": 17.65,
+            "error_pct": 6.93,
+            "baseline_error_pct": 26.58,
+            "absolute_error_improvement_pp": 19.65,
+            "in_range": true
+          },
+          "sunday_noon_et": {
+            "mid_m": 12.35,
+            "logged_at": "2026-12-27T16:24:19Z",
+            "cutoff": "2026-12-27T17:00:00Z",
+            "source": "midweek-reported-days",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "midweek-after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "0",
+            "baseline_mid_m": 14.62,
+            "low_m": 9.85,
+            "high_m": 17.65,
+            "error_pct": 6.93,
+            "baseline_error_pct": 26.58,
+            "absolute_error_improvement_pp": 19.65,
+            "in_range": true
+          }
+        },
+        "thursday_mid_m": 9.53,
+        "thursday_logged_at": "2026-12-26T15:04:54Z"
+      },
+      "live_error_pct": 0.0,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Angry-Birds-Movie-3-The-(2026)",
+      "non_preview_thursday": true,
+      "exclude_from_calibration": true,
+      "calibration_exclusion_reason": "Regular Thursday for a non-Friday opener; not preview revenue.",
+      "actual_thu_sun_total": 11.55,
+      "data_outage": true,
+      "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
+      "replay_unavailable": true
+    },
+    {
+      "movie": "Werwulf",
+      "weekend_of": "2026-12-25",
+      "date": "2026-12-30",
+      "predicted_mid": 20.04,
+      "predicted_low": 19.41,
+      "predicted_high": 20.69,
+      "actual_total": 20.05,
+      "daily_actuals": {
+        "Thursday": 2.35,
+        "Friday": 6.93,
+        "Saturday": 6.09,
+        "Sunday": 4.68
+      },
+      "daily_predictions": {},
+      "error_pct": -0.1,
+      "n_theatres": 0,
+      "n_days": 0,
+      "live_headline": {
+        "mid_m": 20.04,
+        "low_m": 19.41,
+        "high_m": 20.69,
+        "logged_at": "2026-12-28T10:26:49Z",
+        "source": "chain-evidence",
+        "seat_days": "Thursday+Friday+Saturday",
+        "rows": 63,
+        "checkpoints": {
+          "tuesday_noon_et": {
+            "mid_m": 13.96,
+            "logged_at": "2026-12-22T15:13:13Z",
+            "cutoff": "2026-12-22T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 6.38,
+            "high_m": 30.59,
+            "error_pct": -30.38,
+            "in_range": true
+          },
+          "thursday_noon_et": {
+            "mid_m": 26.27,
+            "logged_at": "2026-12-24T15:08:02Z",
+            "cutoff": "2026-12-24T17:00:00Z",
+            "source": "chain-presales-est",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "presales",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 15.43,
+            "high_m": 44.76,
+            "error_pct": 31.01,
+            "in_range": true
+          },
+          "friday_noon_et": {
+            "mid_m": 20.53,
+            "logged_at": "2026-12-25T16:34:57Z",
+            "cutoff": "2026-12-25T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-previews",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "low_m": 13.11,
+            "high_m": 32.15,
+            "error_pct": 2.38,
+            "in_range": true
+          },
+          "saturday_noon_et": {
+            "mid_m": 22.32,
+            "logged_at": "2026-12-26T16:35:09Z",
+            "cutoff": "2026-12-26T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-friday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 25.36,
+            "low_m": 19.38,
+            "high_m": 25.7,
+            "error_pct": 11.31,
+            "baseline_error_pct": 26.47,
+            "absolute_error_improvement_pp": 15.16,
+            "in_range": true
+          },
+          "sunday_noon_et": {
+            "mid_m": 19.79,
+            "logged_at": "2026-12-27T16:24:19Z",
+            "cutoff": "2026-12-27T17:00:00Z",
+            "source": "chain-evidence",
+            "model_version": "seat-regression-v31-evidence-integrity",
+            "forecast_stage": "after-saturday",
+            "model_gross_window": "Thursday-Sunday",
+            "market_window_compatible": "1",
+            "baseline_mid_m": 23.85,
+            "low_m": 18.56,
+            "high_m": 21.1,
+            "error_pct": -1.31,
+            "baseline_error_pct": 18.94,
+            "absolute_error_improvement_pp": 17.63,
+            "in_range": true
+          }
+        },
+        "thursday_mid_m": 23.2,
+        "thursday_logged_at": "2026-12-26T15:04:54Z"
+      },
+      "live_error_pct": -0.1,
+      "actual_source": "The Numbers auto-calibrate",
+      "actual_status": "final",
+      "daily_actuals_source": "https://www.the-numbers.com/movie/Werwulf-(2026)",
       "data_outage": true,
       "data_outage_reason": "No AMC seat-count rows; graded on the live headline, not a fit input.",
       "replay_unavailable": true
@@ -11863,26 +12332,26 @@
     "snapshot_calibration_support": {
       "days": {
         "Thursday": {
-          "n": 6,
-          "support": 5.045
+          "n": 5,
+          "support": 4.292
         },
         "Friday": {
-          "n": 6,
-          "support": 3.162
+          "n": 5,
+          "support": 2.397
         },
         "Saturday": {
-          "n": 8,
-          "support": 4.217
+          "n": 7,
+          "support": 3.464
         },
         "Sunday": {
-          "n": 8,
-          "support": 6.755
+          "n": 7,
+          "support": 5.99
         }
       },
       "leads": {
         "same_day": {
-          "n": 28,
-          "support": 19.179
+          "n": 24,
+          "support": 16.143
         },
         "next_day": {
           "n": 0,
