@@ -658,3 +658,14 @@ class ThrottleStreakTest(unittest.TestCase):
         self.assertEqual(2, seats["total"])
         self.assertLess(sum(waits), 90)           # not 35 s per throttle for the whole slice
         self.assertGreaterEqual(r.stats["http_throttled"], cc.CINEMARK_THROTTLE_STREAK)
+
+
+def test_empty_page_diagnostic_names_what_was_served():
+    import cinemark_collect as cc
+    line = cc.empty_page_diagnostic(
+        "nv-las-vegas/x", 200, "  Just a moment...  ",
+        "Checking   your\nbrowser " + "x" * 500, limit=40)
+    assert "nv-las-vegas/x" in line and "status=200" in line
+    assert "'Just a moment...'" in line
+    assert "Checking your browser" in line  # whitespace collapsed
+    assert len(line) < 200

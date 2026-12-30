@@ -708,6 +708,19 @@ def looks_blocked_text(text):
     return any(m in low for m in BLOCK_MARKERS)
 
 
+def empty_page_diagnostic(slug, status, title, body_text, limit=240):
+    """One-line description of a theatre page that yielded no showtime links.
+
+    2026-12-29 14:20Z onward every runner pass read 51 theatre pages with no
+    TicketSeatMap links and no date control while the same pages rendered
+    fine off-runner — the log said only 'census=[]', so a silent egress wall
+    could not be told from a layout change. This line names what was served.
+    """
+    preview = " ".join((body_text or "").split())[:limit]
+    return (f"    empty page: {slug} status={status} title={(title or '').strip()[:80]!r} "
+            f"body[:{limit}]={preview!r}")
+
+
 # ── Date navigation ──────────────────────────────────────────────────────────
 # The site ignores ?showDate/?date URL params; upcoming days are reached by
 # clicking the showtimes page's date control. The click is SELF-VERIFYING:
@@ -1191,14 +1204,24 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                     break
             totals["visited"] += 1
             try:
-                page.goto(f"{BASE}/theatres/{th['slug']}",
-                          wait_until="domcontentloaded", timeout=30000)
+                resp = page.goto(f"{BASE}/theatres/{th['slug']}",
+                                 wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(2500)
-                if looks_blocked_text(page.inner_text("body")[:2000]):
+                body_text = page.inner_text("body")[:2000]
+                if looks_blocked_text(body_text):
                     totals["blocks"] += 1
                     print(f"  {th['slug']}: BLOCKED", flush=True)
                     continue
                 entries = harvest_entries(page)
+                if not entries and totals.get("empty_pages_logged", 0) < 2:
+                    totals["empty_pages_logged"] = totals.get("empty_pages_logged", 0) + 1
+                    try:
+                        title = page.title()
+                    except Exception:
+                        title = ""
+                    print(empty_page_diagnostic(
+                        th.get("slug", "?"), getattr(resp, "status", None),
+                        title, body_text), flush=True)
                 learn_listed_slugs(page, entries, target_slugs, weekend_of)
                 # Remaining-weekend coverage (the AMC snapshot semantic): the
                 # dateless page serves only the CURRENT local day, so reach
