@@ -90,5 +90,25 @@ class DatedPageTest(unittest.TestCase):
         self.assertEqual(page.waited, K.DATED_PAGE_WAIT_S * 1000)
 
 
+class RefusedPageTest(unittest.TestCase):
+    """12-28 14:20Z on: 403 + bot check on every theatre page from the runners."""
+
+    def test_refusal(self):
+        self.assertTrue(K.page_refused(403, ""))
+        self.assertTrue(K.page_refused(None, "www.cinemark.com Performing security verification"))
+        self.assertFalse(K.page_refused(200, "Showtimes Today Thu 12/31"))
+
+    def test_the_failure_names_the_refusal(self):
+        import contextlib
+        import io
+        for refused, want in ((51, "refused 51 of 51"), (0, "layout or link format changed")):
+            buf = io.StringIO()
+            totals = {"visited": 51, "matched": 0, "refused": refused}
+            with mock.patch.object(K, "collect", return_value=totals), \
+                    mock.patch.object(sys, "argv", ["cinemark_collect.py"]), contextlib.redirect_stdout(buf):
+                self.assertEqual(K.main(), 1)
+            self.assertIn(want, buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

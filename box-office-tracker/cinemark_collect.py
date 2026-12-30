@@ -708,6 +708,15 @@ def looks_blocked_text(text):
     return any(m in low for m in BLOCK_MARKERS)
 
 
+def page_refused(status, body_text):
+    """True for a page the site would not serve this address: HTTP 403 or its
+    bot check. Such a theatre is skipped, not retried: from 2026-12-28 14:20Z
+    every pre pass asked for four dated pages behind each of 51 refused ones,
+    then reported a layout change. We do not try to get past the check."""
+    low = (body_text or "").lower()
+    return status == 403 or "performing security verification" in low
+
+
 def empty_page_diagnostic(slug, status, title, body_text, limit=240):
     """One-line description of a theatre page that yielded no showtime links.
 
@@ -1237,6 +1246,9 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
                     print(empty_page_diagnostic(
                         th.get("slug", "?"), getattr(resp, "status", None),
                         title, body_text), flush=True)
+                if not entries and page_refused(getattr(resp, "status", None), body_text):
+                    totals["refused"] = totals.get("refused", 0) + 1
+                    continue
                 learn_listed_slugs(page, entries, target_slugs, weekend_of)
                 # Remaining-weekend coverage (the AMC snapshot semantic): the
                 # dateless page serves only the CURRENT local day, so reach
@@ -1435,7 +1447,7 @@ def collect(weekend_of=None, titles=None, headless=True, show_dates=None,
           f"captured={totals['captured']} written={totals['written']} "
           f"deduped={totals.get('deduped', 0)} "
           f"incomplete={totals['incomplete']} blocks={totals['blocks']} "
-          f"challenges={totals.get('challenges', 0)} "
+          f"challenges={totals.get('challenges', 0)} refused={totals.get('refused', 0)} "
           f"date_nav ok/empty/failed={totals['date_nav_ok']}/"
           f"{totals['date_nav_empty']}/{totals['date_nav_failed']} "
           f"http ok/empty/throttled/error={totals.get('http_ok', 0)}/{totals.get('http_empty', 0)}/"
@@ -1630,6 +1642,10 @@ def main():
               "scheduler runs the slice again, which reads only what is missing.")
         return 1
     if harvest_verdict(totals, mode) == "red":
+        if totals.get("refused", 0) * 2 >= totals.get("visited", 0) > 0:
+            print(f"❌ Cinemark refused {totals['refused']} of {totals['visited']} theatre pages "
+                  "(HTTP 403 bot check on this address) — nothing to read. Failing loudly.")
+            return 1
         print(f"❌ Pre pass visited {totals.get('visited', 0)} theatres and matched "
               "ZERO tracked showtimes — the site layout or link format changed "
               "(2026-09-23 precedent). Failing loudly.")
