@@ -240,6 +240,40 @@ class ForecastTest(unittest.TestCase):
             self.assertEqual(F.append_log([{**shadow, "headline_mid_m": "3.9"}], log), 1)
             self.assertEqual(F.append_log([base], log), 0)              # headline still unchanged
 
+    def _rows(self, headline, counted):
+        entry = {"weekend_of": "2027-01-01", "movie": "Film", "weekend_num": "3", "opening_weekend_of": "2026-12-18"}
+        with mock.patch.object(F, "film_forecast", side_effect=lambda e, s, census=True: dict(counted if census else headline)), \
+                mock.patch("sys.stdout", new_callable=io.StringIO):
+            return F.weekend_rows([entry], {}, "t1", False)
+
+    def test_the_count_leads_until_a_day_is_reported(self):
+        prior = {"weekend_of": "2027-01-01", "movie": "Film", "weekend_num": 3, "base": "wk2", "base_m": 117.6,
+                 "headline_mid_m": 105.9, "headline_low_m": 70.1, "headline_high_m": 140.6, "day_m": "",
+                 "forecast_stage": "prior", "days_actual": "", "days_census": "", "model_version": F.MODEL_VERSION}
+        counted = {**prior, "headline_mid_m": 55.0, "forecast_stage": "fri_known", "days_census": "Friday"}
+        rows = self._rows(prior, counted)
+        self.assertEqual([(r["headline_mid_m"], r["days_census"], r["model_version"]) for r in rows],
+                         [(55.0, "Friday", F.MODEL_VERSION)])
+        # a reported Friday keeps the headline; the counted Saturday is the shadow
+        friday = {**prior, "headline_mid_m": 56.0, "forecast_stage": "fri_known", "days_actual": "Friday"}
+        both = {**friday, "headline_mid_m": 50.0, "forecast_stage": "fri_sat_known", "days_census": "Saturday"}
+        rows = self._rows(friday, both)
+        self.assertEqual([(r["headline_mid_m"], r["model_version"]) for r in rows],
+                         [(56.0, F.MODEL_VERSION), (50.0, F.CENSUS_MODEL_VERSION)])
+        # nothing counted: the pre-weekend call stands alone
+        self.assertEqual([r["headline_mid_m"] for r in self._rows(prior, prior)], [105.9])
+
+    def test_a_platform_release_gets_no_pre_weekend_call(self):
+        prior = {"weekend_of": "2027-01-08", "movie": "Film", "weekend_num": 3, "base": "opening", "base_m": 0.5, "opening_m": 0.5,
+                 "headline_mid_m": 0.16, "headline_low_m": 0.08, "headline_high_m": 0.27, "day_m": "",
+                 "forecast_stage": "prior", "days_actual": "", "days_census": "", "model_version": F.MODEL_VERSION}
+        self.assertEqual(self._rows(prior, prior), [])
+        # a wide film whose last weekend fell under the floor keeps its call
+        wide = {**prior, "opening_m": 9.0, "base_m": 2.5, "headline_mid_m": 1.5}
+        self.assertEqual([r["headline_mid_m"] for r in self._rows(wide, wide)], [1.5])
+        friday = {**prior, "forecast_stage": "fri_known", "days_actual": "Friday", "headline_mid_m": 6.0}
+        self.assertEqual([r["headline_mid_m"] for r in self._rows(friday, friday)], [6.0])
+
     def test_log_skips_unchanged_rows(self):
         with tempfile.TemporaryDirectory() as td:
             path = os.path.join(td, "log.csv")

@@ -25,9 +25,9 @@ $10-12M), else the opening with Friday excluding previews.
   nothing known  base weekend x the median drop (1->2 21%, 2->3 24% error).
 
 The band is the backtest's 10th-90th percentile of truth/estimate for the
-stage the REPORTED days reach: census-derived days move the mid but have no
-graded record yet, so they are labelled (days_census) and the log grades
-them against the reported days.
+stage the REPORTED days reach: a counted day moves the mid but keeps the wider
+pre-weekend band. The count leads only until a day is reported (count_leads);
+after that it is a shadow row, labelled (days_census) and graded.
 
 Each run appends one row per film to data/holdover-prediction-log.csv; the
 odds logger (scripts/log_polymarket_odds.py) fills its poly_* columns.
@@ -57,6 +57,13 @@ MODEL_VERSION = "holdover-v1"
 # headline uses reported days only; the census variant is still logged as a
 # shadow row (model_version + "-census") so it keeps being graded.
 # HOLDOVER_CENSUS_HEADLINE=1 restores the census in the headline.
+# 2027-01-02: that grading was about a count laid over a REPORTED Friday. While
+# no day of the weekend is reported the count is the only reading of the
+# weekend there is, and it now leads (count_leads). Graded 11-13..12-25, same
+# ten films: pre-weekend call 25.9% mean |err| (median 20.2, 7 in range), the
+# counted Friday 12.7% as logged (9 in range) and 7.3% replayed with today's
+# scaling (scripts/holdover_census_replay.py), better on 8 both ways. Avengers' third weekend
+# still headlined $105.9M the morning its Friday count said $55.0M.
 CENSUS_MODEL_VERSION = MODEL_VERSION + "-census"
 DAYS = ("Friday", "Saturday", "Sunday")
 OFFSET = {"Thursday": -1, "Friday": 0, "Saturday": 1, "Sunday": 2}
@@ -70,6 +77,11 @@ MIN_CENSUS_THEATRES = 100
 # in (about) the same theatres as the base weekend. Growth beyond this since
 # the base weekend (an expansion) voids the census for that film.
 MAX_CENSUS_THEATRE_GROWTH = 1.15
+# The drop is fitted on $3M+ openings. A film that opened to less is a platform
+# release, and a later-weekend market on one is a bet on its expansion, which
+# no drop can see (Paper Tiger $0.18M against $1.94M, 2026-11-27; Artificial
+# $0.16M against a $5M+ market, 2027-01-08): no call until a day is known.
+MIN_PRIOR_OPENING_M = 3.0
 METADATA_CSV = os.path.join(DATA_DIR, "movie-metadata.csv")
 THEATRE_COUNTS_JSON = os.path.join(DATA_DIR, "theatre-counts.json")
 GRADES_CSV = os.path.join(DATA_DIR, "holdover-grades.csv")
@@ -613,6 +625,18 @@ def census_headline():
     return os.environ.get("HOLDOVER_CENSUS_HEADLINE", "0") == "1"
 
 
+def count_leads(row, counted):
+    """True when the seat count, not the pre-weekend call, is the headline:
+    a day of the weekend has been counted and none has been reported."""
+    return bool(counted and counted.get("days_census") and not row.get("days_actual"))
+
+
+def below_prior_floor(row):
+    """True for a pre-weekend call on a film that opened too small for the fit."""
+    opening = float(row.get("opening_m") or row.get("base_m") or 0)
+    return not row.get("days_actual") and not row.get("days_census") and opening < MIN_PRIOR_OPENING_M
+
+
 def _log_key(r):
     # Headline and census-shadow rows dedup independently.
     return (r.get("weekend_of"), holdover.title_key(r.get("movie")),
@@ -767,6 +791,14 @@ def weekend_rows(entries, shape, stamp, headline_census):
             continue
         if not row:
             print(f"  {e['movie']} (wk {e['weekend_num']}): no forecast — base weekend dailies unknown")
+            continue
+        if count_leads(row, shadow):
+            print(f"  {e['movie']}: {shadow['days_census']} counted, nothing reported yet — the seat count "
+                  f"replaces the pre-weekend ${row['headline_mid_m']:.2f}M")
+            row, shadow = shadow, None
+        if below_prior_floor(row):
+            print(f"  {e['movie']} (wk {e['weekend_num']}): no forecast — it opened under "
+                  f"${MIN_PRIOR_OPENING_M:.0f}M (a platform release; the drop cannot see an expansion)")
             continue
         row["logged_at"] = stamp
         rows.append(row)
